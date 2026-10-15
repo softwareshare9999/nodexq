@@ -25,17 +25,17 @@ final class GameMoveController {
             host.pendingMoveMatePly = matePly;
             Move move = Move.fromEngineStep(step);
             String notation = ChineseNotation.translate(host.boardView.copyBoard(), step, false);
-            host.appendLog(source + " 走 " + notation + "（" + step + "）。\n");
+            host.appendLog(source + I18n.t(R.string.di) + notation + I18n.t(R.string.punct_paren_open) + step + I18n.t(R.string.punct_paren_close_period_newline));
             if (!host.boardView.playMove(move)) {
                 host.pendingMoveScoreRed = null;
                 host.pendingMoveMatePly = 0;
-                fallbackLegalMove(source + "着法不合法");
+                fallbackLegalMove(source + I18n.t(R.string.nuoc_di_khong_hop_le));
             }
         } catch (Exception e) {
             host.pendingMoveScoreRed = null;
             host.pendingMoveMatePly = 0;
-            host.appendLog(source + "着法解析失败：" + e.getMessage() + "。\n");
-            fallbackLegalMove(source + "解析回退");
+            host.appendLog(source + I18n.t(R.string.phan_tich_nuoc_di_that_bai) + e.getMessage() + I18n.t(R.string.punct_period_newline));
+            fallbackLegalMove(source + I18n.t(R.string.du_phong_sau_loi_phan_tich));
         }
     }
 
@@ -63,7 +63,7 @@ final class GameMoveController {
             if (!host.completedDuelGame && checkTerminalPosition(capturedPiece, redToMoveNow)) return;
             if (!host.completedDuelGame && !host.selfAnalysisMode
                     && host.checkNoAttackDraw(host.boardView.copyBoard())) {
-                host.finishGame("无进攻子力，和棋！", GameEndType.AGREED_DRAW);
+                host.finishGame(I18n.t(R.string.khong_con_quan_tan_cong_hoa), GameEndType.AGREED_DRAW);
                 return;
             }
             if (host.analysisMode) host.continueManualAnalysisForCurrentPosition(0L);
@@ -79,7 +79,7 @@ final class GameMoveController {
             host.pendingMoveScoreRed = null;
             host.pendingMoveMatePly = 0;
             if (host.currentPly < host.engineMoves.size() && !host.selfAnalysisMode) {
-                host.disqualifyRating("从历史局面切换到另一条分支");
+                host.disqualifyRating(I18n.t(R.string.chuyen_tu_the_co_cu_sang));
             }
             host.switchToVariation(host.currentPly, existingVariationIndex);
             if (host.selfAnalysisMode && host.computerRedBlackActive) {
@@ -105,7 +105,7 @@ final class GameMoveController {
             host.truncateListsTo(overwriteNode);
             host.rebuildBoardToPly(overwriteNode);
             if (!host.boardView.playMoveSilently(move)) {
-                Toast.makeText(host, "新走法已失效，请重新操作", Toast.LENGTH_SHORT).show();
+                Toast.makeText(host, I18n.t(R.string.nuoc_di_moi_da_mat_hieu), Toast.LENGTH_SHORT).show();
                 return;
             }
             commitNewMove(step, readable, 0, 0, capturedPiece, host.boardView.isRedToMove());
@@ -120,22 +120,22 @@ final class GameMoveController {
             host.updatePlayerLabels();
             host.updateGameContent();
             new AlertDialog.Builder(host)
-                    .setMessage("新走法会覆盖旧走法，是否继续？")
-                    .setPositiveButton("确定", (d, w) -> {
+                    .setMessage(I18n.t(R.string.nuoc_di_moi_se_ghi_de))
+                    .setPositiveButton(I18n.t(R.string.ok), (d, w) -> {
                         if (host.boardView == null || host.selfAnalysisMode
                                 || host.currentPly != overwriteNode) return;
-                        host.disqualifyRating("从历史局面重新走出不同着法");
+                        host.disqualifyRating(I18n.t(R.string.di_mot_nuoc_khac_tu_the));
                         deleteAllBranchesAtOrAfter(overwriteNode);
                         host.truncateListsTo(overwriteNode);
                         host.rebuildBoardToPly(overwriteNode);
                         if (!host.boardView.playMoveSilently(move)) {
-                            Toast.makeText(host, "新走法已失效，请重新操作", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(host, I18n.t(R.string.nuoc_di_moi_da_mat_hieu), Toast.LENGTH_SHORT).show();
                             return;
                         }
                         commitNewMove(step, readable, 0, 0, capturedPiece,
                                 host.boardView.isRedToMove());
                     })
-                    .setNegativeButton("取消", (d, w) -> {
+                    .setNegativeButton(I18n.t(R.string.huy), (d, w) -> {
                         if (host.analysisMode) host.continueManualAnalysisForCurrentPosition(20L);
                     })
                     .show();
@@ -153,14 +153,14 @@ final class GameMoveController {
         if (host.boardView == null || (host.gameOver && !host.completedDuelGame)) return;
         List<Move> legal = host.boardView.legalMovesForSideToMove();
         if (legal.isEmpty()) {
-            host.appendLog(reason + "：当前无合法着法。\n");
+            host.appendLog(reason + I18n.t(R.string.hien_khong_co_nuoc_di_hop));
             finishWinForSideThatJustMoved(host.boardView.isRedToMove());
             return;
         }
         Move fallback = legal.get(0);
         host.pendingMoveScoreRed = host.lastKnownScore();
         host.pendingMoveMatePly = host.lastKnownMatePly();
-        host.appendLog(reason + "：执行第一步合法着法 " + fallback.toEngineStep() + "。\n");
+        host.appendLog(reason + I18n.t(R.string.thuc_hien_nuoc_hop_le_dau) + fallback.toEngineStep() + I18n.t(R.string.punct_period_newline));
         host.boardView.playMove(fallback);
     }
 
@@ -195,8 +195,8 @@ final class GameMoveController {
         host.playMoveSoundForCurrentPosition(redToMoveNow);
         if (!host.completedDuelGame) host.gameResultTag = "*";
         host.resetAnalysisPositionState();
-        host.appendLog((redToMoveNow ? "黑方" : "红方") + "完成第 " + host.currentPly + " 手："
-                + host.readableMoves.get(host.readableMoves.size() - 1) + "（" + step + "）。\n");
+        host.appendLog((redToMoveNow ? I18n.t(R.string.ben_den) : I18n.t(R.string.ben_do)) + I18n.t(R.string.hoan_thanh_nuoc_thu) + host.currentPly + I18n.t(R.string.move_number_colon_suffix)
+                + host.readableMoves.get(host.readableMoves.size() - 1) + I18n.t(R.string.punct_paren_open) + step + I18n.t(R.string.punct_paren_close_period_newline));
         host.updatePlayerLabels();
         host.refreshBoardInputState();
         host.autoFollowLatestMove = true;
@@ -207,7 +207,7 @@ final class GameMoveController {
                 && host.checkSixtyMoveDrawAfterMove(capturedPiece)) return;
         if (!host.completedDuelGame && !host.selfAnalysisMode
                 && host.checkNoAttackDraw(host.boardView.copyBoard())) {
-            host.finishGame("无进攻子力，和棋！", GameEndType.AGREED_DRAW);
+            host.finishGame(I18n.t(R.string.khong_con_quan_tan_cong_hoa), GameEndType.AGREED_DRAW);
             return;
         }
         if (!host.selfAnalysisMode && !host.completedDuelGame) {
@@ -233,9 +233,9 @@ final class GameMoveController {
 
     private void finishWinForSideThatJustMoved(boolean redToMoveNow) {
         if (redToMoveNow) {
-            host.finishGame("黑方胜！", GameEndType.BLACK_WIN);
+            host.finishGame(I18n.t(R.string.den_thang), GameEndType.BLACK_WIN);
         } else {
-            host.finishGame("红方胜！", GameEndType.RED_WIN);
+            host.finishGame(I18n.t(R.string.do_thang), GameEndType.RED_WIN);
         }
     }
 }

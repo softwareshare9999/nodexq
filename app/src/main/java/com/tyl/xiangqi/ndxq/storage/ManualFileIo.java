@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.storage;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.content.ContentResolver;
 import android.content.Intent;
 import android.net.Uri;
@@ -46,13 +48,13 @@ public final class ManualFileIo {
     }
 
     public static String formatName(int format) {
-        if (format == FORMAT_DHTML_UBB) return "东萍 UBB";
+        if (format == FORMAT_DHTML_UBB) return I18n.t(R.string.dongping_ubb);
         return format == FORMAT_PGN ? "PGN" : "XQF";
     }
 
     public static byte[] readBytes(ContentResolver resolver, Uri uri) throws Exception {
         InputStream in = resolver.openInputStream(uri);
-        if (in == null) throw new IllegalStateException("无法打开输入流");
+        if (in == null) throw new IllegalStateException(I18n.t(R.string.khong_the_mo_luong_dau_vao));
         try (InputStream input = in; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
             int count;
@@ -74,7 +76,7 @@ public final class ManualFileIo {
 
     public static void writeBytes(ContentResolver resolver, Uri uri, byte[] bytes) throws Exception {
         OutputStream out = resolver.openOutputStream(uri);
-        if (out == null) throw new IllegalStateException("无法打开输出流");
+        if (out == null) throw new IllegalStateException(I18n.t(R.string.khong_the_mo_luong_dau_ra));
         try (OutputStream output = out) {
             output.write(bytes == null ? new byte[0] : bytes);
             output.flush();

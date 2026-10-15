@@ -52,7 +52,7 @@ final class ManualRecordController {
         try {
             host.startActivityForResult(ManualFileIo.createOpenIntent(), MainActivity.REQ_OPEN_MANUAL);
         } catch (Exception e) {
-            Toast.makeText(host, "无法打开系统文件选择器：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(host, I18n.t(R.string.khong_the_mo_trinh_chon_tep) + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -71,7 +71,7 @@ final class ManualRecordController {
                     + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.CHINA).format(new Date());
             host.startActivityForResult(ManualFileIo.createSaveIntent(format, title), MainActivity.REQ_STORE_MANUAL);
         } catch (Exception e) {
-            Toast.makeText(host, "无法打开存储路径选择器：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(host, I18n.t(R.string.khong_the_mo_trinh_chon_duong) + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -228,7 +228,7 @@ final class ManualRecordController {
                 String text = ManualFileIo.decodeText(bytes);
                 if (DhtmlXqManualUtils.looksLikeDhtmlXq(text)) {
                     manual = DhtmlXqManualUtils.parse(text, MainActivity.START_FEN);
-                    format = "东萍 UBB";
+                    format = I18n.t(R.string.dongping_ubb);
                 } else {
                     manual = PgnManualUtils.parse(text, MainActivity.START_FEN);
                     format = "PGN";
@@ -236,23 +236,23 @@ final class ManualRecordController {
             }
             openParsedExternalManual(manual, format);
         } catch (Exception e) {
-            Toast.makeText(host, "打开棋谱失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
-            host.appendLog("打开棋谱失败：" + e.getMessage() + "。\n");
+            Toast.makeText(host, I18n.t(R.string.mo_bien_ban_that_bai) + e.getMessage(), Toast.LENGTH_LONG).show();
+            host.appendLog(I18n.t(R.string.mo_bien_ban_that_bai) + e.getMessage() + I18n.t(R.string.punct_period_newline));
         }
     }
 
     private void openParsedExternalManual(PgnManualUtils.ParsedManual manual, String format) {
         if (manual == null || (manual.moves.isEmpty() && !manual.hasExplicitFen)) {
-            throw new IllegalArgumentException("未从文件中解析到有效局面或着法");
+            throw new IllegalArgumentException(I18n.t(R.string.khong_phan_tich_duoc_the_co));
         }
         if (!host.gameScreenVisible || host.boardView == null || !host.selfAnalysisMode) host.startSelfAnalysisSession();
         loadParsedManual(manual);
-        Toast.makeText(host, "已打开 " + format + " 棋谱，共 " + manual.moves.size() + " 手", Toast.LENGTH_SHORT).show();
-        host.appendLog("已打开外部 " + format + " 棋谱，共 " + manual.moves.size() + " 手。\n");
+        Toast.makeText(host, I18n.t(R.string.da_mo_bien_ban) + format + I18n.t(R.string.tong) + manual.moves.size() + I18n.t(R.string.nuoc_2), Toast.LENGTH_SHORT).show();
+        host.appendLog(I18n.t(R.string.da_mo_bien_ban_ngoai) + format + I18n.t(R.string.tong) + manual.moves.size() + I18n.t(R.string.nuoc));
     }
 
     void loadParsedManual(PgnManualUtils.ParsedManual manual) {
-        if (manual == null) throw new IllegalArgumentException("棋谱内容为空");
+        if (manual == null) throw new IllegalArgumentException(I18n.t(R.string.noi_dung_bien_ban_trong));
         host.stopSearchForPositionChange();
         host.invalidateSituationScoreRequests();
         host.gameSessionController.enterAnalysisSession();
@@ -279,7 +279,7 @@ final class ManualRecordController {
             Move move = manual.moves.get(i);
             String step = host.normalizeStep(move.toEngineStep());
             if (step.length() < 4 || !host.boardView.playMoveSilently(move)) {
-                throw new IllegalArgumentException("第 " + (i + 1) + " 手非法：" + move.toEngineStep());
+                throw new IllegalArgumentException(I18n.t(R.string.nuoc_thu) + (i + 1) + I18n.t(R.string.khong_hop_le_2) + move.toEngineStep());
             }
             host.engineMoves.add(step);
             String readable = i < manual.chineseMoves.size() ? manual.chineseMoves.get(i) : "";
@@ -349,10 +349,10 @@ final class ManualRecordController {
 
     void showBoardClipboardDialog() {
         final String[] items = host.evaluationMode
-                ? new String[]{"复制局面", "复制棋谱", "加入错题本"}
-                : new String[]{"复制局面", "复制棋谱", "粘贴（支持天天象棋URL）", "加入错题本"};
+                ? new String[]{I18n.t(R.string.sao_chep_the_co), I18n.t(R.string.sao_chep_bien_ban), I18n.t(R.string.them_vao_so_nuoc_sai)}
+                : new String[]{I18n.t(R.string.sao_chep_the_co), I18n.t(R.string.sao_chep_bien_ban), I18n.t(R.string.dan_ho_tro_url_tiantian_xiangqi), I18n.t(R.string.them_vao_so_nuoc_sai)};
         new AlertDialog.Builder(host)
-                .setTitle("棋盘操作")
+                .setTitle(I18n.t(R.string.thao_tac_ban_co))
                 .setItems(items, (dialog, which) -> {
                     if (which == 0) copyFen();
                     else if (which == 1) copyManual();
@@ -360,33 +360,33 @@ final class ManualRecordController {
                     else if (which == 2) pasteFromClipboard();
                     else host.addCurrentPositionToCorrectionBook();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show();
     }
 
     /** 使用统一粘贴入口读到的链接，避免二次读取剪贴板造成内容变化。 */
     private void pasteTencentUrl(String shareUrl) {
-        Toast.makeText(host, "正在获取天天象棋棋谱…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(host, I18n.t(R.string.dang_lay_bien_ban_tiantian_xiangqi), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
                 String body = httpPostTencent(shareUrl);
                 String ubb = convertTencentResponseToUbb(body);
                 PgnManualUtils.ParsedManual manual = DhtmlXqManualUtils.parse(ubb, MainActivity.START_FEN);
-                if (manual.moves.isEmpty() && !manual.hasExplicitFen) throw new Exception("接口未返回有效着法");
+                if (manual.moves.isEmpty() && !manual.hasExplicitFen) throw new Exception(I18n.t(R.string.api_khong_tra_ve_nuoc_di));
                 host.handler.post(() -> {
                     try {
                         if (!host.gameScreenVisible || host.boardView == null || !host.selfAnalysisMode) {
                             host.startSelfAnalysisSession();
                         }
                         loadParsedManual(manual);
-                        Toast.makeText(host, "天天象棋棋谱已载入，共 " + manual.moves.size() + " 手", Toast.LENGTH_SHORT).show();
-                        host.appendLog("已通过天天象棋 URL 载入棋谱，共 " + manual.moves.size() + " 手。\n");
+                        Toast.makeText(host, I18n.t(R.string.da_tai_bien_ban_tiantian_xiangqi) + manual.moves.size() + I18n.t(R.string.nuoc_2), Toast.LENGTH_SHORT).show();
+                        host.appendLog(I18n.t(R.string.da_tai_bien_ban_qua_url) + manual.moves.size() + I18n.t(R.string.nuoc));
                     } catch (Exception e) {
                         showRecognitionError(e.getMessage());
                     }
                 });
             } catch (Exception e) {
-                host.handler.post(() -> showRecognitionError("天天象棋接口调用失败：" + e.getMessage()));
+                host.handler.post(() -> showRecognitionError(I18n.t(R.string.goi_api_tiantian_xiangqi_that_bai) + e.getMessage()));
             }
         }, "ttxq-url-loader").start();
     }
@@ -416,7 +416,7 @@ final class ManualRecordController {
         java.io.InputStream stream = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
         if (stream == null) throw new Exception("HTTP " + code);
         byte[] bytes = readAll(stream);
-        if (code < 200 || code >= 300) throw new Exception("HTTP " + code + "：" + new String(bytes, StandardCharsets.UTF_8));
+        if (code < 200 || code >= 300) throw new Exception("HTTP " + code + I18n.t(R.string.punct_colon) + new String(bytes, StandardCharsets.UTF_8));
         return new String(bytes, StandardCharsets.UTF_8);
     }
 
@@ -432,8 +432,8 @@ final class ManualRecordController {
         JSONObject data = root.optJSONObject("data");
         if (data == null) data = root;
         String movelist = data.optString("movelist", "");
-        if (movelist.length() == 0) throw new Exception("接口返回数据中没有 movelist");
-        String title = data.optString("title", "天天象棋棋谱").replace("\r", "").replace("\n", "||");
+        if (movelist.length() == 0) throw new Exception(I18n.t(R.string.du_lieu_api_tra_ve_khong));
+        String title = data.optString("title", I18n.t(R.string.bien_ban_tiantian_xiangqi)).replace("\r", "").replace("\n", "||");
         String binit = data.optString("binit", "");
         // 天天象棋普通开局棋谱可能不返回 binit。东萍解析器要求该标签始终为
         // 32 个棋子的 64 位坐标，因此缺失时必须补标准初始局面，不能写空标签。
@@ -538,27 +538,27 @@ final class ManualRecordController {
 
     private void copyFen() {
         if (host.boardView == null) return;
-        host.copyToClipboard("局面 FEN", host.boardView.getFen());
-        host.appendLog("已复制局面 FEN。\n");
+        host.copyToClipboard(I18n.t(R.string.fen_the_co), host.boardView.getFen());
+        host.appendLog(I18n.t(R.string.da_sao_chep_fen_the_co));
     }
 
     private void copyManual() {
-        host.copyToClipboard("棋谱", exportSharkLeagueManualText());
-        host.appendLog("已复制棋谱。\n");
+        host.copyToClipboard(I18n.t(R.string.bien_ban), exportSharkLeagueManualText());
+        host.appendLog(I18n.t(R.string.da_sao_chep_bien_ban));
     }
 
     private String exportSharkLeagueManualText() {
         StringBuilder sb = new StringBuilder();
         sb.append("[Game \"Chinese Chess\"]\n");
-        sb.append("[Event \"").append(pgnTagValue(host.manualMetadata.event, "棋谱导出")).append("\"]\n");
-        sb.append("[Site \"").append(pgnTagValue(host.manualMetadata.site, "节点象棋")).append("\"]\n");
+        sb.append("[Event \"").append(pgnTagValue(host.manualMetadata.event, I18n.t(R.string.xuat_bien_ban))).append("\"]\n");
+        sb.append("[Site \"").append(pgnTagValue(host.manualMetadata.site, I18n.t(R.string.app_name))).append("\"]\n");
         sb.append("[Date \"").append(pgnTagValue(host.manualMetadata.date,
                 new SimpleDateFormat("yyyy.MM.dd", Locale.CHINA).format(new Date()))).append("\"]\n");
         sb.append("[Round \"").append(pgnTagValue(host.manualMetadata.round, "1")).append("\"]\n");
         sb.append("[Red \"").append(pgnTagValue(host.manualMetadata.red,
-                host.enginePlaysRed ? "电脑" : "玩家")).append("\"]\n");
+                host.enginePlaysRed ? I18n.t(R.string.may_3) : I18n.t(R.string.nguoi_choi))).append("\"]\n");
         sb.append("[Black \"").append(pgnTagValue(host.manualMetadata.black,
-                host.enginePlaysRed ? "玩家" : "电脑")).append("\"]\n");
+                host.enginePlaysRed ? I18n.t(R.string.nguoi_choi) : I18n.t(R.string.may_3))).append("\"]\n");
         String result = normalizePgnResult(host.gameResultTag);
         sb.append("[Result \"").append(result).append("\"]\n");
         sb.append("[FEN \"").append(host.baseFen).append("\"]\n");
@@ -616,7 +616,7 @@ final class ManualRecordController {
     private String normalizePastedCoordinateStep(String raw, int moveNumber) {
         String step = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT).replace("-", "");
         if (!step.matches("^[a-i][0-9][a-i][0-9]$")) {
-            throw new IllegalArgumentException("第 " + moveNumber + " 手坐标格式无效：" + raw);
+            throw new IllegalArgumentException(I18n.t(R.string.nuoc_thu) + moveNumber + I18n.t(R.string.co_dinh_dang_toa_do_khong) + raw);
         }
         return step;
     }
@@ -625,14 +625,14 @@ final class ManualRecordController {
         ClipboardManager cm = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm == null || !cm.hasPrimaryClip() || cm.getPrimaryClip() == null
                 || cm.getPrimaryClip().getItemCount() == 0) {
-            Toast.makeText(host, "剪贴板为空", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.bo_nho_tam_trong), Toast.LENGTH_SHORT).show();
             return;
         }
         CharSequence value = cm.getPrimaryClip().getItemAt(0).coerceToText(host);
         if (value == null) return;
         String text = value.toString().replace('\uFEFF', ' ').trim();
         if (text.isEmpty()) {
-            Toast.makeText(host, "剪贴板为空", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.bo_nho_tam_trong), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -662,7 +662,7 @@ final class ManualRecordController {
                 validatePastedPosition(normalizedFen, strictSteps);
                 host.stopSearchForPositionChange();
                 loadPastedPosition(normalizedFen, strictSteps, null, null);
-                host.appendLog("已从剪贴板粘贴 FEN / moves。\n");
+                host.appendLog(I18n.t(R.string.da_dan_fen_moves_tu_bo));
             } else {
                 boolean ubb = DhtmlXqManualUtils.looksLikeDhtmlXq(text);
                 PgnManualUtils.ParsedManual manual = ubb
@@ -686,10 +686,10 @@ final class ManualRecordController {
                 if (manual.result == 0) host.gameResultTag = "1-0";
                 else if (manual.result == 1) host.gameResultTag = "0-1";
                 else if (manual.result == 2) host.gameResultTag = "1/2-1/2";
-                host.appendLog("已从剪贴板解析" + (ubb ? "UBB" : "文字棋谱/PGN")
-                        + "，共 " + steps.length + " 手。\n");
+                host.appendLog(I18n.t(R.string.da_phan_tich_tu_bo_nho) + (ubb ? "UBB" : I18n.t(R.string.bien_ban_van_ban_pgn))
+                        + I18n.t(R.string.tong_2) + steps.length + I18n.t(R.string.nuoc));
             }
-            host.markCurrentLineAsAnalysisOnly("已粘贴外部局面或棋谱");
+            host.markCurrentLineAsAnalysisOnly(I18n.t(R.string.da_dan_the_co_hoac_bien));
             host.gameEngine.notifyNewGame();
             host.manualEngine.notifyNewGame();
             host.rescoreEngine.notifyNewGame();
@@ -700,10 +700,10 @@ final class ManualRecordController {
                     ? host.currentPly + 1 : -1;
             host.persistCurrentSession();
             if (host.analysisMode) host.continueManualAnalysisForCurrentPosition(20L);
-            host.appendLog("粘贴完成后不会自动续走，确保棋谱与剪贴板内容保持一致。\n");
+            host.appendLog(I18n.t(R.string.sau_khi_dan_se_khong_tu));
         } catch (Exception e) {
             showRecognitionError(e.getMessage());
-            host.appendLog("粘贴识别失败：" + e.getMessage() + "。\n");
+            host.appendLog(I18n.t(R.string.nhan_dang_noi_dung_dan_that) + e.getMessage() + I18n.t(R.string.punct_period_newline));
         }
     }
 
@@ -712,13 +712,13 @@ final class ManualRecordController {
     }
 
     private void showRecognitionError(String detail) {
-        String message = "识别错误！棋谱未作任何修改。";
+        String message = I18n.t(R.string.nhan_dang_loi_bien_ban_khong);
         if (detail != null && detail.trim().length() > 0) {
             message += "\n\n" + detail.trim();
         }
         new AlertDialog.Builder(host)
                 .setMessage(message)
-                .setPositiveButton("确定", null)
+                .setPositiveButton(I18n.t(R.string.ok), null)
                 .show();
     }
 
@@ -731,12 +731,12 @@ final class ManualRecordController {
             Move move = Move.fromEngineStep(step);
             char piece = board[move.fromRow][move.fromCol];
             if (!XiangqiRules.isPiece(piece) || XiangqiRules.isRed(piece) != redToMove) {
-                throw new IllegalArgumentException("第 " + (i + 1)
-                        + " 手行棋方不一致：" + step);
+                throw new IllegalArgumentException(I18n.t(R.string.nuoc_thu) + (i + 1)
+                        + I18n.t(R.string.sai_ben_di) + step);
             }
             if (!XiangqiRules.isLegalMove(board, move)) {
-                throw new IllegalArgumentException("第 " + (i + 1)
-                        + " 手为非法着法：" + step);
+                throw new IllegalArgumentException(I18n.t(R.string.nuoc_thu) + (i + 1)
+                        + I18n.t(R.string.la_nuoc_di_khong_hop_le) + step);
             }
             board[move.toRow][move.toCol] = piece;
             board[move.fromRow][move.fromCol] = ' ';
@@ -773,7 +773,7 @@ final class ManualRecordController {
                 String readable = knownChinese != null && i < knownChinese.size()
                         ? knownChinese.get(i) : ChineseNotation.translate(host.boardView.copyBoard(), step, false);
                 if (!host.boardView.playMoveSilently(Move.fromEngineStep(step))) {
-                    throw new IllegalArgumentException("非法着法：" + step);
+                    throw new IllegalArgumentException(I18n.t(R.string.nuoc_di_khong_hop_le_2) + step);
                 }
                 host.engineMoves.add(step);
                 host.readableMoves.add(readable == null || readable.trim().length() == 0

@@ -61,7 +61,7 @@ final class SkinSettingsController {
         scroll.addView(panel);
 
         TextView skinExplain = new TextView(activity);
-        skinExplain.setText("default 为内置皮肤。新增皮肤请放到 /storage/emulated/0/nodexq/pic/<皮肤名>/，棋盘文件名为 board，棋子图片使用 br、bn、bb、ba、bk、bc、bp、rr、rn、rb、ra、rk、rc、rp，支持 PNG、WEBP、JPG；可选 back 图片作为全局背景。");
+        skinExplain.setText(I18n.t(R.string.default_la_skin_tich_hop_skin));
         skinExplain.setTextSize(10);
         skinExplain.setTextColor(Color.rgb(105, 110, 106));
         skinExplain.setPadding(0, 0, 0, activity.dp(5));
@@ -72,7 +72,7 @@ final class SkinSettingsController {
         chooseRow.setOrientation(LinearLayout.HORIZONTAL);
         chooseRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView chooseLabel = new TextView(activity);
-        chooseLabel.setText("选择皮肤");
+        chooseLabel.setText(I18n.t(R.string.chon_skin));
         chooseLabel.setTextSize(13);
         chooseRow.addView(chooseLabel, new LinearLayout.LayoutParams(activity.dp(82), activity.dp(40)));
         Spinner skinSpinner = new Spinner(activity);
@@ -85,20 +85,20 @@ final class SkinSettingsController {
 
         if (!storageReady) {
             TextView permissionHint = new TextView(activity);
-            permissionHint.setText("默认皮肤已内置并可直接使用。当前未授予文件访问权限，因此暂不显示 /nodexq/pic 中的用户皮肤；授权后重新打开本页面即可选择。");
+            permissionHint.setText(I18n.t(R.string.skin_mac_dinh_da_duoc_tich));
             permissionHint.setTextSize(11);
             permissionHint.setTextColor(Color.rgb(132, 88, 36));
             permissionHint.setPadding(0, activity.dp(2), 0, activity.dp(5));
             panel.addView(permissionHint, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            Button grant = activity.compactButton("授权读取外部皮肤");
+            Button grant = activity.compactButton(I18n.t(R.string.cap_quyen_doc_skin_ben_ngoai));
             grant.setOnClickListener(v -> activity.requestNodeStorageAccess());
             panel.addView(grant, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(34)));
         }
 
         // V19.9：皮肤设置本体只保留入口；网格、恢复、方向键、步长和说明全部移到临时校准页。
-        Button calibrationEntry = activity.compactButton("开始动态校准");
+        Button calibrationEntry = activity.compactButton(I18n.t(R.string.bat_dau_hieu_chinh_dong));
         LinearLayout.LayoutParams calibrationEntryLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(38));
         calibrationEntryLp.topMargin = activity.dp(5);
@@ -115,7 +115,7 @@ final class SkinSettingsController {
         backgroundRow.setOrientation(LinearLayout.HORIZONTAL);
         backgroundRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView backgroundLabel = new TextView(activity);
-        backgroundLabel.setText("全局底色");
+        backgroundLabel.setText(I18n.t(R.string.mau_nen_toan_cuc));
         backgroundLabel.setTextSize(13);
         backgroundRow.addView(backgroundLabel, new LinearLayout.LayoutParams(
                 activity.dp(82), ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -125,7 +125,7 @@ final class SkinSettingsController {
         backgroundButton.setPadding(0, 0, 0, 0);
         activity.styleHighlightColorButton(backgroundButton, selectedBackground[0]);
         backgroundButton.setOnClickListener(v -> activity.showColorPicker(
-                "选择全局底色", selectedBackground[0], color -> {
+                I18n.t(R.string.chon_mau_nen_toan_cuc), selectedBackground[0], color -> {
                     selectedBackground[0] = color;
                     activity.styleHighlightColorButton(backgroundButton, color);
                 }));
@@ -134,7 +134,7 @@ final class SkinSettingsController {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView backgroundAlphaLabel = new TextView(activity);
-        backgroundAlphaLabel.setText("全局底色透明度: " + selectedBackgroundAlpha[0] + "%");
+        backgroundAlphaLabel.setText(I18n.t(R.string.do_trong_suot_mau_nen) + selectedBackgroundAlpha[0] + "%");
         backgroundAlphaLabel.setTextSize(12);
         backgroundAlphaLabel.setPadding(0, activity.dp(3), 0, 0);
         panel.addView(backgroundAlphaLabel, new LinearLayout.LayoutParams(
@@ -142,11 +142,11 @@ final class SkinSettingsController {
         SeekBar backgroundAlphaSlider = new SeekBar(activity);
         backgroundAlphaSlider.setMax(100);
         backgroundAlphaSlider.setProgress(selectedBackgroundAlpha[0]);
-        backgroundAlphaSlider.setContentDescription("全局底色透明度");
+        backgroundAlphaSlider.setContentDescription(I18n.t(R.string.do_trong_suot_mau_nen_2));
         backgroundAlphaSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 selectedBackgroundAlpha[0] = activity.clamp(progress, 0, 100);
-                backgroundAlphaLabel.setText("全局底色透明度: "
+                backgroundAlphaLabel.setText(I18n.t(R.string.do_trong_suot_mau_nen)
                         + selectedBackgroundAlpha[0] + "%");
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -159,7 +159,7 @@ final class SkinSettingsController {
         colorRow.setOrientation(LinearLayout.HORIZONTAL);
         colorRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView colorLabel = new TextView(activity);
-        colorLabel.setText("全局高亮色");
+        colorLabel.setText(I18n.t(R.string.mau_noi_bat_toan_cuc));
         colorLabel.setTextSize(13);
         colorRow.addView(colorLabel, new LinearLayout.LayoutParams(
                 activity.dp(82), ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -169,7 +169,7 @@ final class SkinSettingsController {
         colorButton.setPadding(0, 0, 0, 0);
         activity.styleHighlightColorButton(colorButton, selectedHighlight[0]);
         colorButton.setOnClickListener(v -> activity.showColorPicker(
-                "选择全局高亮色", selectedHighlight[0], color -> {
+                I18n.t(R.string.chon_mau_noi_bat_toan_cuc), selectedHighlight[0], color -> {
                     selectedHighlight[0] = color;
                     activity.styleHighlightColorButton(colorButton, color);
                 }));
@@ -178,7 +178,7 @@ final class SkinSettingsController {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView alphaLabel = new TextView(activity);
-        alphaLabel.setText("全局高亮透明度: " + selectedHighlightAlpha[0] + "%");
+        alphaLabel.setText(I18n.t(R.string.do_trong_suot_mau_noi_bat) + selectedHighlightAlpha[0] + "%");
         alphaLabel.setTextSize(12);
         alphaLabel.setPadding(0, activity.dp(3), 0, 0);
         panel.addView(alphaLabel, new LinearLayout.LayoutParams(
@@ -186,11 +186,11 @@ final class SkinSettingsController {
         SeekBar highlightAlphaSlider = new SeekBar(activity);
         highlightAlphaSlider.setMax(100);
         highlightAlphaSlider.setProgress(selectedHighlightAlpha[0]);
-        highlightAlphaSlider.setContentDescription("全局高亮透明度");
+        highlightAlphaSlider.setContentDescription(I18n.t(R.string.do_trong_suot_mau_noi_bat_2));
         highlightAlphaSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 selectedHighlightAlpha[0] = activity.clamp(progress, 0, 100);
-                alphaLabel.setText("全局高亮透明度: " + selectedHighlightAlpha[0] + "%");
+                alphaLabel.setText(I18n.t(R.string.do_trong_suot_mau_noi_bat) + selectedHighlightAlpha[0] + "%");
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
             @Override public void onStopTrackingTouch(SeekBar seekBar) {}
@@ -202,7 +202,7 @@ final class SkinSettingsController {
         homeButtonRow.setOrientation(LinearLayout.HORIZONTAL);
         homeButtonRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView homeButtonLabel = new TextView(activity);
-        homeButtonLabel.setText("首页按钮色");
+        homeButtonLabel.setText(I18n.t(R.string.mau_nut_trang_chu));
         homeButtonLabel.setTextSize(13);
         homeButtonRow.addView(homeButtonLabel, new LinearLayout.LayoutParams(
                 activity.dp(82), ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -212,7 +212,7 @@ final class SkinSettingsController {
         homeButtonColorButton.setPadding(0, 0, 0, 0);
         activity.styleHighlightColorButton(homeButtonColorButton, selectedHomeButton[0]);
         homeButtonColorButton.setOnClickListener(v -> activity.showColorPicker(
-                "选择首页按钮色", selectedHomeButton[0], color -> {
+                I18n.t(R.string.chon_mau_nut_trang_chu), selectedHomeButton[0], color -> {
                     selectedHomeButton[0] = color;
                     activity.styleHighlightColorButton(homeButtonColorButton, color);
                 }));
@@ -221,7 +221,7 @@ final class SkinSettingsController {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView homeButtonAlphaLabel = new TextView(activity);
-        homeButtonAlphaLabel.setText("首页按钮透明度: " + selectedHomeButtonAlpha[0] + "%");
+        homeButtonAlphaLabel.setText(I18n.t(R.string.do_trong_suot_nut_trang_chu) + selectedHomeButtonAlpha[0] + "%");
         homeButtonAlphaLabel.setTextSize(12);
         homeButtonAlphaLabel.setPadding(0, activity.dp(3), 0, 0);
         panel.addView(homeButtonAlphaLabel, new LinearLayout.LayoutParams(
@@ -229,11 +229,11 @@ final class SkinSettingsController {
         SeekBar homeButtonAlphaSlider = new SeekBar(activity);
         homeButtonAlphaSlider.setMax(100);
         homeButtonAlphaSlider.setProgress(selectedHomeButtonAlpha[0]);
-        homeButtonAlphaSlider.setContentDescription("首页按钮透明度");
+        homeButtonAlphaSlider.setContentDescription(I18n.t(R.string.do_trong_suot_nut_trang_chu_2));
         homeButtonAlphaSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 selectedHomeButtonAlpha[0] = activity.clamp(progress, 0, 100);
-                homeButtonAlphaLabel.setText("首页按钮透明度: "
+                homeButtonAlphaLabel.setText(I18n.t(R.string.do_trong_suot_nut_trang_chu)
                         + selectedHomeButtonAlpha[0] + "%");
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -243,7 +243,7 @@ final class SkinSettingsController {
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(38)));
 
         TextView arrowTitle = new TextView(activity);
-        arrowTitle.setText("红黑双方箭头颜色");
+        arrowTitle.setText(I18n.t(R.string.mau_mui_ten_hai_ben_do));
         arrowTitle.setTextSize(13);
         arrowTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         panel.addView(arrowTitle, new LinearLayout.LayoutParams(
@@ -253,7 +253,7 @@ final class SkinSettingsController {
         redArrowRow.setOrientation(LinearLayout.HORIZONTAL);
         redArrowRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView redArrowLabel = new TextView(activity);
-        redArrowLabel.setText("红方箭头");
+        redArrowLabel.setText(I18n.t(R.string.mui_ten_ben_do));
         redArrowLabel.setTextSize(13);
         redArrowRow.addView(redArrowLabel, new LinearLayout.LayoutParams(activity.dp(82), activity.dp(40)));
         Button redArrowButton = new Button(activity);
@@ -262,7 +262,7 @@ final class SkinSettingsController {
         redArrowButton.setPadding(0, 0, 0, 0);
         activity.styleHighlightColorButton(redArrowButton, selectedRedArrow[0]);
         redArrowButton.setOnClickListener(v -> activity.showColorPicker(
-                "选择红方箭头颜色", selectedRedArrow[0], color -> {
+                I18n.t(R.string.chon_mau_mui_ten_ben_do), selectedRedArrow[0], color -> {
                     selectedRedArrow[0] = color;
                     activity.styleHighlightColorButton(redArrowButton, color);
                 }));
@@ -274,7 +274,7 @@ final class SkinSettingsController {
         blackArrowRow.setOrientation(LinearLayout.HORIZONTAL);
         blackArrowRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView blackArrowLabel = new TextView(activity);
-        blackArrowLabel.setText("黑方箭头");
+        blackArrowLabel.setText(I18n.t(R.string.mui_ten_ben_den));
         blackArrowLabel.setTextSize(13);
         blackArrowRow.addView(blackArrowLabel, new LinearLayout.LayoutParams(activity.dp(82), activity.dp(40)));
         Button blackArrowButton = new Button(activity);
@@ -283,7 +283,7 @@ final class SkinSettingsController {
         blackArrowButton.setPadding(0, 0, 0, 0);
         activity.styleHighlightColorButton(blackArrowButton, selectedBlackArrow[0]);
         blackArrowButton.setOnClickListener(v -> activity.showColorPicker(
-                "选择黑方箭头颜色", selectedBlackArrow[0], color -> {
+                I18n.t(R.string.chon_mau_mui_ten_ben_den), selectedBlackArrow[0], color -> {
                     selectedBlackArrow[0] = color;
                     activity.styleHighlightColorButton(blackArrowButton, color);
                 }));
@@ -292,7 +292,7 @@ final class SkinSettingsController {
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(42)));
 
         TextView engineTextTitle = new TextView(activity);
-        engineTextTitle.setText("引擎分析文字颜色");
+        engineTextTitle.setText(I18n.t(R.string.mau_chu_phan_tich_engine));
         engineTextTitle.setTextSize(13);
         engineTextTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         panel.addView(engineTextTitle, new LinearLayout.LayoutParams(
@@ -302,7 +302,7 @@ final class SkinSettingsController {
         advantageRow.setOrientation(LinearLayout.HORIZONTAL);
         advantageRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView advantageLabel = new TextView(activity);
-        advantageLabel.setText("己方优势信息");
+        advantageLabel.setText(I18n.t(R.string.thong_tin_ben_ta_uu_the));
         advantageLabel.setTextSize(13);
         advantageRow.addView(advantageLabel, new LinearLayout.LayoutParams(activity.dp(92), activity.dp(40)));
         Button advantageButton = new Button(activity);
@@ -315,7 +315,7 @@ final class SkinSettingsController {
             int initial = selectedEngineAdvantage[0] == EngineAnalysisPanel.COLOR_AUTO
                     ? EngineAnalysisPanel.automaticAdvantageColor(activity)
                     : selectedEngineAdvantage[0];
-            activity.showColorPicker("选择己方优势信息颜色", initial, color -> {
+            activity.showColorPicker(I18n.t(R.string.chon_mau_thong_tin_ben_ta), initial, color -> {
                 selectedEngineAdvantage[0] = color;
                 activity.styleEngineColorButton(advantageButton, color,
                         EngineAnalysisPanel.automaticAdvantageColor(activity));
@@ -329,7 +329,7 @@ final class SkinSettingsController {
         disadvantageRow.setOrientation(LinearLayout.HORIZONTAL);
         disadvantageRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView disadvantageLabel = new TextView(activity);
-        disadvantageLabel.setText("己方劣势信息");
+        disadvantageLabel.setText(I18n.t(R.string.thong_tin_ben_ta_yeu_the));
         disadvantageLabel.setTextSize(13);
         disadvantageRow.addView(disadvantageLabel, new LinearLayout.LayoutParams(activity.dp(92), activity.dp(40)));
         Button disadvantageButton = new Button(activity);
@@ -342,7 +342,7 @@ final class SkinSettingsController {
             int initial = selectedEngineDisadvantage[0] == EngineAnalysisPanel.COLOR_AUTO
                     ? EngineAnalysisPanel.automaticDisadvantageColor(activity)
                     : selectedEngineDisadvantage[0];
-            activity.showColorPicker("选择己方劣势信息颜色", initial, color -> {
+            activity.showColorPicker(I18n.t(R.string.chon_mau_thong_tin_ben_ta_2), initial, color -> {
                 selectedEngineDisadvantage[0] = color;
                 activity.styleEngineColorButton(disadvantageButton, color,
                         EngineAnalysisPanel.automaticDisadvantageColor(activity));
@@ -356,7 +356,7 @@ final class SkinSettingsController {
         redMoveRow.setOrientation(LinearLayout.HORIZONTAL);
         redMoveRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView redMoveLabel = new TextView(activity);
-        redMoveLabel.setText("红方实际着法");
+        redMoveLabel.setText(I18n.t(R.string.nuoc_di_thuc_te_ben_do));
         redMoveLabel.setTextSize(13);
         redMoveRow.addView(redMoveLabel, new LinearLayout.LayoutParams(activity.dp(92), activity.dp(40)));
         Button redMoveButton = new Button(activity);
@@ -369,7 +369,7 @@ final class SkinSettingsController {
             int initial = selectedEngineRedMove[0] == EngineAnalysisPanel.COLOR_AUTO
                     ? EngineAnalysisPanel.automaticRedMoveColor(activity)
                     : selectedEngineRedMove[0];
-            activity.showColorPicker("选择红方实际着法颜色", initial, color -> {
+            activity.showColorPicker(I18n.t(R.string.chon_mau_nuoc_di_thuc_te), initial, color -> {
                 selectedEngineRedMove[0] = color;
                 activity.styleEngineColorButton(redMoveButton, color,
                         EngineAnalysisPanel.automaticRedMoveColor(activity));
@@ -383,7 +383,7 @@ final class SkinSettingsController {
         blackMoveRow.setOrientation(LinearLayout.HORIZONTAL);
         blackMoveRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView blackMoveLabel = new TextView(activity);
-        blackMoveLabel.setText("黑方实际着法");
+        blackMoveLabel.setText(I18n.t(R.string.nuoc_di_thuc_te_ben_den));
         blackMoveLabel.setTextSize(13);
         blackMoveRow.addView(blackMoveLabel, new LinearLayout.LayoutParams(activity.dp(92), activity.dp(40)));
         Button blackMoveButton = new Button(activity);
@@ -396,7 +396,7 @@ final class SkinSettingsController {
             int initial = selectedEngineBlackMove[0] == EngineAnalysisPanel.COLOR_AUTO
                     ? EngineAnalysisPanel.automaticBlackMoveColor(activity)
                     : selectedEngineBlackMove[0];
-            activity.showColorPicker("选择黑方实际着法颜色", initial, color -> {
+            activity.showColorPicker(I18n.t(R.string.chon_mau_nuoc_di_thuc_te_2), initial, color -> {
                 selectedEngineBlackMove[0] = color;
                 activity.styleEngineColorButton(blackMoveButton, color,
                         EngineAnalysisPanel.automaticBlackMoveColor(activity));
@@ -407,7 +407,7 @@ final class SkinSettingsController {
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(42)));
 
         TextView situationTitle = new TextView(activity);
-        situationTitle.setText("局势图优势线条颜色");
+        situationTitle.setText(I18n.t(R.string.mau_duong_uu_the_tren_bieu));
         situationTitle.setTextSize(13);
         situationTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         panel.addView(situationTitle, new LinearLayout.LayoutParams(
@@ -417,7 +417,7 @@ final class SkinSettingsController {
         situationRedRow.setOrientation(LinearLayout.HORIZONTAL);
         situationRedRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView situationRedLabel = new TextView(activity);
-        situationRedLabel.setText("红优线条");
+        situationRedLabel.setText(I18n.t(R.string.duong_do_uu));
         situationRedLabel.setTextSize(13);
         situationRedRow.addView(situationRedLabel, new LinearLayout.LayoutParams(activity.dp(82), activity.dp(40)));
         Button situationRedButton = new Button(activity);
@@ -426,7 +426,7 @@ final class SkinSettingsController {
         situationRedButton.setPadding(0, 0, 0, 0);
         activity.styleHighlightColorButton(situationRedButton, selectedSituationRed[0]);
         situationRedButton.setOnClickListener(v -> activity.showColorPicker(
-                "选择局势图红优线条颜色", selectedSituationRed[0], color -> {
+                I18n.t(R.string.chon_mau_duong_do_uu_tren), selectedSituationRed[0], color -> {
                     selectedSituationRed[0] = color;
                     activity.styleHighlightColorButton(situationRedButton, color);
                 }));
@@ -438,7 +438,7 @@ final class SkinSettingsController {
         situationBlackRow.setOrientation(LinearLayout.HORIZONTAL);
         situationBlackRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView situationBlackLabel = new TextView(activity);
-        situationBlackLabel.setText("黑优线条");
+        situationBlackLabel.setText(I18n.t(R.string.duong_den_uu));
         situationBlackLabel.setTextSize(13);
         situationBlackRow.addView(situationBlackLabel, new LinearLayout.LayoutParams(activity.dp(82), activity.dp(40)));
         Button situationBlackButton = new Button(activity);
@@ -447,7 +447,7 @@ final class SkinSettingsController {
         situationBlackButton.setPadding(0, 0, 0, 0);
         activity.styleHighlightColorButton(situationBlackButton, selectedSituationBlack[0]);
         situationBlackButton.setOnClickListener(v -> activity.showColorPicker(
-                "选择局势图黑优线条颜色", selectedSituationBlack[0], color -> {
+                I18n.t(R.string.chon_mau_duong_den_uu_tren), selectedSituationBlack[0], color -> {
                     selectedSituationBlack[0] = color;
                     activity.styleHighlightColorButton(situationBlackButton, color);
                 }));
@@ -455,7 +455,7 @@ final class SkinSettingsController {
         panel.addView(situationBlackRow, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(42)));
 
-        Button restoreDefaultColors = activity.compactButton("恢复默认色值与透明度");
+        Button restoreDefaultColors = activity.compactButton(I18n.t(R.string.khoi_phuc_mau_va_do_trong));
         restoreDefaultColors.setOnClickListener(v -> {
             selectedBackground[0] = UiTheme.DEFAULT_BACKGROUND_COLOR;
             selectedBackgroundAlpha[0] = UiTheme.DEFAULT_BACKGROUND_ALPHA;
@@ -474,15 +474,15 @@ final class SkinSettingsController {
 
             activity.styleHighlightColorButton(backgroundButton, selectedBackground[0]);
             backgroundAlphaSlider.setProgress(selectedBackgroundAlpha[0]);
-            backgroundAlphaLabel.setText("全局底色透明度: "
+            backgroundAlphaLabel.setText(I18n.t(R.string.do_trong_suot_mau_nen)
                     + selectedBackgroundAlpha[0] + "%");
             activity.styleHighlightColorButton(colorButton, selectedHighlight[0]);
             highlightAlphaSlider.setProgress(selectedHighlightAlpha[0]);
-            alphaLabel.setText("全局高亮透明度: "
+            alphaLabel.setText(I18n.t(R.string.do_trong_suot_mau_noi_bat)
                     + selectedHighlightAlpha[0] + "%");
             activity.styleHighlightColorButton(homeButtonColorButton, selectedHomeButton[0]);
             homeButtonAlphaSlider.setProgress(selectedHomeButtonAlpha[0]);
-            homeButtonAlphaLabel.setText("首页按钮透明度: "
+            homeButtonAlphaLabel.setText(I18n.t(R.string.do_trong_suot_nut_trang_chu)
                     + selectedHomeButtonAlpha[0] + "%");
             activity.styleHighlightColorButton(redArrowButton, selectedRedArrow[0]);
             activity.styleHighlightColorButton(blackArrowButton, selectedBlackArrow[0]);
@@ -504,7 +504,7 @@ final class SkinSettingsController {
         panel.addView(restoreDefaultColors, restoreColorsLp);
 
         TextView defaultColorHint = new TextView(activity);
-        defaultColorHint.setText("默认：底色 #F6F4EE / 100%；高亮 #2A5C46 / 100%；首页按钮 #EFEFE9 / 100%；红箭头 #D62828；黑箭头 #2864D6；红优 #EE2A2A；黑优 #1966EB。引擎优势/劣势信息行与红黑实际着法恢复后使用原有自适应配色逻辑。");
+        defaultColorHint.setText(I18n.t(R.string.mac_dinh_nen_f6f4ee_100_noi));
         defaultColorHint.setTextSize(10);
         defaultColorHint.setTextColor(Color.rgb(105, 110, 106));
         defaultColorHint.setPadding(0, 0, 0, activity.dp(4));
@@ -524,9 +524,9 @@ final class SkinSettingsController {
         });
 
         new AlertDialog.Builder(activity)
-                .setTitle("皮肤设置")
+                .setTitle(I18n.t(R.string.cai_dat_skin))
                 .setView(scroll)
-                .setPositiveButton("保存", (d, which) -> {
+                .setPositiveButton(I18n.t(R.string.luu), (d, which) -> {
                     activity.currentSkinName = activity.sanitizeSkinName(selectedSkin[0]);
                     activity.currentSkinPieceSizePercent = activity.clamp(selectedSize[0], 55, 125);
                     activity.redArrowColor = selectedRedArrow[0];
@@ -569,7 +569,7 @@ final class SkinSettingsController {
                     activity.requestGlobalBackgroundRefresh();
                     activity.refreshGlobalSurfaceTheme();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show();
     }
 }

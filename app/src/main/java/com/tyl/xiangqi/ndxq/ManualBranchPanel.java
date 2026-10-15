@@ -62,7 +62,7 @@ final class ManualBranchPanel {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(activity.dp(2), 0, activity.dp(2), 0);
         if (branchList == null || branchList.displays == null || branchList.displays.isEmpty()) {
-            TextView empty = branchRow("暂无分支", false);
+            TextView empty = branchRow(I18n.t(R.string.chua_co_nhanh), false);
             empty.setTextColor(Color.rgb(120, 124, 121));
             box.addView(empty, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -70,7 +70,7 @@ final class ManualBranchPanel {
         }
 
         for (BranchDisplay display : branchList.displays) {
-            TextView row = branchRow(display.label + ". " + display.preview, display.active);
+            TextView row = branchRow(display.label + ". " + I18n.notation(display.preview), display.active);
             if (display.active) {
                 row.setOnClickListener(v -> actions.navigateToPly(branchList.activeTarget));
                 row.setOnLongClickListener(v -> {
@@ -113,7 +113,7 @@ final class ManualBranchPanel {
         commentEdit.setFocusableInTouchMode(false);
         commentEdit.setCursorVisible(false);
         commentEdit.setEnabled(enabled);
-        commentEdit.setHint("注释框");
+        commentEdit.setHint(I18n.t(R.string.o_chu_thich));
         commentEdit.setHintTextColor(UiTheme.secondaryTextOnBackground(activity));
         commentEdit.setText(value);
         updateCommentAppearance(value);

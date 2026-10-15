@@ -30,7 +30,7 @@ final class GameEndDialogController {
                 Color.rgb(178, 188, 180));
 
         TextView title = new TextView(host);
-        title.setText("对局结束");
+        title.setText(I18n.t(R.string.van_dau_ket_thuc));
         title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setTextColor(Color.WHITE);
@@ -40,8 +40,8 @@ final class GameEndDialogController {
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(48)));
 
         TextView result = new TextView(host);
-        String resultMessage = type == GameEndType.RED_WIN ? "红方胜！"
-                : (type == GameEndType.BLACK_WIN ? "黑方胜！" : message);
+        String resultMessage = type == GameEndType.RED_WIN ? I18n.t(R.string.do_thang)
+                : (type == GameEndType.BLACK_WIN ? I18n.t(R.string.den_thang) : message);
         result.setText(resultMessage);
         result.setTextSize(17);
         result.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -56,9 +56,9 @@ final class GameEndDialogController {
         LinearLayout buttons = new LinearLayout(host);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setGravity(Gravity.CENTER);
-        Button returnBoard = dialogButton(evaluation ? "返回棋盘" : "确定", false);
-        Button again = dialogButton("再来一局", true);
-        Button exit = dialogButton(evaluation ? "退出" : "新的一局", false);
+        Button returnBoard = dialogButton(evaluation ? I18n.t(R.string.ve_ban_co) : I18n.t(R.string.ok), false);
+        Button again = dialogButton(I18n.t(R.string.choi_lai_van_nua), true);
+        Button exit = dialogButton(evaluation ? I18n.t(R.string.thoat) : I18n.t(R.string.van_moi), false);
         buttons.addView(returnBoard, buttonLayoutParams());
         buttons.addView(again, buttonLayoutParams());
         buttons.addView(exit, buttonLayoutParams());

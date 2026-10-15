@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.ui;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -106,9 +108,9 @@ public final class SegmentedDifficultyView extends View {
         paint.setTextSize(sp(11));
         paint.setColor(labelTextColor);
         paint.setTextAlign(Paint.Align.LEFT);
-        canvas.drawText("低", left, dp(108), paint);
+        canvas.drawText(I18n.t(R.string.difficulty_scale_low), left, dp(108), paint);
         paint.setTextAlign(Paint.Align.RIGHT);
-        canvas.drawText("高", right, dp(108), paint);
+        canvas.drawText(I18n.t(R.string.difficulty_scale_high), right, dp(108), paint);
     }
 
     private void drawSelectedName(Canvas canvas, float left, float right) {

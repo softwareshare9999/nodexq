@@ -5,7 +5,8 @@ import java.util.List;
 
 /** Writes the optional re-score summary line without changing the user's comment body. */
 final class RescoreCommentController {
-    private static final String PREFIX = "【节点象棋重新打分：";
+    /** 旧版本写入棋谱注释的前缀；切换语言后仍需识别并替换。 */
+    private static final String LEGACY_PREFIX = "【节点象棋重新打分：";
 
     private final MainActivity host;
 
@@ -42,20 +43,18 @@ final class RescoreCommentController {
     }
 
     private String summary(int redScore, int matePly) {
-        if (matePly == PositionScore.TERMINAL) {
-            return PREFIX + (redScore >= 0 ? "红方胜】" : "黑方胜】");
-        }
-        if (matePly > 0) {
-            return PREFIX + (redScore >= 0 ? "红方胜 M" : "黑方胜 M") + matePly + "】";
-        }
-        if (redScore > 0) return PREFIX + "红优 +" + redScore + "】";
-        if (redScore < 0) return PREFIX + "黑优 +" + Math.abs(redScore) + "】";
-        return PREFIX + "均势 0】";
+        String prefix = I18n.t(R.string.rescore_comment_prefix);
+        String winner = I18n.t(redScore >= 0 ? R.string.rescore_red_win : R.string.rescore_black_win);
+        if (matePly == PositionScore.TERMINAL) return prefix + winner + "】";
+        if (matePly > 0) return prefix + winner + " M" + matePly + "】";
+        if (redScore > 0) return prefix + I18n.t(R.string.rescore_red_advantage) + redScore + "】";
+        if (redScore < 0) return prefix + I18n.t(R.string.rescore_black_advantage) + Math.abs(redScore) + "】";
+        return prefix + I18n.t(R.string.rescore_even) + "】";
     }
 
     private String withSummary(String comment, String summary) {
         String body = comment == null ? "" : comment.trim();
-        if (body.startsWith(PREFIX)) {
+        if (body.startsWith(I18n.t(R.string.rescore_comment_prefix)) || body.startsWith(LEGACY_PREFIX)) {
             int lineEnd = body.indexOf('\n');
             body = lineEnd < 0 ? "" : body.substring(lineEnd + 1).trim();
         }

@@ -475,7 +475,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     void disqualifyRating(String reason) {
         if (!evaluationMode || selfAnalysisMode || !ratingEligible || ratingDisqualified) return;
         ratingDisqualified = true;
-        appendLog("本局已取消等级分计算资格：" + reason + "；连胜记录保留。\n");
+        appendLog(I18n.t(R.string.van_nay_da_mat_tu_cach) + reason + I18n.t(R.string.chuoi_thang_duoc_giu_nguyen));
         persistCurrentSession();
     }
 
@@ -522,7 +522,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     CharSequence frozenCompactEngineContent = "";
     List<EngineAnalysisPanel.DepthModule> frozenMultiPvModules =
             Collections.<EngineAnalysisPanel.DepthModule>emptyList();
-    CharSequence engineContent = "尚未开始分析。点击上方“分析”后，将在此显示实时内容。";
+    CharSequence engineContent = I18n.t(R.string.chua_bat_dau_phan_tich_sau);
 
     /**
      * 极端系统字体倍率会把大量固定高度的棋盘工具行挤爆。V19.5 仅对应用内字号
@@ -571,7 +571,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         configureToolEngines();
         installAndLoadRpBook();
 
-        appendLog("节点象棋 " + VERSION_NAME + " 启动。\n");
+        appendLog(I18n.t(R.string.app_name_prefix) + VERSION_NAME + I18n.t(R.string.da_khoi_dong));
         showLauncherScreen();
         // 随机开局书约 6MB；在后台提前读入，避免第一次进入棋盘时阻塞 UI 线程。
         openingPositionController.preloadIfEnabled();
@@ -623,7 +623,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                     if (key != null && key.startsWith(MANUAL_UCI_PREFIX)) edit.remove(key);
                 }
                 edit.putBoolean("__v8_engine_cleaned_v2", true).apply();
-                appendLog("[V8修复] 已清理引擎残留缓存（含手动UCI选项），确保覆盖安装后引擎正常启动。\n");
+                appendLog(I18n.t(R.string.sua_loi_v8_da_don_bo));
             }
         } catch (Exception ignored) {}
     }
@@ -762,7 +762,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         situationEngine.setSessionOption("UCI_ShowWDL", "true");
         situationEngine.setSessionOption("Repetition Rule", "ComputerRule");
         if (!has925) {
-            appendLog("未发现 lib925.so：分析、重新打分和提和已自动改用当前选择的引擎。\n");
+            appendLog(I18n.t(R.string.khong_tim_thay_lib925_so_phan));
         }
     }
 
@@ -834,12 +834,12 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
 
     private void promptSavedEvaluationSession(SavedSession saved) {
         new AlertDialog.Builder(this)
-                .setMessage("上次还有未完成的评测，是否继续？")
-                .setNegativeButton("新的对局", (d, w) -> {
+                .setMessage(I18n.t(R.string.lan_truoc_con_mot_van_xep))
+                .setNegativeButton(I18n.t(R.string.van_moi_3), (d, w) -> {
                     clearEvaluationSession();
                     startEvaluationSession();
                 })
-                .setPositiveButton("继续对局", (d, w) -> resumeSavedEvaluationSession(saved))
+                .setPositiveButton(I18n.t(R.string.tiep_tuc_van), (d, w) -> resumeSavedEvaluationSession(saved))
                 .setOnCancelListener(d -> {})
                 .show();
     }
@@ -937,8 +937,8 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     }
 
     String customOpeningButtonText() {
-        return "当前开局：" + (isRandomBalancedOpeningEnabled()
-                ? "随机平衡开局" : "正常开局");
+        return I18n.t(R.string.khai_cuoc_hien_tai) + (isRandomBalancedOpeningEnabled()
+                ? I18n.t(R.string.khai_cuoc_can_bang_ngau_nhien_2) : I18n.t(R.string.khai_cuoc_binh_thuong));
     }
 
     void toggleCustomOpeningMode() {
@@ -957,7 +957,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     }
 
     String playbackSpeedLabel() {
-        return String.format(Locale.US, "棋谱播放速度：%.1f秒", playbackDelayMs / 1000d);
+        return String.format(Locale.US, I18n.t(R.string.toc_do_phat_bien_ban_1f), playbackDelayMs / 1000d);
     }
 
     void showPlaybackSpeedDialog() {
@@ -968,10 +968,10 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         input.setText(String.format(Locale.US, "%.1f", playbackDelayMs / 1000d));
         input.setSelectAllOnFocus(true);
         new AlertDialog.Builder(this)
-                .setTitle("棋谱播放速度")
-                .setMessage("单位：秒，支持一位小数")
+                .setTitle(I18n.t(R.string.toc_do_phat_bien_ban))
+                .setMessage(I18n.t(R.string.don_vi_giay_ho_tro_mot))
                 .setView(input)
-                .setPositiveButton("保存", (dialog, which) -> {
+                .setPositiveButton(I18n.t(R.string.luu), (dialog, which) -> {
                     try {
                         double seconds = Double.parseDouble(input.getText().toString().trim());
                         if (seconds < 0.1d || seconds > 60d) throw new NumberFormatException();
@@ -979,10 +979,10 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                                 (int) Math.round(seconds * 1000d));
                         saveLauncherPreferences();
                     } catch (NumberFormatException e) {
-                        Toast.makeText(this, "请输入 0.1 至 60.0 秒", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, I18n.t(R.string.hay_nhap_tu_0_1_den), Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show();
     }
 
@@ -1012,13 +1012,13 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         int wins = getDifficultyStat(selectedDifficultyIndex, "win");
         int draws = getDifficultyStat(selectedDifficultyIndex, "draw");
         int losses = getDifficultyStat(selectedDifficultyIndex, "loss");
-        launcherStatsText.setText(wins + "胜" + draws + "和" + losses + "负");
+        launcherStatsText.setText(wins + I18n.t(R.string.stats_win_separator) + draws + I18n.t(R.string.stats_draw_separator) + losses + I18n.t(R.string.stats_loss_suffix));
     }
 
     void resetAllDifficultyStats() {
         difficultyPreferences.resetAllStats();
         updateLauncherStatsText();
-        Toast.makeText(this, "战绩已重置", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, I18n.t(R.string.da_dat_lai_thanh_tich), Toast.LENGTH_SHORT).show();
     }
 
     void handleLauncherStartGame() {
@@ -1033,12 +1033,12 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         }
         String difficultyName = difficultyDisplayName(saved.difficultyIndex);
         String message = saved.completedDuelGame
-                ? "上次保留了一盘已结束的棋谱，难度为" + difficultyName + "，是否查看？"
-                : "上次还有未完成的对局，难度为" + difficultyName + "，是否继续？";
+                ? I18n.t(R.string.lan_truoc_con_luu_mot_van) + difficultyName + I18n.t(R.string.co_muon_xem_khong)
+                : I18n.t(R.string.lan_truoc_con_mot_van_chua) + difficultyName + I18n.t(R.string.co_muon_tiep_tuc_khong);
         new AlertDialog.Builder(this)
                 .setMessage(message)
-                .setNegativeButton("新的对局", (d, w) -> startNewGame())
-                .setPositiveButton(saved.completedDuelGame ? "查看棋谱" : "继续对局",
+                .setNegativeButton(I18n.t(R.string.van_moi_3), (d, w) -> startNewGame())
+                .setPositiveButton(saved.completedDuelGame ? I18n.t(R.string.xem_bien_ban) : I18n.t(R.string.tiep_tuc_van),
                         (d, w) -> resumeSavedSession(saved))
                 .show();
     }
@@ -1055,8 +1055,8 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         evaluationSession = true;
         clearEvaluationSession();
         startNewGame();
-        appendLog("开始评测：匹配" + currentDifficultyDisplayName() + "，电脑执"
-                + (enginePlaysRed ? "红" : "黑") + "，玩家等级分 " + playerRating + "。\n");
+        appendLog(I18n.t(R.string.bat_dau_xep_hang_gap) + currentDifficultyDisplayName() + I18n.t(R.string.may_cam_quan_2)
+                + (enginePlaysRed ? I18n.t(R.string.side_red_short) : I18n.t(R.string.side_black_short)) + I18n.t(R.string.diem_elo_nguoi_choi_2) + playerRating + I18n.t(R.string.punct_period_newline));
     }
 
     boolean matchesEvaluationOpponent() {
@@ -1080,7 +1080,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             rebuildBoardToPly(currentPly);
             boardView.setReversed(enginePlaysRed);
         } catch (Exception e) {
-            appendLog("恢复评测对局失败：" + e.getMessage() + "。\n");
+            appendLog(I18n.t(R.string.khoi_phuc_van_xep_hang_that) + e.getMessage() + I18n.t(R.string.punct_period_newline));
             startEvaluationSession();
             return;
         }
@@ -1151,10 +1151,10 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         if (prefs.getBoolean("node_storage_prompted_v178", false)) return;
         prefs.edit().putBoolean("node_storage_prompted_v178", true).apply();
         new AlertDialog.Builder(this)
-                .setTitle("存储权限")
-                .setMessage("为读取用户新增的 /storage/emulated/0/nodexq/pic 皮肤并保存最近对局，需要授予文件访问权限。默认皮肤已内置，无需授权也可正常使用。")
-                .setPositiveButton("去授权", (d, w) -> requestNodeStorageAccess())
-                .setNegativeButton("暂不", null)
+                .setTitle(I18n.t(R.string.quyen_luu_tru))
+                .setMessage(I18n.t(R.string.de_doc_skin_do_nguoi_dung))
+                .setPositiveButton(I18n.t(R.string.cap_quyen), (d, w) -> requestNodeStorageAccess())
+                .setNegativeButton(I18n.t(R.string.de_sau), null)
                 .show();
     }
 
@@ -1231,7 +1231,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         }
         NodeStorageManager.EnsureResult result = nodeStorageManager.ensureDirectories();
         if (result.ready) return true;
-        appendLog("创建 nodexq 公共目录失败：" + result.error + "。\n");
+        appendLog(I18n.t(R.string.tao_thu_muc_cong_khai_nodexq) + result.error + I18n.t(R.string.punct_period_newline));
         return false;
     }
 
@@ -1255,7 +1255,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                     return;
                 } catch (Exception ignored) {}
             }
-            Toast.makeText(this, "无法打开存储权限设置：" + primary.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, I18n.t(R.string.khong_the_mo_cai_dat_quyen) + primary.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1282,14 +1282,14 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             @Override public void onOpen(RecentGameStore.Record record) { handleRecentGameClick(record); }
             @Override public void onDelete(RecentGameStore.Record record) {
                 if (!recentGameStore().delete(record))
-                    Toast.makeText(MainActivity.this, "删除对局文件失败", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, I18n.t(R.string.xoa_tep_van_dau_that_bai), Toast.LENGTH_LONG).show();
                 showRecentGamesScreen();
             }
             @Override public void onClearAll() {
                 RecentGameStore store = recentGameStore();
                 int before = store.list().size();
                 int deleted = store.clear();
-                if (deleted < before) Toast.makeText(MainActivity.this, "部分对局文件删除失败", Toast.LENGTH_LONG).show();
+                if (deleted < before) Toast.makeText(MainActivity.this, I18n.t(R.string.xoa_mot_so_tep_van_dau), Toast.LENGTH_LONG).show();
                 showRecentGamesScreen();
             }
         });
@@ -1307,9 +1307,9 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             return;
         }
         new AlertDialog.Builder(this)
-                .setMessage("分析模式已有棋谱，是否覆盖？")
-                .setPositiveButton("覆盖", (d, w) -> loadRecentGameFile(record.file))
-                .setNegativeButton("取消", null)
+                .setMessage(I18n.t(R.string.che_do_phan_tich_da_co))
+                .setPositiveButton(I18n.t(R.string.ghi_de), (d, w) -> loadRecentGameFile(record.file))
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show();
     }
 
@@ -1325,22 +1325,22 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             }
             PgnManualUtils.ParsedManual manual = XqfManualUtils.parse(bytes, START_FEN);
             if (manual.moves.isEmpty() && !manual.hasExplicitFen) {
-                throw new IllegalArgumentException("未解析到有效棋谱");
+                throw new IllegalArgumentException(I18n.t(R.string.khong_phan_tich_duoc_bien_ban));
             }
             startSelfAnalysisSession();
             loadParsedManual(manual);
-            Toast.makeText(this, "已在分析模式打开最近对局", Toast.LENGTH_SHORT).show();
-            appendLog("已从最近对局打开：" + file.getName() + "。\n");
+            Toast.makeText(this, I18n.t(R.string.da_mo_van_gan_day_trong), Toast.LENGTH_SHORT).show();
+            appendLog(I18n.t(R.string.da_mo_tu_van_gan_day) + file.getName() + I18n.t(R.string.punct_period_newline));
         } catch (Exception e) {
-            Toast.makeText(this, "打开最近对局失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
-            appendLog("打开最近对局失败：" + e.getMessage() + "。\n");
+            Toast.makeText(this, I18n.t(R.string.mo_van_gan_day_that_bai) + e.getMessage(), Toast.LENGTH_LONG).show();
+            appendLog(I18n.t(R.string.mo_van_gan_day_that_bai) + e.getMessage() + I18n.t(R.string.punct_period_newline));
         }
     }
 
     private void saveCompletedDuelToRecent(GameEndType type) {
         if (!ensureNodeStorageReady(false)) {
-            Toast.makeText(this, "最近对局未保存：请授予文件访问权限", Toast.LENGTH_LONG).show();
-            appendLog("最近对局未保存：缺少 /storage/emulated/0/nodexq 的访问权限。\n");
+            Toast.makeText(this, I18n.t(R.string.chua_luu_van_gan_day_hay), Toast.LENGTH_LONG).show();
+            appendLog(I18n.t(R.string.chua_luu_van_gan_day_thieu));
             return;
         }
         try {
@@ -1348,8 +1348,8 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             String timestamp = new SimpleDateFormat("yyMMddHHmmss", Locale.CHINA).format(completedAt);
             String evaluationName = String.valueOf(selectedDifficultyIndex + 1);
             String redName = enginePlaysRed
-                    ? (evaluationMode ? evaluationName : currentDifficultyDisplayName()) : "玩家";
-            String blackName = enginePlaysRed ? "玩家"
+                    ? (evaluationMode ? evaluationName : currentDifficultyDisplayName()) : I18n.t(R.string.nguoi_choi);
+            String blackName = enginePlaysRed ? I18n.t(R.string.nguoi_choi)
                     : (evaluationMode ? evaluationName : currentDifficultyDisplayName());
             String result = type == GameEndType.RED_WIN ? "先胜"
                     : (type == GameEndType.BLACK_WIN ? "先负" : "先和");
@@ -1364,17 +1364,17 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                 output.write(buildStoredManualBytes(STORE_FORMAT_XQF));
                 output.flush();
             }
-            appendLog("最近对局已保存：" + target.getAbsolutePath() + "。\n");
+            appendLog(I18n.t(R.string.da_luu_van_gan_day) + target.getAbsolutePath() + I18n.t(R.string.punct_period_newline));
         } catch (Exception e) {
-            Toast.makeText(this, "最近对局保存失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
-            appendLog("最近对局保存失败：" + e.getMessage() + "。\n");
+            Toast.makeText(this, I18n.t(R.string.luu_van_gan_day_that_bai) + e.getMessage(), Toast.LENGTH_LONG).show();
+            appendLog(I18n.t(R.string.luu_van_gan_day_that_bai) + e.getMessage() + I18n.t(R.string.punct_period_newline));
         }
     }
 
     private String safeRecentFilePart(String value) {
-        String cleaned = value == null ? "未知" : value.trim();
+        String cleaned = value == null ? I18n.t(R.string.khong_ro) : value.trim();
         cleaned = cleaned.replaceAll("[\\\\/:*?\"<>|]", "_");
-        return cleaned.length() == 0 ? "未知" : cleaned;
+        return cleaned.length() == 0 ? I18n.t(R.string.khong_ro) : cleaned;
     }
 
     void showBoardScaleDialog() {
@@ -1422,7 +1422,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(panel)
-                .setPositiveButton("保存", (d, which) -> {
+                .setPositiveButton(I18n.t(R.string.luu), (d, which) -> {
                     boardScalePercent = clamp(selected[0], 50, 100);
                     saveLauncherPreferences();
                     if (boardView != null) {
@@ -1430,7 +1430,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                         boardView.post(MainActivity.this::adjustGameContentHeightForViewport);
                     }
                 })
-                .setNegativeButton("取消", (d, which) -> {
+                .setNegativeButton(I18n.t(R.string.huy), (d, which) -> {
                     boardScalePercent = originalPercent;
                     if (boardView != null) {
                         boardView.setBoardScalePercent(boardScalePercent);
@@ -1516,7 +1516,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             }
             return value;
         } catch (Exception e) {
-            Toast.makeText(this, "步长请输入大于 0 且不超过 100 的有效数字（如 2）", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.t(R.string.buoc_tinh_chinh_phai_la_so), Toast.LENGTH_SHORT).show();
             return null;
         }
     }
@@ -1531,7 +1531,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
 
     void styleHighlightColorButton(Button button, int color) {
         if (button == null) return;
-        button.setText(String.format(Locale.CHINA, "#%02X%02X%02X  点击选择",
+        button.setText(String.format(Locale.CHINA, I18n.t(R.string.s_02x_02x_02x_cham_de_chon),
                 Color.red(color), Color.green(color), Color.blue(color)));
         button.setTextColor(UiTheme.textOnHighlight(this, color));
         setRoundedBackground(button, color, 7, Color.TRANSPARENT);
@@ -1542,10 +1542,10 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         int color = configuredColor == EngineAnalysisPanel.COLOR_AUTO
                 ? automaticColor : configuredColor;
         if (configuredColor == EngineAnalysisPanel.COLOR_AUTO) {
-            button.setText(String.format(Locale.CHINA, "默认自适应  #%02X%02X%02X",
+            button.setText(String.format(Locale.CHINA, I18n.t(R.string.mac_dinh_tu_thich_ung_02x),
                     Color.red(color), Color.green(color), Color.blue(color)));
         } else {
-            button.setText(String.format(Locale.CHINA, "#%02X%02X%02X  点击选择",
+            button.setText(String.format(Locale.CHINA, I18n.t(R.string.s_02x_02x_02x_cham_de_chon),
                     Color.red(color), Color.green(color), Color.blue(color)));
         }
         button.setTextColor(UiTheme.textOnHighlight(this, color));
@@ -1595,8 +1595,8 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         clearFrozenAnalysisDisplay();
         if (reuseGameScreen) resetVisibleGameScreenForNewSession();
         else showGameScreen();
-        appendLog("开始对弈：" + currentDifficultyDisplayName() + "，电脑执"
-                + (enginePlaysRed ? "红" : "黑") + "。\n");
+        appendLog(I18n.t(R.string.bat_dau_dau_2) + currentDifficultyDisplayName() + I18n.t(R.string.may_cam_quan_2)
+                + (enginePlaysRed ? I18n.t(R.string.side_red_short) : I18n.t(R.string.side_black_short)) + I18n.t(R.string.punct_period_newline));
         handler.postDelayed(this::requestInitialSituationScore, 80L);
         handler.postDelayed(this::maybeAutoMove, 260L);
     }
@@ -1617,7 +1617,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         // 但不改写 enginePlaysRed，避免影响其它模式的先后手设置。
         if (boardView != null) boardView.setReversed(false);
         warmComputerSideEngine();
-        appendLog("进入自主分析模式：双方均由玩家操作，不调用对弈引擎。\n");
+        appendLog(I18n.t(R.string.vao_che_do_tu_phan_tich));
     }
 
     /**
@@ -1668,15 +1668,15 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         showGameScreen();
         try {
             restoreSavedSession(saved);
-            appendLog((selfAnalysisMode ? "分析棋谱" : "对弈棋谱")
-                    + "已恢复，共 " + engineMoves.size() + " 手。\n");
+            appendLog((selfAnalysisMode ? I18n.t(R.string.bien_ban_phan_tich) : I18n.t(R.string.bien_ban_doi_dau))
+                    + I18n.t(R.string.da_duoc_khoi_phuc_tong) + engineMoves.size() + I18n.t(R.string.nuoc));
             if (!selfAnalysisMode) {
                 // requestInitialSituationScore 内部会自行判断评分与首着推荐是否已齐全。
                 handler.postDelayed(this::requestInitialSituationScore, 80L);
                 handler.postDelayed(this::maybeAutoMove, 260L);
             }
         } catch (Exception e) {
-            appendLog("恢复留存棋谱失败：" + e.getMessage() + "。\n");
+            appendLog(I18n.t(R.string.khoi_phuc_bien_ban_luu_tam) + e.getMessage() + I18n.t(R.string.punct_period_newline));
             clearSavedSession(saved.analysisMode);
             if (selfAnalysisMode) startSelfAnalysisSession();
             else startNewGame();
@@ -1700,11 +1700,11 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         showGameScreen();
         try {
             restoreSavedSession(saved);
-            appendLog("评测对局已恢复，共 " + engineMoves.size() + " 手。\n");
+            appendLog(I18n.t(R.string.van_xep_hang_da_duoc_khoi) + engineMoves.size() + I18n.t(R.string.nuoc));
             handler.postDelayed(this::requestInitialSituationScore, 80L);
             handler.postDelayed(this::maybeAutoMove, 260L);
         } catch (Exception e) {
-            appendLog("恢复评测对局失败：" + e.getMessage() + "。\n");
+            appendLog(I18n.t(R.string.khoi_phuc_van_xep_hang_that) + e.getMessage() + I18n.t(R.string.punct_period_newline));
             clearEvaluationSession();
             startEvaluationSession();
         }
@@ -1746,7 +1746,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         lastMultiPvModules = Collections.<EngineAnalysisPanel.DepthModule>emptyList();
         cancelImmediateMoveRequest();
         latestAnalysisDepth = 0;
-        engineContent = "尚未开始分析。点击上方“分析”后，将在此显示实时内容。";
+        engineContent = I18n.t(R.string.chua_bat_dau_phan_tich_sau);
         engineThinking = false;
         autoMoveInProgress = false;
         computerRedActive = false;
@@ -1811,8 +1811,8 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         if (selectedDifficultyIndex == DIFFICULTIES.length - 1
                 && !rule.equals(loggedQingyunDrawRule)) {
             loggedQingyunDrawRule = rule;
-            appendLog("[青云 DrawRule] " + rule + "（第 " + (currentPly / 2 + 1)
-                    + " 回合，电脑执" + (enginePlaysRed ? "红" : "黑") + "）。\n");
+            appendLog(I18n.t(R.string.thanh_van_drawrule) + rule + I18n.t(R.string.luot_thu) + (currentPly / 2 + 1)
+                    + I18n.t(R.string.may_cam_quan_3) + (enginePlaysRed ? I18n.t(R.string.side_red_short) : I18n.t(R.string.side_black_short)) + I18n.t(R.string.punct_paren_close_period_newline));
         }
     }
 
@@ -1923,10 +1923,10 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         // 对弈模式保留当前难度和电脑执子；分析模式继续保持自主分析模式。
         if (selfAnalysisMode) {
             startSelfAnalysisSession();
-            appendLog("分析模式下已直接新建棋局。\n");
+            appendLog(I18n.t(R.string.da_tao_van_moi_truc_tiep));
         } else {
             startNewGame();
-            appendLog("对弈模式下已直接新建对局，难度与先后手保持不变。\n");
+            appendLog(I18n.t(R.string.da_tao_van_moi_truc_tiep_2));
         }
     }
 
@@ -1960,7 +1960,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             if (resumeComputerSide) handler.postDelayed(this::startComputerSideMove, 30L);
             else if (resumeComputerTurn) handler.postDelayed(this::maybeAutoMove, 180L);
         } catch (Exception e) {
-            appendLog("界面重建失败：" + e.getMessage() + "\n");
+            appendLog(I18n.t(R.string.dung_lai_giao_dien_that_bai) + e.getMessage() + "\n");
         }
     }
 
@@ -1970,7 +1970,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             requestEnterDuelModeFromAnalysis();
             return;
         }
-        markCurrentLineAsAnalysisOnly("已切换到自主分析模式");
+        markCurrentLineAsAnalysisOnly(I18n.t(R.string.da_chuyen_sang_che_do_tu));
         ratingEligible = false;
         ratingDisqualified = true;
         persistCurrentSession(true);
@@ -1982,7 +1982,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         gameEngine.stopAnalysis();
         rebuildGameScreenForModeSwitch();
         warmComputerSideEngine();
-        appendLog("已进入自主分析模式：停止对弈引擎，双方均由玩家操作。\n");
+        appendLog(I18n.t(R.string.da_vao_che_do_tu_phan));
         updatePlayerLabels();
         refreshBoardInputState();
         persistCurrentSession();
@@ -1997,23 +1997,23 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             return;
         }
         new AlertDialog.Builder(this)
-                .setMessage("对弈模式已有未完成对局，是否覆盖？")
-                .setPositiveButton("确认", (d, w) -> confirmBranchesAndEnterDuel(true))
-                .setNegativeButton("取消", null)
+                .setMessage(I18n.t(R.string.che_do_doi_dau_dang_co))
+                .setPositiveButton(I18n.t(R.string.xac_nhan), (d, w) -> confirmBranchesAndEnterDuel(true))
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show();
     }
 
     private void confirmBranchesAndEnterDuel(boolean overwriteSavedDuel) {
         if (hasAnyManualBranch()) {
             new AlertDialog.Builder(this)
-                    .setMessage("检测到棋谱存在不同分支，进入对弈模式仅保留主分支，是否进入？")
-                    .setPositiveButton("确定", (d, w) -> {
+                    .setMessage(I18n.t(R.string.phat_hien_bien_ban_co_nhieu))
+                    .setPositiveButton(I18n.t(R.string.ok), (d, w) -> {
                         if (overwriteSavedDuel) clearSavedSession(false);
                         manualVariations.clear();
                         activeBranchLabels.clear();
                         enterDuelModeFromAnalysis();
                     })
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton(I18n.t(R.string.huy), null)
                     .show();
             return;
         }
@@ -2048,7 +2048,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         configureGameEngine();
         gameEngine.notifyNewGame();
         rebuildGameScreenForModeSwitch();
-        appendLog("已进入对弈模式：恢复难度“" + currentDifficultyDisplayName() + "”。\n");
+        appendLog(I18n.t(R.string.da_vao_che_do_doi_dau) + currentDifficultyDisplayName() + I18n.t(R.string.punct_quote_close_period_newline));
         updateModeToggleButton();
         updatePlayerLabels();
         refreshBoardInputState();
@@ -2065,7 +2065,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             engineContent = buildV68EngineAnalysisContent(boardView.isRedToMove());
             refreshEngineContentText();
         }
-        appendLog("棋盘已翻转。\n");
+        appendLog(I18n.t(R.string.da_lat_ban_co));
     }
 
     void updatePlayerLabels() {
@@ -2086,18 +2086,18 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
 
     private void bindPlayerLabel(TextView label, boolean redSide) {
         boolean computer = redSide == enginePlaysRed;
-        String side = redSide ? "红方" : "黑方";
+        String side = redSide ? I18n.t(R.string.ben_do) : I18n.t(R.string.ben_den);
         String text;
         if (selfAnalysisMode) {
             text = "";
         } else if (evaluationMode) {
-            text = computer ? side + "·电脑" : side + "·玩家";
-            if (computer && engineThinking) text += "·思考中";
+            text = computer ? side + I18n.t(R.string.may) : side + I18n.t(R.string.nguoi_choi_2);
+            if (computer && engineThinking) text += I18n.t(R.string.dang_nghi);
         } else {
-            text = computer ? side + " · 电脑 · " + currentDifficultyDisplayName() : side + " · 玩家";
-            if (computer && engineThinking) text += " · 思考中";
+            text = computer ? side + I18n.t(R.string.may_2) + currentDifficultyDisplayName() : side + I18n.t(R.string.nguoi_choi_3);
+            if (computer && engineThinking) text += I18n.t(R.string.dang_nghi_2);
         }
-        if (!selfAnalysisMode && !evaluationMode && (gameOver || completedDuelGame)) text += " · 对局结束";
+        if (!selfAnalysisMode && !evaluationMode && (gameOver || completedDuelGame)) text += I18n.t(R.string.van_da_ket_thuc);
         label.setText(text);
         boolean lightBackground = globalBackgroundTextColor() != Color.WHITE;
         label.setTextColor(redSide
@@ -2331,7 +2331,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             refreshBoardInputState();
             if (refreshContent) {
                 gameContentController.refreshAfterNavigation(previousPly);
-                appendLog("棋谱导航到 " + currentPly + "/" + engineMoves.size() + " 手。\n");
+                appendLog(I18n.t(R.string.dieu_huong_bien_ban_toi) + currentPly + "/" + engineMoves.size() + I18n.t(R.string.nuoc));
             }
             // 导航到末局时，若为绝杀/无子可动，补写局势图终局分数
             if (currentPly == engineMoves.size() && engineMoves.size() > 0) {
@@ -2349,7 +2349,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                 handler.postDelayed(this::maybeAutoMove, 120L);
             }
         } catch (Exception e) {
-            if (refreshContent) appendLog("棋谱导航失败：" + e.getMessage() + "。\n");
+            if (refreshContent) appendLog(I18n.t(R.string.dieu_huong_bien_ban_that_bai) + e.getMessage() + I18n.t(R.string.punct_period_newline));
         }
     }
 
@@ -2357,7 +2357,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         boardView.setBoardFromFen(baseFen);
         for (int i = 0; i < target; i++) {
             if (!boardView.playMoveSilently(Move.fromEngineStep(engineMoves.get(i)))) {
-                throw new IllegalStateException("第 " + (i + 1) + " 手无法重放");
+                throw new IllegalStateException(I18n.t(R.string.nuoc_thu) + (i + 1) + I18n.t(R.string.khong_the_phat_lai));
             }
         }
     }
@@ -2396,7 +2396,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         if (!exists) vars.add(branch);
         activeBranchLabels.put(node, nextAvailableBranchLabel(node));
         ensureBranchLabels(node);
-        appendLog("已在第 " + node + " 手处建立新分支，原线路编号保持不变。\n");
+        appendLog(I18n.t(R.string.da_tao_nhanh_moi_tai_nuoc) + node + I18n.t(R.string.so_hieu_duong_di_cu_giu));
     }
 
     void switchToVariation(int node, int variationIndex) {
@@ -2496,7 +2496,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         boardView.setShowCoordinate(true);
         refreshBoardInputState();
         updateGameContent();
-        appendLog("进入局面编辑。\n");
+        appendLog(I18n.t(R.string.vao_che_do_sua_the_co));
     }
 
     private void fitBoardForEditPanel() {
@@ -2542,7 +2542,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             if (validationMessage != null) {
                 new AlertDialog.Builder(this)
                         .setMessage(validationMessage)
-                        .setPositiveButton("确认", null)
+                        .setPositiveButton(I18n.t(R.string.xac_nhan), null)
                         .show();
                 return;
             }
@@ -2580,11 +2580,11 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             manualEngine.notifyNewGame();
             rescoreEngine.notifyNewGame();
             situationEngine.notifyNewGame();
-            appendLog("编辑局面已保存，并设为新的起始局面。\n");
+            appendLog(I18n.t(R.string.the_co_da_sua_duoc_luu));
         } else {
             boardView.setBoardFromFen(editBackupFen);
             currentPly = editBackupPly;
-            appendLog("已取消局面编辑。\n");
+            appendLog(I18n.t(R.string.da_huy_sua_the_co));
         }
         updatePlayerLabels();
         refreshBoardInputState();
@@ -2621,13 +2621,13 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         boolean blackKingInPalace = blackKingCount == 1
                 && blackKingRow >= 0 && blackKingRow <= 2
                 && blackKingCol >= 3 && blackKingCol <= 5;
-        if (!redKingInPalace || !blackKingInPalace) return "将/帅位置不对！";
+        if (!redKingInPalace || !blackKingInPalace) return I18n.t(R.string.vi_tri_tuong_khong_dung);
 
         char[] pieces = new char[]{'r','n','b','a','k','c','p','R','N','B','A','K','C','P'};
         for (char piece : pieces) {
             int max = XiangqiRules.maxPieceCount(piece);
             if (XiangqiRules.countPiece(board, piece) > max) {
-                return pieceName(piece) + "数量超过上限！";
+                return pieceName(piece) + I18n.t(R.string.vuot_qua_so_luong_cho_phep);
             }
         }
         return null;
@@ -2747,7 +2747,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         if (capturedPiece != ' ') sixtyMoveDrawArmedPly = -1;
         if (quiet >= 120 && sixtyMoveDrawArmedPly > 0
                 && currentPly >= sixtyMoveDrawArmedPly) {
-            finishGame("60回合不吃子，和棋！", GameEndType.NO_CAPTURE_DRAW);
+            finishGame(I18n.t(R.string.s_60_luot_khong_an_quan_hoa), GameEndType.NO_CAPTURE_DRAW);
             return true;
         }
         return false;
@@ -2763,9 +2763,9 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             // 评分可能异步返回；若评分局面之后已经发生吃子，不得沿用旧的 119 步预警。
             if (currentQuiet < 119 + laterMoves) return;
             sixtyMoveDrawArmedPly = scoredPly + 1;
-            appendLog("[局势评分] 已检测到连续 119 步不吃子；下一步仍不吃子将判和。\n");
+            appendLog(I18n.t(R.string.cham_the_co_da_co_119));
             if (currentPly >= sixtyMoveDrawArmedPly && currentQuiet >= 120) {
-                finishGame("60回合不吃子，和棋！", GameEndType.NO_CAPTURE_DRAW);
+                finishGame(I18n.t(R.string.s_60_luot_khong_an_quan_hoa), GameEndType.NO_CAPTURE_DRAW);
             }
         } else if (sixtyMoveDrawArmedPly > 0 && scoredPly >= sixtyMoveDrawArmedPly) {
             sixtyMoveDrawArmedPly = -1;
@@ -2837,7 +2837,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     void finishGame(String message, GameEndType type) {
         // 重新打分属于纯分析流程。即使有延迟回调误触终局检测，也不得弹窗或写入战绩。
         if (isRescoring) {
-            appendLog("[重新打分] 已忽略终局结算触发，不影响对局和历史战绩。\n");
+            appendLog(I18n.t(R.string.cham_diem_lai_da_bo_qua));
             return;
         }
         if (selfAnalysisMode) {
@@ -2875,9 +2875,9 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         if (situationEngine != null) situationEngine.stopAnalysis();
         if (!selfAnalysisMode) {
             if (!competitiveResultEligible) {
-                appendLog("本局曾进入分析流程，终局不计入历史战绩。\n");
+                appendLog(I18n.t(R.string.van_nay_tung_vao_quy_trinh));
             } else if (!evaluationMode) {
-                appendLog("自选难度对局不计入等级分，历史战绩照常记录。\n");
+                appendLog(I18n.t(R.string.van_tu_chon_do_kho_khong));
                 if (!resultRecordedForCurrentGame) {
                     recordDifficultyResult(type);
                     resultRecordedForCurrentGame = true;
@@ -2886,7 +2886,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                 recordDifficultyResult(type);
                 resultRecordedForCurrentGame = true;
             } else {
-                appendLog("历史战绩已结算，本盘不重复计数。\n");
+                appendLog(I18n.t(R.string.thanh_tich_da_duoc_ket_toan));
             }
             saveCompletedDuelToRecent(type);
             if (evaluationMode) clearEvaluationSession();
@@ -2902,7 +2902,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                 rebuildBoardToPly(restorePly);
                 boardView.setReversed(restoreReversed);
             } catch (Exception e) {
-                appendLog("评测终局界面恢复失败：" + e.getMessage() + "。\n");
+                appendLog(I18n.t(R.string.khoi_phuc_man_hinh_ket_thuc) + e.getMessage() + I18n.t(R.string.punct_period_newline));
             }
             updatePlayerLabels();
             refreshBoardInputState();
@@ -2910,7 +2910,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         } else {
             updateGameContent();
         }
-        appendLog("对局结束：" + message + "\n");
+        appendLog(I18n.t(R.string.van_dau_ket_thuc_2) + message + "\n");
         reportBackfillPass = 0;
         handler.postDelayed(this::backfillCompletedDuelScores, 120L);
         showUnifiedGameEndDialog(message, type);
@@ -2939,14 +2939,14 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         updatePlayerLabels();
         refreshBoardInputState();
         refreshGameContentAfterNavigation(currentPly);
-        appendLog("分析到达终局：" + message + "；未弹窗，也未计入历史战绩。\n");
+        appendLog(I18n.t(R.string.phan_tich_da_toi_cuoi_van) + message + I18n.t(R.string.khong_hien_hop_thoai_va_khong));
     }
 
     void markCurrentLineAsAnalysisOnly(String reason) {
         if (!competitiveResultEligible) return;
         competitiveResultEligible = false;
         disqualifyRating(reason);
-        appendLog(reason + "：本棋谱后续仅作为分析记录，不计入历史战绩。\n");
+        appendLog(reason + I18n.t(R.string.phan_sau_cua_bien_ban_chi));
         persistCurrentSession();
     }
 
@@ -3054,7 +3054,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     void showDrawAnalysisDialog() {
         dismissDrawAnalysisDialog();
         drawAnalysisDialog = new AlertDialog.Builder(this)
-                .setMessage("分析中")
+                .setMessage(I18n.t(R.string.dang_phan_tich_2))
                 .setCancelable(false)
                 .create();
         drawAnalysisDialog.show();
@@ -3133,7 +3133,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     private void showRescoreDialog() {
         if (isRescoring) return;
         if (engineMoves.isEmpty()) {
-            Toast.makeText(this, "棋谱为空，无需重新打分", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.t(R.string.bien_ban_trong_khong_can_cham), Toast.LENGTH_SHORT).show();
             return;
         }
         RescoreOptionsDialog.show(this, engineMoves.size(), maxManualLinePlyCount(),
@@ -3244,9 +3244,9 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             scoreKnown.set(index, true);
             rescoreScoreKnown.set(index, true);
             refreshSituationChart();
-            appendLog("重新打分第 " + (index + 1)
-                    + " 手：已按终局胜负记为 "
-                    + (terminalScore > 0 ? "红方胜" : "黑方胜") + "。\n");
+            appendLog(I18n.t(R.string.cham_diem_lai_nuoc_thu) + (index + 1)
+                    + I18n.t(R.string.da_ghi_theo_ket_qua_cuoi)
+                    + (terminalScore > 0 ? I18n.t(R.string.do_thang_2) : I18n.t(R.string.den_thang_2)) + I18n.t(R.string.punct_period_newline));
             return true;
         }
         if (info != null && info.hasScore) {
@@ -3424,11 +3424,11 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             }
             openingBook.configure(dir.getAbsolutePath(), "rp", false);
             openingBookReady = openingBook.load();
-            appendLog(openingBookReady ? "开局库已加载。\n" : openingBook.getLastMessage() + "\n");
+            appendLog(openingBookReady ? I18n.t(R.string.da_tai_thu_vien_khai_cuoc) : openingBook.getLastMessage() + "\n");
         } catch (Exception e) {
             openingBookReady = false;
             openingBook.configure(dir.getAbsolutePath(), "rp", false);
-            appendLog("开局库文件尚未内置。\n");
+            appendLog(I18n.t(R.string.chua_tich_hop_tep_thu_vien));
         }
     }
 
@@ -3521,7 +3521,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     }
 
     String compactInfo(PikafishEngine.EngineInfo info) {
-        if (info == null) return "等待 info";
+        if (info == null) return I18n.t(R.string.cho_info);
         String score = info.hasScore
                 ? (info.mateScore ? ((info.score >= 0 ? "+M" : "-M") + Math.abs(info.score))
                 : ((info.score > 0 ? "+" : "") + info.score)) : "-";
@@ -3576,7 +3576,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     void updateLauncherRatingText() {
         if (launcherRatingText == null) return;
         launcherRatingText.setVisibility(showPlayerRating ? View.VISIBLE : View.GONE);
-        launcherRatingText.setText("我的等级分：" + playerRating);
+        launcherRatingText.setText(I18n.t(R.string.diem_elo_cua_toi) + playerRating);
     }
 
     void styleAnalysisButton() {
@@ -3661,7 +3661,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
 
     void appendLog(String text) {
         if (text == null || text.length() == 0) return;
-        logBuffer.append(text);
+        logBuffer.append(I18n.notation(text));
         if (logBuffer.length() > 80000) logBuffer.delete(0, logBuffer.length() - 65000);
     }
 
@@ -3680,7 +3680,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     void copyToClipboard(String label, String text) {
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText(label, text == null ? "" : text));
-        Toast.makeText(this, "已复制", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, I18n.t(R.string.da_sao_chep), Toast.LENGTH_SHORT).show();
     }
 
     String normalizeStep(String move) {
@@ -3715,13 +3715,13 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
 
     private String pieceName(char piece) {
         switch (Character.toLowerCase(piece)) {
-            case 'r': return "车";
-            case 'n': return "马";
-            case 'b': return Character.isUpperCase(piece) ? "相" : "象";
-            case 'a': return Character.isUpperCase(piece) ? "仕" : "士";
-            case 'k': return Character.isUpperCase(piece) ? "帅" : "将";
-            case 'c': return "炮";
-            case 'p': return Character.isUpperCase(piece) ? "兵" : "卒";
+            case 'r': return I18n.t(R.string.piece_rook);
+            case 'n': return I18n.t(R.string.piece_horse);
+            case 'b': return Character.isUpperCase(piece) ? I18n.t(R.string.piece_elephant_red) : I18n.t(R.string.piece_elephant_black);
+            case 'a': return Character.isUpperCase(piece) ? I18n.t(R.string.piece_advisor_red) : I18n.t(R.string.piece_advisor_black);
+            case 'k': return Character.isUpperCase(piece) ? I18n.t(R.string.piece_king_red) : I18n.t(R.string.piece_king_black);
+            case 'c': return I18n.t(R.string.piece_cannon);
+            case 'p': return Character.isUpperCase(piece) ? I18n.t(R.string.piece_pawn_red) : I18n.t(R.string.piece_pawn_black);
             default: return "?";
         }
     }
@@ -3755,7 +3755,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                 showRecentGamesScreen();
             } else if (!ready) {
                 correctionPermissionPending = false;
-                Toast.makeText(this, "未获得文件访问权限", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, I18n.t(R.string.chua_duoc_cap_quyen_truy_cap), Toast.LENGTH_SHORT).show();
             }
             return;
         }
@@ -3768,11 +3768,11 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
                 ManualFileIo.writeBytes(getContentResolver(), uri,
                         buildStoredManualBytes(pendingStoreFormat));
                 String format = ManualFileIo.formatName(pendingStoreFormat);
-                Toast.makeText(this, "已存储 " + format + " 棋谱", Toast.LENGTH_SHORT).show();
-                appendLog("已把 " + format + " 棋谱存储到用户选择的路径。\n");
+                Toast.makeText(this, I18n.t(R.string.da_luu_bien_ban) + format + I18n.t(R.string.stored_manual_suffix), Toast.LENGTH_SHORT).show();
+                appendLog(I18n.t(R.string.da_luu_bien_ban_2) + format + I18n.t(R.string.vao_duong_dan_nguoi_dung_chon));
             } catch (Exception e) {
-                Toast.makeText(this, "存储棋谱失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
-                appendLog("存储棋谱失败：" + e.getMessage() + "。\n");
+                Toast.makeText(this, I18n.t(R.string.luu_bien_ban_that_bai) + e.getMessage(), Toast.LENGTH_LONG).show();
+                appendLog(I18n.t(R.string.luu_bien_ban_that_bai) + e.getMessage() + I18n.t(R.string.punct_period_newline));
             }
         }
     }
@@ -3867,7 +3867,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             showRecentGamesScreen();
         } else if (!ready) {
             correctionPermissionPending = false;
-            Toast.makeText(this, "未获得文件访问权限", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, I18n.t(R.string.chua_duoc_cap_quyen_truy_cap), Toast.LENGTH_SHORT).show();
         }
     }
 

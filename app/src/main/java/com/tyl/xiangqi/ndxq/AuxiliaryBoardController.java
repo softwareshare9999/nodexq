@@ -36,7 +36,7 @@ final class AuxiliaryBoardController {
         if (host.selfAnalysisMode || host.boardView == null) return;
         if (host.boardView.isEditMode() || host.isRescoring || host.drawOfferInProgress
                 || host.engineThinking || host.autoMoveInProgress) {
-            Toast.makeText(host, "当前操作结束后再进入推演", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.hay_vao_ban_thu_sau_khi), Toast.LENGTH_SHORT).show();
             return;
         }
         final String pushBaseFen = host.boardView.getFen();
@@ -71,7 +71,7 @@ final class AuxiliaryBoardController {
         root.setBackgroundColor(Color.TRANSPARENT);
 
         TextView title = new TextView(host);
-        title.setText("临时推演");
+        title.setText(I18n.t(R.string.ban_thu_tam));
         title.setTextSize(15);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
@@ -92,7 +92,7 @@ final class AuxiliaryBoardController {
                 pushBoard.playMoveSilently(Move.fromEngineStep(pushMoves.get(i)));
             }
         } catch (Exception e) {
-            Toast.makeText(host, "推演局面恢复失败", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.khoi_phuc_the_co_ban_thu), Toast.LENGTH_SHORT).show();
         }
         pushBoard.setListener(new ChessBoardView.Listener() {
             @Override public void onMoveMade(Move move, char movedPiece, char capturedPiece,
@@ -104,7 +104,7 @@ final class AuxiliaryBoardController {
             }
 
             @Override public void onMessage(String message) {
-                if (message != null && message.startsWith("已选中：")) return;
+                if (message != null && message.startsWith(I18n.t(R.string.da_chon))) return;
                 if (message != null && message.length() > 0) {
                     Toast.makeText(host, message, Toast.LENGTH_SHORT).show();
                 }
@@ -138,8 +138,8 @@ final class AuxiliaryBoardController {
         LinearLayout actions = new LinearLayout(host);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         Button analyze = host.largeButton(
-                restartTemporaryAnalysis ? "停止分析" : "🔍 分析", true);
-        Button exit = host.largeButton("退出推演", true);
+                restartTemporaryAnalysis ? I18n.t(R.string.dung_phan_tich) : I18n.t(R.string.phan_tich_2), true);
+        Button exit = host.largeButton(I18n.t(R.string.thoat_ban_thu), true);
         LinearLayout analysisHost = new LinearLayout(host);
         analysisHost.setOrientation(LinearLayout.VERTICAL);
         analysisHost.setPadding(host.dp(10), host.dp(8), host.dp(10), host.dp(12));
@@ -181,7 +181,7 @@ final class AuxiliaryBoardController {
                 tempBoard.setAnalysisArrows(
                         Collections.<ChessBoardView.AnalysisArrow>emptyList());
             }
-            if (button != null) button.setText("🔍 分析");
+            if (button != null) button.setText(I18n.t(R.string.phan_tich_2));
             showTemporaryAnalysisPlaceholder(analysisHost);
             return;
         }
@@ -192,7 +192,7 @@ final class AuxiliaryBoardController {
         if (analysisHost == null) return;
         analysisHost.removeAllViews();
         TextView placeholder = new TextView(host);
-        placeholder.setText("点击放大镜开始分析");
+        placeholder.setText(I18n.t(R.string.nhan_kinh_lup_de_bat_dau));
         placeholder.setTextSize(13);
         placeholder.setTextColor(host.globalBackgroundTextColor());
         analysisHost.addView(placeholder);
@@ -205,7 +205,7 @@ final class AuxiliaryBoardController {
         host.applyStoredManualOptions(host.manualEngine);
         host.temporaryAnalysisRunning = true;
         final int generation = ++host.temporaryAnalysisGeneration;
-        if (button != null) button.setText("停止分析");
+        if (button != null) button.setText(I18n.t(R.string.dung_phan_tich));
         final String fen = host.normalizeFen(tempBoard.getFen());
         final boolean red = tempBoard.isRedToMove();
         final boolean redAtBottom = !tempBoard.isReversed();
@@ -216,7 +216,7 @@ final class AuxiliaryBoardController {
                 new TreeMap<Integer, TreeMap<Integer, AnalysisDisplayEntry>>();
         analysisHost.removeAllViews();
         TextView wait = new TextView(host);
-        wait.setText("分析中……");
+        wait.setText(I18n.t(R.string.dang_phan_tich));
         wait.setTextColor(host.globalBackgroundTextColor());
         analysisHost.addView(wait);
         tempBoard.setShowArrow(host.showEngineArrows);
@@ -263,10 +263,10 @@ final class AuxiliaryBoardController {
                 host.handler.post(() -> {
                     if (generation != host.temporaryAnalysisGeneration) return;
                     host.temporaryAnalysisRunning = false;
-                    if (button != null) button.setText("🔍 分析");
+                    if (button != null) button.setText(I18n.t(R.string.phan_tich_2));
                     analysisHost.removeAllViews();
                     TextView error = new TextView(host);
-                    error.setText("分析失败：" + message);
+                    error.setText(I18n.t(R.string.phan_tich_that_bai_3) + message);
                     error.setTextColor(host.globalBackgroundTextColor());
                     analysisHost.addView(error);
                 });
@@ -337,7 +337,7 @@ final class AuxiliaryBoardController {
                     AnalysisDisplayEntry entry = branch == null || branch.isEmpty()
                             ? null : branch.lastEntry().getValue();
                     module.pvs.add(entry == null
-                            ? new EngineAnalysisPanel.PvItem(pv, 0, "-", "-", "等待PV" + pv, true)
+                            ? new EngineAnalysisPanel.PvItem(pv, 0, "-", "-", I18n.t(R.string.cho_pv) + pv, true)
                             : new EngineAnalysisPanel.PvItem(pv, entry.ownScoreValue(redAtBottom),
                                     entry.ownScoreText(redAtBottom), entry.ownWdlText(redAtBottom),
                                     entry.cnPv, entry.redToMoveAtRoot));
@@ -345,7 +345,7 @@ final class AuxiliaryBoardController {
                 modules.add(module);
             }
         }
-        EngineAnalysisPanel.render(host, analysisHost, "分析中……", modules);
+        EngineAnalysisPanel.render(host, analysisHost, I18n.t(R.string.dang_phan_tich), modules);
     }
 
     void exitPushMode(boolean reversed, boolean resumeAnalysis) {
@@ -359,7 +359,7 @@ final class AuxiliaryBoardController {
             host.boardView.setReversed(reversed);
             host.boardView.setShowArrow(host.showEngineArrows);
         } catch (Exception e) {
-            host.appendLog("退出推演后恢复局面失败：" + e.getMessage() + "\n");
+            host.appendLog(I18n.t(R.string.khoi_phuc_the_co_sau_khi) + e.getMessage() + "\n");
         }
         host.updatePlayerLabels();
         host.refreshBoardInputState();

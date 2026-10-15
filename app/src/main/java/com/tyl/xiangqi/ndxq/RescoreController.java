@@ -80,7 +80,7 @@ final class RescoreController {
         }
         int totalSteps = mainCount + branchCount;
         if (totalSteps <= 0) {
-            Toast.makeText(host, "所选范围内没有可重新打分的棋步", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.khong_co_nuoc_nao_trong_pham), Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -98,24 +98,24 @@ final class RescoreController {
             host.isRescoring = false;
             allBranches = false;
             branchTasks.clear();
-            host.appendLog("重新打分失败：未找到可用引擎。" + host.rescoreEngine.getInstallHint() + "\n");
+            host.appendLog(I18n.t(R.string.cham_diem_lai_that_bai_khong) + host.rescoreEngine.getInstallHint() + "\n");
             host.refreshBoardInputState();
             host.updatePlayerLabels();
             host.updateGameContent();
-            Toast.makeText(host, "未找到可用引擎，请先在引擎设置中选择", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, I18n.t(R.string.khong_tim_thay_engine_kha_dung), Toast.LENGTH_LONG).show();
             return;
         }
-        host.appendLog("[重新打分引擎] " + host.rescoreEngine.getCurrentEngineLabel() + "。\n");
+        host.appendLog(I18n.t(R.string.engine_cham_diem_lai) + host.rescoreEngine.getCurrentEngineLabel() + I18n.t(R.string.punct_period_newline));
         host.autoMoveInProgress = false;
         host.engineThinking = false;
         host.refreshBoardInputState();
         host.updatePlayerLabels();
         host.updateGameContent();
-        host.appendLog("重新打分开始：每步 " + timeMs + "ms，范围第 " + (startIndex + 1)
-                + "～" + endExclusive + " 手，方向"
-                + (forward ? "从前往后" : "从后往前")
-                + (scoreAllBranches ? "，包含所有分支" : "，仅当前主线")
-                + "，共 " + totalSteps + " 个局面，使用独立分析引擎串行处理。\n");
+        host.appendLog(I18n.t(R.string.bat_dau_cham_diem_lai_moi) + timeMs + I18n.t(R.string.ms_pham_vi_nuoc) + (startIndex + 1)
+                + I18n.t(R.string.punct_range) + endExclusive + I18n.t(R.string.huong)
+                + (forward ? I18n.t(R.string.tu_dau_den_cuoi) : I18n.t(R.string.tu_cuoi_ve_dau))
+                + (scoreAllBranches ? I18n.t(R.string.gom_moi_nhanh) : I18n.t(R.string.chi_nhanh_chinh_hien_tai))
+                + I18n.t(R.string.tong_2) + totalSteps + I18n.t(R.string.the_co_xu_ly_tuan_tu));
         updateProgressText();
 
         int firstIndex = forward ? mainStart : mainEnd - 1;
@@ -200,7 +200,7 @@ final class RescoreController {
                                 host.applyRescoreRecommendation(0, latest[0], bestMove);
                                 appendInitialCommentIfRequested();
                             } else {
-                                host.appendLog("重新打分初始局面未返回可用评分；保留原初始评分，若此前缺失则报告不可用。\n");
+                                host.appendLog(I18n.t(R.string.the_co_ban_dau_khi_cham));
                             }
                             processMainStep(taskGeneration, rangeStart, rangeEndExclusive,
                                     firstIndex, timeMs, forward);
@@ -219,8 +219,8 @@ final class RescoreController {
                                 host.applyRescoreRecommendation(0, latest[0]);
                                 appendInitialCommentIfRequested();
                             } else {
-                                host.appendLog("重新打分初始局面失败：" + message
-                                        + "（保留原初始评分；若此前缺失则报告不可用）\n");
+                                host.appendLog(I18n.t(R.string.cham_diem_lai_the_co_ban) + message
+                                        + I18n.t(R.string.giu_diem_ban_dau_cu_neu));
                             }
                             processMainStep(taskGeneration, rangeStart, rangeEndExclusive,
                                     firstIndex, timeMs, forward);
@@ -304,8 +304,8 @@ final class RescoreController {
                                     index, total, redToMoveAtPosition, latest[0]);
                             host.applyRescoreRecommendation(index + 1, latest[0]);
                             if (recovered) appendMainCommentIfRequested(index);
-                            host.appendLog("重新打分第 " + (index + 1) + " 手失败：" + message
-                                    + (recovered ? "（已按终局结果补分）" : "（保留原分）") + "\n");
+                            host.appendLog(I18n.t(R.string.cham_diem_lai_nuoc_thu) + (index + 1) + I18n.t(R.string.that_bai_2) + message
+                                    + (recovered ? I18n.t(R.string.da_bu_diem_theo_ket_qua) : I18n.t(R.string.giu_diem_cu)) + "\n");
                             processedSteps++;
                             int next = forward ? index + 1 : index - 1;
                             processMainStep(taskGeneration, rangeStart, rangeEndExclusive,
@@ -391,9 +391,9 @@ final class RescoreController {
                             host.applyRescoreBranchRecommendation(task.variation, localIndex + 1,
                                     latest[0], "");
                             if (recovered) appendVariationCommentIfRequested(task.variation, localIndex);
-                            host.appendLog("重新打分分支 " + safeBranchLabel(task.variation.label)
-                                    + " 第 " + moves.size() + " 手失败：" + message
-                                    + (recovered ? "（已记录可用评分）" : "（保留原分）") + "\n");
+                            host.appendLog(I18n.t(R.string.cham_diem_lai_nhanh) + safeBranchLabel(task.variation.label)
+                                    + I18n.t(R.string.nuoc_thu_2) + moves.size() + I18n.t(R.string.that_bai_2) + message
+                                    + (recovered ? I18n.t(R.string.da_ghi_diem_kha_dung) : I18n.t(R.string.giu_diem_cu)) + "\n");
                             processedSteps++;
                             int next = selectedForward ? localIndex + 1 : localIndex - 1;
                             processBranchStep(taskGeneration, task, next);
@@ -439,10 +439,10 @@ final class RescoreController {
         host.updatePlayerLabels();
         host.updateGameContent();
         host.persistCurrentSession();
-        host.appendLog(interrupted ? "重新打分已中断。\n" : "重新打分完成。\n");
-        if (interrupted) Toast.makeText(host, "已中断打分", Toast.LENGTH_SHORT).show();
+        host.appendLog(interrupted ? I18n.t(R.string.da_ngat_cham_diem_lai) : I18n.t(R.string.cham_diem_lai_hoan_tat));
+        if (interrupted) Toast.makeText(host, I18n.t(R.string.da_ngat_cham_diem), Toast.LENGTH_SHORT).show();
         if (host.analysisMode) host.continueManualAnalysisForCurrentPosition(20L);
-        host.appendLog("重新打分仅更新评分数据，不触发自动走棋或历史战绩结算。\n");
+        host.appendLog(I18n.t(R.string.cham_diem_lai_chi_cap_nhat));
     }
 
     void updateProgressText() {
@@ -454,7 +454,7 @@ final class RescoreController {
         String depth = progressDepth == Integer.MIN_VALUE ? "-" : String.valueOf(progressDepth);
         int shown = Math.max(1, progressIndex + 1);
         int total = Math.max(shown, progressTotal);
-        return shown + "/" + total + "  深度 " + depth;
+        return shown + "/" + total + I18n.t(R.string.do_sau_2) + depth;
     }
 
     void clearProgress() {

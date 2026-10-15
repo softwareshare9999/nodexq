@@ -55,7 +55,7 @@ final class ComputerSideController {
         else host.computerBlackActive = !host.computerBlackActive;
         host.computerRedBlackActive = host.computerRedActive || host.computerBlackActive;
         host.engineContent = host.computerRedBlackActive
-                ? "电脑执红/黑已开启，等待行棋……" : "";
+                ? I18n.t(R.string.may_cam_do_den_da_bat) : "";
         host.refreshEngineContentText();
         host.styleComputerSideButtons();
         if (host.computerRedBlackActive && !wasComputerActive) configureEngine();
@@ -68,9 +68,9 @@ final class ComputerSideController {
             if (!host.computerRedBlackActive) resetRestrictions();
             host.refreshBoardInputState();
         }
-        host.appendLog((red ? "电脑执红" : "电脑执黑")
-                + (red ? (host.computerRedActive ? "已开启" : "已关闭")
-                        : (host.computerBlackActive ? "已开启" : "已关闭")) + "。\n");
+        host.appendLog((red ? I18n.t(R.string.may_cam_do) : I18n.t(R.string.may_cam_den))
+                + (red ? (host.computerRedActive ? I18n.t(R.string.da_bat) : I18n.t(R.string.da_tat))
+                        : (host.computerBlackActive ? I18n.t(R.string.da_bat) : I18n.t(R.string.da_tat))) + I18n.t(R.string.punct_period_newline));
         if (host.computerRedBlackActive) startMove();
     }
 
@@ -180,7 +180,7 @@ final class ComputerSideController {
         latestBestMovePositionKey = "";
         host.computerSideThinking = true;
         host.latestGameInfo = null;
-        host.engineContent = "电脑执" + (searchRed ? "红" : "黑") + "，思考中……";
+        host.engineContent = I18n.t(R.string.may_cam_quan) + (searchRed ? I18n.t(R.string.side_red_short) : I18n.t(R.string.side_black_short)) + I18n.t(R.string.dang_suy_nghi);
         host.refreshEngineContentText();
         host.refreshBoardInputState();
         ArrayList<String> allowedRootMoves = new ArrayList<String>();
@@ -246,9 +246,9 @@ final class ComputerSideController {
     private CharSequence buildEngineContent(PikafishEngine.EngineInfo info,
                                              boolean redToMoveAtRoot) {
         SpannableStringBuilder sb = new SpannableStringBuilder();
-        sb.append("电脑执").append(redToMoveAtRoot ? "红\n" : "黑\n");
+        sb.append(I18n.t(R.string.may_cam_quan)).append(redToMoveAtRoot ? I18n.t(R.string.side_red_short_newline) : I18n.t(R.string.side_black_short_newline));
         if (info == null) {
-            sb.append("引擎分析中……");
+            sb.append(I18n.t(R.string.engine_dang_phan_tich));
             return sb;
         }
         List<String> displayPv = host.pvForDisplay(info.pv);

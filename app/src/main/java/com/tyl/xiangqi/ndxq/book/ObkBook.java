@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.book;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
@@ -1001,7 +1003,7 @@ public final class ObkBook {
             }
             String m = normalizeMove(move);
             int vmove = vmoveFromMove(m);
-            if (vmove == 0) throw new IllegalArgumentException("无效着法：" + move);
+            if (vmove == 0) throw new IllegalArgumentException(I18n.t(R.string.nuoc_di_khong_hop_le_3) + move);
             char[][] board = fenToBoard(fen);
             boolean redGo = redToMoveFromFen(fen);
             ExistingMove old = findExistingMove(board, redGo, m);
@@ -1018,10 +1020,10 @@ public final class ObkBook {
                 wr.affected = 1;
             }
             wr.success = true;
-            lastMessage = (wr.inserted ? "已新增库招：" : "已更新库招：") + m;
+            lastMessage = (wr.inserted ? I18n.t(R.string.da_them_nuoc_vao_thu_vien) : I18n.t(R.string.da_cap_nhat_nuoc_trong_thu)) + m;
             wr.message = lastMessage;
         } catch (Exception e) {
-            wr.message = "写入开局库失败：" + e.getMessage();
+            wr.message = I18n.t(R.string.ghi_thu_vien_khai_cuoc_that) + e.getMessage();
             lastMessage = wr.message;
         }
         return wr;
@@ -1039,24 +1041,24 @@ public final class ObkBook {
             }
             String m = normalizeMove(move);
             int vmove = vmoveFromMove(m);
-            if (vmove == 0) throw new IllegalArgumentException("无效着法：" + move);
+            if (vmove == 0) throw new IllegalArgumentException(I18n.t(R.string.nuoc_di_khong_hop_le_3) + move);
             char[][] board = fenToBoard(fen);
             boolean redGo = redToMoveFromFen(fen);
             ExistingMove old = findExistingMove(board, redGo, m);
             if (old == null) {
                 wr.success = false;
                 wr.affected = 0;
-                wr.message = "当前局面未找到可删除库招：" + m;
+                wr.message = I18n.t(R.string.the_co_hien_tai_khong_co_2) + m;
                 lastMessage = wr.message;
                 return wr;
             }
             db.execSQL("DELETE FROM bhobk WHERE rowid=?", new Object[]{old.rowId});
             wr.success = true;
             wr.affected = 1;
-            lastMessage = "已删除库招：" + m;
+            lastMessage = I18n.t(R.string.da_xoa_nuoc_thu_vien) + m;
             wr.message = lastMessage;
         } catch (Exception e) {
-            wr.message = "删除开局库着法失败：" + e.getMessage();
+            wr.message = I18n.t(R.string.xoa_nuoc_khoi_thu_vien_khai) + e.getMessage();
             lastMessage = wr.message;
         }
         return wr;
@@ -1076,7 +1078,7 @@ public final class ObkBook {
             }
             String m = normalizeMove(move);
             int vmove = vmoveFromMove(m);
-            if (vmove == 0) throw new IllegalArgumentException("无效着法：" + move);
+            if (vmove == 0) throw new IllegalArgumentException(I18n.t(R.string.nuoc_di_khong_hop_le_3) + move);
             int finalScore = limitMaxScore ? Math.min(score, maxScore) : score;
             char[][] board = fenToBoard(fen);
             boolean redGo = redToMoveFromFen(fen);
@@ -1098,10 +1100,10 @@ public final class ObkBook {
                 wr.affected = 1;
             }
             wr.success = true;
-            lastMessage = (wr.inserted ? "已新增入库着法：" : "已合并入库着法：") + m;
+            lastMessage = (wr.inserted ? I18n.t(R.string.da_them_nuoc_vao_kho) : I18n.t(R.string.da_gop_nuoc_vao_kho)) + m;
             wr.message = lastMessage;
         } catch (Exception e) {
-            wr.message = "棋谱入库失败：" + e.getMessage();
+            wr.message = I18n.t(R.string.nhap_bien_ban_vao_thu_vien) + e.getMessage();
             lastMessage = wr.message;
         }
         return wr;
@@ -1115,23 +1117,23 @@ public final class ObkBook {
     private String ensureUnifiedVkeyIndex(boolean silent) {
         if (db == null || !db.isOpen()) return "";
         StringBuilder msg = new StringBuilder();
-        try { db.execSQL("PRAGMA wal_checkpoint(TRUNCATE)"); } catch (Exception e) { if (!silent) msg.append("wal_checkpoint失败：").append(e.getMessage()).append("；"); }
-        try { db.execSQL("PRAGMA journal_mode=DELETE"); } catch (Exception e) { if (!silent) msg.append("journal_mode失败：").append(e.getMessage()).append("；"); }
-        try { db.execSQL("DROP INDEX IF EXISTS idx_bhobk_vkey_int"); } catch (Exception e) { if (!silent) msg.append("删除旧整数索引失败：").append(e.getMessage()).append("；"); }
-        try { db.execSQL("DROP INDEX IF EXISTS idx_bhobk_vkey_dbl"); } catch (Exception e) { if (!silent) msg.append("删除旧浮点索引失败：").append(e.getMessage()).append("；"); }
+        try { db.execSQL("PRAGMA wal_checkpoint(TRUNCATE)"); } catch (Exception e) { if (!silent) msg.append(I18n.t(R.string.wal_checkpoint_that_bai)).append(e.getMessage()).append(I18n.t(R.string.punct_semicolon)); }
+        try { db.execSQL("PRAGMA journal_mode=DELETE"); } catch (Exception e) { if (!silent) msg.append(I18n.t(R.string.journal_mode_that_bai)).append(e.getMessage()).append(I18n.t(R.string.punct_semicolon)); }
+        try { db.execSQL("DROP INDEX IF EXISTS idx_bhobk_vkey_int"); } catch (Exception e) { if (!silent) msg.append(I18n.t(R.string.xoa_chi_muc_so_nguyen_cu)).append(e.getMessage()).append(I18n.t(R.string.punct_semicolon)); }
+        try { db.execSQL("DROP INDEX IF EXISTS idx_bhobk_vkey_dbl"); } catch (Exception e) { if (!silent) msg.append(I18n.t(R.string.xoa_chi_muc_so_thuc_cu)).append(e.getMessage()).append(I18n.t(R.string.punct_semicolon)); }
         try {
             db.execSQL("CREATE INDEX IF NOT EXISTS idx_bhobk_vkey ON bhobk(CAST(vkey AS DOUBLE)) WHERE vvalid = 1");
-            if (msg.length() == 0) return "；统一表达式索引已就绪";
-            return "；统一表达式索引已就绪（" + msg.toString() + "）";
+            if (msg.length() == 0) return I18n.t(R.string.chi_muc_bieu_thuc_thong_nhat);
+            return I18n.t(R.string.chi_muc_bieu_thuc_thong_nhat_2) + msg.toString() + I18n.t(R.string.punct_paren_close);
         } catch (Exception e) {
-            return "；创建统一表达式索引失败：" + e.getMessage();
+            return I18n.t(R.string.tao_chi_muc_bieu_thuc_thong) + e.getMessage();
         }
     }
 
     private boolean ensureWritableDb() {
         File f = resolveBookFile();
         if (!f.exists() || f.isDirectory()) {
-            lastMessage = "本地库文件不存在或不是文件：" + f.getAbsolutePath();
+            lastMessage = I18n.t(R.string.tep_thu_vien_cuc_bo_khong) + f.getAbsolutePath();
             return false;
         }
         try {
@@ -1145,7 +1147,7 @@ public final class ObkBook {
             return true;
         } catch (Exception e) {
             db = null;
-            lastMessage = "本地库无法以可写方式打开：" + e.getMessage() + "；文件=" + f.getAbsolutePath();
+            lastMessage = I18n.t(R.string.khong_the_mo_thu_vien_cuc) + e.getMessage() + I18n.t(R.string.tep) + f.getAbsolutePath();
             return false;
         }
     }
@@ -1245,7 +1247,7 @@ public final class ObkBook {
     private String displayName = "book.obk";
     private boolean optimizeIndex = false;
     private SQLiteDatabase db;
-    private String lastMessage = "本地库未加载。";
+    private String lastMessage = I18n.t(R.string.chua_tai_thu_vien_cuc_bo);
 
     public synchronized void configure(String path, String displayName, boolean optimizeIndex) {
         if (path != null && path.trim().length() > 0) this.path = path.trim();
@@ -1278,22 +1280,22 @@ public final class ObkBook {
         close();
         File f = resolveBookFile();
         if (!f.exists()) {
-            lastMessage = "本地库文件不存在：" + f.getAbsolutePath();
+            lastMessage = I18n.t(R.string.tep_thu_vien_cuc_bo_khong_2) + f.getAbsolutePath();
             return false;
         }
         if (f.isDirectory()) {
-            lastMessage = "本地库路径仍是目录，请确认目录下存在 book.obk：" + f.getAbsolutePath();
+            lastMessage = I18n.t(R.string.duong_dan_thu_vien_cuc_bo) + f.getAbsolutePath();
             return false;
         }
         if (!f.canRead()) {
-            lastMessage = "本地库打开失败：文件不可读。Android 11+ 可能禁止直接读取外置路径；请在“更多设置 → 开局库加载 → 加载本地库”中重新选择 book.obk 导入到应用私有目录。实际路径=" + f.getAbsolutePath();
+            lastMessage = I18n.t(R.string.mo_thu_vien_cuc_bo_that) + f.getAbsolutePath();
             return false;
         }
         if (optimizeIndex) {
             try {
                 db = SQLiteDatabase.openDatabase(f.getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE);
             } catch (Exception rw) {
-                lastMessage = "本地库打开失败：开启索引优化需要可写数据库，但当前无法写入：" + rw.getMessage() + "；实际路径=" + f.getAbsolutePath();
+                lastMessage = I18n.t(R.string.mo_thu_vien_cuc_bo_that_2) + rw.getMessage() + I18n.t(R.string.duong_dan_thuc_te) + f.getAbsolutePath();
                 db = null;
                 return false;
             }
@@ -1304,7 +1306,7 @@ public final class ObkBook {
                 try {
                     db = SQLiteDatabase.openDatabase(f.getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE);
                 } catch (Exception rw) {
-                    lastMessage = "本地库打开失败：" + ro.getMessage() + "；实际路径=" + f.getAbsolutePath();
+                    lastMessage = I18n.t(R.string.mo_thu_vien_cuc_bo_that_3) + ro.getMessage() + I18n.t(R.string.duong_dan_thuc_te) + f.getAbsolutePath();
                     db = null;
                     return false;
                 }
@@ -1312,7 +1314,7 @@ public final class ObkBook {
         }
         String indexMessage = optimizeIndex ? ensureUnifiedVkeyIndex(false) : "";
         QueryResult test = query("rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1");
-        lastMessage = "本地库已加载：" + displayName + "；文件=" + f.getAbsolutePath() + "；初始局面命中 " + test.candidates.size() + " 条" + indexMessage + "。";
+        lastMessage = I18n.t(R.string.da_tai_thu_vien_cuc_bo) + displayName + I18n.t(R.string.tep) + f.getAbsolutePath() + I18n.t(R.string.the_co_ban_dau_khop) + test.candidates.size() + I18n.t(R.string.muc) + indexMessage + I18n.t(R.string.punct_period);
         return true;
     }
 

@@ -30,7 +30,7 @@ final class SituationScoreController {
         if (!host.situationEngine.hasUsableEngine()) {
             if (!host.situationScoreEngineUnavailableLogged) {
                 host.situationScoreEngineUnavailableLogged = true;
-                host.appendLog("[局势评分失败] 未找到可用的局势评分引擎。\n");
+                host.appendLog(I18n.t(R.string.cham_the_co_that_bai_khong));
             }
             if (completion != null) completion.run();
             return;
@@ -81,7 +81,7 @@ final class SituationScoreController {
         if (!host.situationEngine.hasUsableEngine()) {
             if (!host.situationScoreEngineUnavailableLogged) {
                 host.situationScoreEngineUnavailableLogged = true;
-                host.appendLog("[局势评分失败] 未找到可用的局势评分引擎。\n");
+                host.appendLog(I18n.t(R.string.cham_the_co_that_bai_khong));
             }
             if (completion != null) completion.run();
             return;
@@ -106,7 +106,7 @@ final class SituationScoreController {
                         host.handler.post(() -> {
                             applyInitialSituationScore(generation, requestFen, redToMove, latest[0], "");
                             if (message != null && message.length() > 0) {
-                                host.appendLog("[初始局势评分失败] " + message + "\n");
+                                host.appendLog(I18n.t(R.string.cham_the_co_ban_dau_that) + message + "\n");
                             }
                             if (completion != null) completion.run();
                         });
@@ -245,7 +245,7 @@ final class SituationScoreController {
             return;
         }
         if (error != null && error.length() > 0) {
-            host.appendLog("[局势评分失败] 第 " + (plyIndex + 1) + " 手：" + error + "\n");
+            host.appendLog(I18n.t(R.string.cham_the_co_that_bai_nuoc) + (plyIndex + 1) + I18n.t(R.string.move_number_colon_suffix) + error + "\n");
         }
         // 引擎未返回可用分数时（绝杀局面、bestmove (none) 等），直接从棋盘状态补分。
         host.ensureScoreSize(host.engineMoves.size());

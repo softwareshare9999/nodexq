@@ -35,7 +35,7 @@ final class GameActionMenuController {
         panel.setBackgroundColor(Color.WHITE);
 
         TextView title = new TextView(host);
-        title.setText("菜单");
+        title.setText(I18n.t(R.string.menu));
         title.setTextSize(17);
         title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         title.setTextColor(Color.rgb(42, 65, 54));
@@ -54,14 +54,14 @@ final class GameActionMenuController {
                 if (i > 0) rowLp.topMargin = host.dp(4);
                 panel.addView(evalRows[i], rowLp);
             }
-            Button saveEval = menuActionButton("保存棋谱", host::showStoreManualDialog, dialog);
-            Button logEval = menuActionButton("日志", host::showLogDialog, dialog);
-            Button boardEval = menuActionButton("棋盘大小", host::showBoardScaleDialog, dialog);
-            Button skinEval = menuActionButton("皮肤设置", host::showSkinSettingsDialog, dialog);
-            Button soundEval = menuStayButton(host.soundEnabled ? "当前声音:开" : "当前声音:关");
+            Button saveEval = menuActionButton(I18n.t(R.string.luu_bien_ban), host::showStoreManualDialog, dialog);
+            Button logEval = menuActionButton(I18n.t(R.string.nhat_ky), host::showLogDialog, dialog);
+            Button boardEval = menuActionButton(I18n.t(R.string.kich_thuoc_ban_co), host::showBoardScaleDialog, dialog);
+            Button skinEval = menuActionButton(I18n.t(R.string.cai_dat_skin), host::showSkinSettingsDialog, dialog);
+            Button soundEval = menuStayButton(host.soundEnabled ? I18n.t(R.string.am_thanh_bat) : I18n.t(R.string.am_thanh_tat));
             soundEval.setOnClickListener(v -> {
                 host.soundEnabled = !host.soundEnabled;
-                soundEval.setText(host.soundEnabled ? "当前声音:开" : "当前声音:关");
+                soundEval.setText(host.soundEnabled ? I18n.t(R.string.am_thanh_bat) : I18n.t(R.string.am_thanh_tat));
                 host.saveLauncherPreferences();
             });
             evalRows[0].addView(saveEval, menuActionLp());
@@ -86,32 +86,32 @@ final class GameActionMenuController {
             panel.addView(rows[i], rowLp);
         }
 
-        drawButton = menuActionButton("提和", host::offerDraw, dialog);
-        resignButton = menuActionButton("认输", host::confirmResign, dialog);
-        undoButton = menuActionButton("悔棋", host::undoToPreviousHumanTurn, dialog);
-        Button edit = menuActionButton("编辑", host::toggleEditMode, dialog);
-        Button open = menuActionButton("打开文件", host::openManualFilePicker, dialog);
+        drawButton = menuActionButton(I18n.t(R.string.cau_hoa), host::offerDraw, dialog);
+        resignButton = menuActionButton(I18n.t(R.string.xin_thua), host::confirmResign, dialog);
+        undoButton = menuActionButton(I18n.t(R.string.di_lai), host::undoToPreviousHumanTurn, dialog);
+        Button edit = menuActionButton(I18n.t(R.string.sua), host::toggleEditMode, dialog);
+        Button open = menuActionButton(I18n.t(R.string.mo_tep), host::openManualFilePicker, dialog);
         boolean openEnabled = host.selfAnalysisMode;
         open.setEnabled(openEnabled);
         open.setAlpha(openEnabled ? 1f : 0.4f);
         open.setTextColor(openEnabled ? Color.rgb(42, 65, 54) : Color.rgb(150, 150, 150));
-        Button save = menuActionButton("保存棋谱", host::showStoreManualDialog, dialog);
-        Button logBtn = menuActionButton("日志", host::showLogDialog, dialog);
-        Button engineBtn = menuActionButton("引擎设置", host::showEngineOptionsDialog, dialog);
-        Button boardBtn = menuActionButton("棋盘大小", host::showBoardScaleDialog, dialog);
-        Button skinBtn = menuActionButton("皮肤设置", host::showSkinSettingsDialog, dialog);
-        Button moveSettingsBtn = menuActionButton("行棋设置",
+        Button save = menuActionButton(I18n.t(R.string.luu_bien_ban), host::showStoreManualDialog, dialog);
+        Button logBtn = menuActionButton(I18n.t(R.string.nhat_ky), host::showLogDialog, dialog);
+        Button engineBtn = menuActionButton(I18n.t(R.string.cai_dat_engine), host::showEngineOptionsDialog, dialog);
+        Button boardBtn = menuActionButton(I18n.t(R.string.kich_thuoc_ban_co), host::showBoardScaleDialog, dialog);
+        Button skinBtn = menuActionButton(I18n.t(R.string.cai_dat_skin), host::showSkinSettingsDialog, dialog);
+        Button moveSettingsBtn = menuActionButton(I18n.t(R.string.cai_dat_di_quan),
                 host::showManualPlaySettingsDialog, dialog);
-        Button modeBtn = menuActionButton(host.selfAnalysisMode ? "进入对弈模式" : "进入分析模式",
+        Button modeBtn = menuActionButton(host.selfAnalysisMode ? I18n.t(R.string.vao_che_do_doi_dau) : I18n.t(R.string.vao_che_do_phan_tich),
                 host::toggleSelfAnalysisMode, dialog);
-        final Button soundBtn = menuStayButton(host.soundEnabled ? "当前声音:开" : "当前声音:关");
+        final Button soundBtn = menuStayButton(host.soundEnabled ? I18n.t(R.string.am_thanh_bat) : I18n.t(R.string.am_thanh_tat));
         soundBtn.setOnClickListener(v -> {
             host.soundEnabled = !host.soundEnabled;
-            soundBtn.setText(host.soundEnabled ? "当前声音:开" : "当前声音:关");
+            soundBtn.setText(host.soundEnabled ? I18n.t(R.string.am_thanh_bat) : I18n.t(R.string.am_thanh_tat));
             host.saveLauncherPreferences();
         });
         final Button combinedBtn = menuStayButton(host.combinedManualEngineMode
-                ? "棋谱引擎二合一:开" : "棋谱引擎二合一:关");
+                ? I18n.t(R.string.gop_bien_ban_va_engine_bat) : I18n.t(R.string.gop_bien_ban_va_engine_tat));
         combinedBtn.setOnClickListener(v -> requestCombinedManualEngineToggle(dialog, combinedBtn));
 
         rows[0].addView(drawButton, menuActionLp());
@@ -278,12 +278,12 @@ final class GameActionMenuController {
     private void updateArrowModeButtonText(TextView button) {
         if (button == null) return;
         if (isMultiPvArrowMode()) {
-            button.setText(host.engineArrowDisplayMode == 0 ? "不显示箭头"
-                    : (host.engineArrowDisplayMode == 2 ? "只显示当前方箭头" : "显示所有箭头"));
+            button.setText(host.engineArrowDisplayMode == 0 ? I18n.t(R.string.khong_hien_mui_ten)
+                    : (host.engineArrowDisplayMode == 2 ? I18n.t(R.string.chi_hien_mui_ten_ben_dang) : I18n.t(R.string.hien_tat_ca_mui_ten)));
         } else if (host.arrowStepCount <= 0) {
-            button.setText("不显示箭头");
+            button.setText(I18n.t(R.string.khong_hien_mui_ten));
         } else {
-            button.setText("箭头显示" + host.arrowStepCount + "步");
+            button.setText(I18n.t(R.string.mui_ten_hien_thi) + host.arrowStepCount + I18n.t(R.string.move_count_suffix));
         }
         button.setTextColor(host.showEngineArrows
                 ? Color.rgb(42, 65, 54) : Color.rgb(125, 130, 127));
@@ -300,13 +300,13 @@ final class GameActionMenuController {
             host.saveLauncherPreferences();
             if (button != null) {
                 button.setText(host.combinedManualEngineMode
-                        ? "棋谱引擎二合一:开" : "棋谱引擎二合一:关");
+                        ? I18n.t(R.string.gop_bien_ban_va_engine_bat) : I18n.t(R.string.gop_bien_ban_va_engine_tat));
             }
             if (menuDialog != null) menuDialog.dismiss();
             host.gameScreenController.applyCombinedModeLayout();
         };
         if (enabling && host.getStoredManualOptionInt("MultiPV", 1) > 4) {
-            android.widget.Toast.makeText(host, "二合一之后还选这么多PV，估计没位置显示了。",
+            android.widget.Toast.makeText(host, I18n.t(R.string.da_gop_hai_bang_ma_con),
                     android.widget.Toast.LENGTH_LONG).show();
         }
         apply.run();

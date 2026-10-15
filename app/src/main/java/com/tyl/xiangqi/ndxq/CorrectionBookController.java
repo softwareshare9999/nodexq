@@ -45,7 +45,7 @@ final class CorrectionBookController {
         int wrongStep = host.currentPly;
         int lastStep = host.engineMoves.size();
         if (wrongStep < 1 || wrongStep > lastStep) {
-            Toast.makeText(host, "当前局面没有可记录的着法", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.the_co_hien_tai_khong_co), Toast.LENGTH_SHORT).show();
             return;
         }
         showCorrectionRangeDialog(wrongStep, lastStep);
@@ -58,13 +58,13 @@ final class CorrectionBookController {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(host.dp(8), host.dp(6), host.dp(8), host.dp(2));
         TextView currentMove = new TextView(host);
-        currentMove.setText("当前错招：第" + wrongStep + "步");
+        currentMove.setText(I18n.t(R.string.nuoc_sai_hien_tai_nuoc_thu) + wrongStep + I18n.t(R.string.move_count_suffix_empty));
         currentMove.setTextSize(16);
         currentMove.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         content.addView(currentMove);
 
         TextView rangeTitle = new TextView(host);
-        rangeTitle.setText("截取范围");
+        rangeTitle.setText(I18n.t(R.string.pham_vi_trich));
         rangeTitle.setTextSize(14);
         LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -80,15 +80,15 @@ final class CorrectionBookController {
         LinearLayout rangeRow = new LinearLayout(host);
         rangeRow.setOrientation(LinearLayout.HORIZONTAL);
         rangeRow.setGravity(Gravity.CENTER_VERTICAL);
-        rangeRow.addView(newRangeColumn("起始步", startInput, startMinus, startPlus),
+        rangeRow.addView(newRangeColumn(I18n.t(R.string.nuoc_bat_dau), startInput, startMinus, startPlus),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView separator = new TextView(host);
-        separator.setText("～");
+        separator.setText(I18n.t(R.string.punct_range));
         separator.setTextSize(16);
         separator.setGravity(Gravity.CENTER);
         rangeRow.addView(separator, new LinearLayout.LayoutParams(
                 host.dp(24), ViewGroup.LayoutParams.WRAP_CONTENT));
-        rangeRow.addView(newRangeColumn("结束步", endInput, endMinus, endPlus),
+        rangeRow.addView(newRangeColumn(I18n.t(R.string.nuoc_ket_thuc), endInput, endMinus, endPlus),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         content.addView(rangeRow);
 
@@ -107,7 +107,7 @@ final class CorrectionBookController {
         refreshRange.run();
 
         TextView nameLabel = new TextView(host);
-        nameLabel.setText("错题名称");
+        nameLabel.setText(I18n.t(R.string.ten_nuoc_sai));
         nameLabel.setTextSize(14);
         LinearLayout.LayoutParams nameLabelLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -118,12 +118,12 @@ final class CorrectionBookController {
         nameInput.setText(currentWrongMoveName(wrongStep));
         content.addView(nameInput);
 
-        new AlertDialog.Builder(host).setTitle("加入错题本").setView(content)
-                .setPositiveButton("确认", (d, w) -> saveCorrectionRange(
+        new AlertDialog.Builder(host).setTitle(I18n.t(R.string.them_vao_so_nuoc_sai)).setView(content)
+                .setPositiveButton(I18n.t(R.string.xac_nhan), (d, w) -> saveCorrectionRange(
                         wrongStep, safeRangeValue(startInput, range[0], 1, wrongStep),
                         safeRangeValue(endInput, range[1], wrongStep, lastStep),
                         nameInput.getText() == null ? "" : nameInput.getText().toString().trim()))
-                .setNegativeButton("取消", null).show();
+                .setNegativeButton(I18n.t(R.string.huy), null).show();
     }
 
     void openFromSituation() {
@@ -159,7 +159,7 @@ final class CorrectionBookController {
             host.boardView.setReversed(host.correctionReturnReversed);
             host.boardView.setShowArrow(host.showEngineArrows);
         } catch (Exception e) {
-            host.appendLog("退出错题本后恢复局面失败：" + e.getMessage() + "。\n");
+            host.appendLog(I18n.t(R.string.khoi_phuc_the_co_sau_khi_2) + e.getMessage() + I18n.t(R.string.punct_period_newline));
         }
         host.updatePlayerLabels();
         host.refreshBoardInputState();
@@ -193,31 +193,31 @@ final class CorrectionBookController {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(host.dp(12), host.dp(8), host.dp(12), host.dp(8));
         header.setBackgroundColor(Color.rgb(35, 46, 41));
-        Button back = host.compactButton("返回");
+        Button back = host.compactButton(I18n.t(R.string.quay_lai));
         back.setOnClickListener(v -> returnFromList());
         header.addView(back, new LinearLayout.LayoutParams(host.dp(64), host.dp(36)));
         TextView title = new TextView(host);
-        title.setText("错题本");
+        title.setText(I18n.t(R.string.so_nuoc_sai));
         title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
         header.addView(title, new LinearLayout.LayoutParams(0, host.dp(36), 1f));
-        Button clear = host.compactButton("清空");
+        Button clear = host.compactButton(I18n.t(R.string.xoa_het));
         File[] currentFiles = listCorrectionFiles();
         clear.setEnabled(currentFiles.length > 0);
         clear.setOnClickListener(v -> new AlertDialog.Builder(host)
-                .setMessage("是否清空所有错题？")
-                .setPositiveButton("确定", (d, w) -> {
+                .setMessage(I18n.t(R.string.xoa_toan_bo_nuoc_sai))
+                .setPositiveButton(I18n.t(R.string.ok), (d, w) -> {
                     File[] files = listCorrectionFiles();
                     int failed = 0;
                     for (File file : files) if (file != null && !file.delete()) failed++;
                     if (failed > 0) {
-                        Toast.makeText(host, "部分错题删除失败", Toast.LENGTH_LONG).show();
+                        Toast.makeText(host, I18n.t(R.string.xoa_mot_so_nuoc_sai_that), Toast.LENGTH_LONG).show();
                     }
                     showList();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show());
         header.addView(clear, new LinearLayout.LayoutParams(host.dp(64), host.dp(36)));
         page.addView(header, new LinearLayout.LayoutParams(
@@ -237,7 +237,7 @@ final class CorrectionBookController {
         File[] files = listCorrectionFiles();
         if (files.length == 0) {
             TextView empty = new TextView(host);
-            empty.setText("暂无错题");
+            empty.setText(I18n.t(R.string.chua_co_nuoc_sai_nao));
             empty.setTextSize(16);
             empty.setTextColor(host.globalBackgroundTextColor());
             empty.setGravity(Gravity.CENTER);
@@ -257,16 +257,16 @@ final class CorrectionBookController {
             item.setOnClickListener(v -> openCorrectionFile(file));
             row.addView(item, new LinearLayout.LayoutParams(0, host.dp(50), 1f));
             TextView delete = correctionDeleteButton();
-            delete.setContentDescription("删除本条错题");
+            delete.setContentDescription(I18n.t(R.string.xoa_muc_nuoc_sai_nay));
             delete.setOnClickListener(v -> new AlertDialog.Builder(host)
-                    .setMessage("是否删除本条错题？")
-                    .setPositiveButton("确定", (d, w) -> {
+                    .setMessage(I18n.t(R.string.xoa_muc_nuoc_sai_nay_2))
+                    .setPositiveButton(I18n.t(R.string.ok), (d, w) -> {
                         if (!file.delete()) {
-                            Toast.makeText(host, "删除错题失败", Toast.LENGTH_LONG).show();
+                            Toast.makeText(host, I18n.t(R.string.xoa_nuoc_sai_that_bai), Toast.LENGTH_LONG).show();
                         }
                         showList();
                     })
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton(I18n.t(R.string.huy), null)
                     .show());
             LinearLayout.LayoutParams deleteLp = new LinearLayout.LayoutParams(
                     host.dp(30), host.dp(30));
@@ -330,7 +330,7 @@ final class CorrectionBookController {
                 }
             }
         }
-        return file == null ? "错题" : file.getName().replace(".txt", "");
+        return file == null ? I18n.t(R.string.nuoc_sai) : file.getName().replace(".txt", "");
     }
 
     private String readCorrectionFen(File file) {
@@ -360,19 +360,19 @@ final class CorrectionBookController {
                         + escapeTag(fen) + "\"]\n\n*\n";
             }
             PgnManualUtils.ParsedManual manual = PgnManualUtils.parse(text, MainActivity.START_FEN);
-            if (manual.moves.isEmpty() && !manual.hasExplicitFen) throw new Exception("错题棋谱为空");
+            if (manual.moves.isEmpty() && !manual.hasExplicitFen) throw new Exception(I18n.t(R.string.bien_ban_nuoc_sai_trong));
             if (analysisManualNeedsOverwriteConfirmation()) {
                 new AlertDialog.Builder(host)
-                        .setTitle("覆盖分析棋谱")
-                        .setMessage("分析模式已有棋谱，是否覆盖？")
-                        .setPositiveButton("覆盖", (dialog, which) -> loadCorrectionManual(manual))
-                        .setNegativeButton("取消", null)
+                        .setTitle(I18n.t(R.string.ghi_de_bien_ban_phan_tich))
+                        .setMessage(I18n.t(R.string.che_do_phan_tich_da_co))
+                        .setPositiveButton(I18n.t(R.string.ghi_de), (dialog, which) -> loadCorrectionManual(manual))
+                        .setNegativeButton(I18n.t(R.string.huy), null)
                         .show();
             } else {
                 loadCorrectionManual(manual);
             }
         } catch (Exception e) {
-            Toast.makeText(host, "打开错题失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(host, I18n.t(R.string.mo_nuoc_sai_that_bai) + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -390,9 +390,9 @@ final class CorrectionBookController {
             host.loadParsedManualForCorrection(manual);
             host.correctionListVisible = false;
             host.correctionBoardVisible = false;
-            Toast.makeText(host, "已进入分析模式", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.da_vao_che_do_phan_tich), Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            Toast.makeText(host, "打开错题失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(host, I18n.t(R.string.mo_nuoc_sai_that_bai) + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -415,7 +415,7 @@ final class CorrectionBookController {
         root.setPadding(host.dp(8), host.dp(6), host.dp(8), host.dp(8));
         root.setBackgroundColor(Color.TRANSPARENT);
         TextView title = new TextView(host);
-        title.setText("错题推演");
+        title.setText(I18n.t(R.string.luyen_nuoc_sai));
         title.setTextSize(16);
         title.setTextColor(host.globalBackgroundTextColor());
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -451,8 +451,8 @@ final class CorrectionBookController {
 
         LinearLayout actions = new LinearLayout(host);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        final Button analyze = host.largeButton("🔍 分析", true);
-        Button exit = host.largeButton("退出", true);
+        final Button analyze = host.largeButton(I18n.t(R.string.phan_tich_2), true);
+        Button exit = host.largeButton(I18n.t(R.string.thoat), true);
         actions.addView(analyze, new LinearLayout.LayoutParams(0, host.dp(46), 1f));
         actions.addView(exit, new LinearLayout.LayoutParams(0, host.dp(46), 1f));
         LinearLayout.LayoutParams actionsLp = new LinearLayout.LayoutParams(
@@ -523,7 +523,7 @@ final class CorrectionBookController {
             }
 
             @Override public void onMessage(String message) {
-                if (message != null && !message.startsWith("已选中：")
+                if (message != null && !message.startsWith(I18n.t(R.string.da_chon))
                         && message.length() > 0) {
                     Toast.makeText(host, message, Toast.LENGTH_SHORT).show();
                 }
@@ -581,11 +581,11 @@ final class CorrectionBookController {
         LinearLayout number = new LinearLayout(host);
         number.setGravity(Gravity.CENTER);
         TextView prefix = new TextView(host);
-        prefix.setText("第");
+        prefix.setText(I18n.t(R.string.move_ordinal_prefix));
         number.addView(prefix);
         number.addView(input, new LinearLayout.LayoutParams(0, host.dp(42), 1f));
         TextView suffix = new TextView(host);
-        suffix.setText("步");
+        suffix.setText(I18n.t(R.string.move_count_suffix_empty));
         number.addView(suffix);
         column.addView(number, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -638,7 +638,7 @@ final class CorrectionBookController {
     private void updateRangeSummary(TextView count, int[] range, int wrongStep, int lastStep,
                                     Button startMinus, Button startPlus,
                                     Button endMinus, Button endPlus) {
-        count.setText("共" + (range[1] - range[0] + 1) + "步");
+        count.setText(I18n.t(R.string.total_prefix) + (range[1] - range[0] + 1) + I18n.t(R.string.move_count_suffix));
         styleRangeButton(startMinus, range[0] > 1);
         styleRangeButton(startPlus, range[0] < wrongStep);
         styleRangeButton(endMinus, range[1] > wrongStep);
@@ -654,7 +654,7 @@ final class CorrectionBookController {
         int index = wrongStep - 1;
         String readable = index < host.readableMoves.size() ? host.readableMoves.get(index) : "";
         return readable == null || readable.length() == 0
-                ? host.engineMoves.get(index) : readable;
+                ? host.engineMoves.get(index) : I18n.notation(readable);
     }
 
     private void saveCorrectionRange(int wrongStep, int startStep, int endStep, String name) {
@@ -662,7 +662,7 @@ final class CorrectionBookController {
             startStep = host.clamp(startStep, 1, wrongStep);
             endStep = host.clamp(endStep, wrongStep, host.engineMoves.size());
             File dir = host.correctionDirectory();
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new Exception("无法创建目录");
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new Exception(I18n.t(R.string.khong_the_tao_thu_muc));
 
             int restorePly = host.currentPly;
             String fen;
@@ -680,7 +680,7 @@ final class CorrectionBookController {
             while (out.exists()) out = new File(dir, stamp + "_" + suffix++ + ".pgn");
             StringBuilder body = new StringBuilder();
             body.append("[Game \"Chinese Chess\"]\n");
-            body.append("[Event \"").append(escapeTag(name.length() > 0 ? name : "错题")).append("\"]\n");
+            body.append("[Event \"").append(escapeTag(name.length() > 0 ? name : I18n.t(R.string.nuoc_sai))).append("\"]\n");
             body.append("[Site \"节点象棋错题本\"]\n");
             body.append("[Result \"*\"]\n");
             body.append("[FEN \"").append(fen).append("\"]\n\n");
@@ -689,9 +689,9 @@ final class CorrectionBookController {
             try (FileOutputStream fos = new FileOutputStream(out)) {
                 fos.write(body.toString().getBytes(StandardCharsets.UTF_8));
             }
-            Toast.makeText(host, "已加入错题本", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.da_them_vao_so_nuoc_sai), Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            Toast.makeText(host, "加入错题本失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(host, I18n.t(R.string.them_vao_so_nuoc_sai_that) + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 

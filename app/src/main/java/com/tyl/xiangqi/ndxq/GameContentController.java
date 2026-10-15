@@ -80,9 +80,8 @@ final class GameContentController {
         if (!combined && !(host.evaluationMode && !host.completedDuelGame)
                 && !host.readableMoves.isEmpty()) {
             int index = host.readableMoves.size() - 1;
-            String text = (index & 1) == 0
-                    ? (index / 2 + 1) + ". " + host.readableMoves.get(index)
-                    : host.readableMoves.get(index);
+            String move = I18n.notation(host.readableMoves.get(index));
+            String text = (index & 1) == 0 ? (index / 2 + 1) + ". " + move : move;
             int availableWidth = host.getResources().getDisplayMetrics().widthPixels - host.dp(16);
             ViewGroup.LayoutParams lp = manualMoveList.getLayoutParams();
             int width = Math.min(Math.max(lp.width, measureManualPaneWidth(text)),
@@ -319,10 +318,10 @@ final class GameContentController {
     int measureManualPaneWidth() {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTextSize(14f * host.getResources().getDisplayMetrics().scaledDensity);
-        float widestText = paint.measureText("0. 初始局面");
+        float widestText = paint.measureText(I18n.t(R.string.s_0_the_co_ban_dau));
         for (int i = 0; i < host.readableMoves.size(); i++) {
-            String text = (i % 2 == 0) ? ((i / 2 + 1) + ". " + host.readableMoves.get(i))
-                    : host.readableMoves.get(i);
+            String move = I18n.notation(host.readableMoves.get(i));
+            String text = (i % 2 == 0) ? ((i / 2 + 1) + ". " + move) : move;
             widestText = Math.max(widestText, paint.measureText(text));
         }
         return manualPaneWidthForText(widestText);

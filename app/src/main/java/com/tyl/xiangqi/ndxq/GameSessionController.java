@@ -105,14 +105,14 @@ final class GameSessionController {
                     ? MainActivity.SAVED_EVALUATION_RECORD : savedSessionKey(analysisRecord);
             host.sessionRepository.write(recordKey, snapshot, synchronous);
         } catch (Exception e) {
-            host.appendLog("留存棋谱失败：" + e.getMessage() + "。\n");
+            host.appendLog(I18n.t(R.string.luu_tam_bien_ban_that_bai) + e.getMessage() + I18n.t(R.string.punct_period_newline));
         }
     }
 
     SavedSession readSavedSession(boolean analysis) {
         GameSessionRepository.ReadResult result = host.sessionRepository.read(savedSessionKey(analysis),
                 analysis, host.selectedDifficultyIndex, host.enginePlaysRed, false);
-        if (result.error != null) host.appendLog("留存棋谱损坏，已清除：" + result.error + "。\n");
+        if (result.error != null) host.appendLog(I18n.t(R.string.bien_ban_luu_tam_bi_hong) + result.error + I18n.t(R.string.punct_period_newline));
         if (result.session != null) ensureSavedSessionBranchLabels(result.session);
         return result.session;
     }
@@ -126,7 +126,7 @@ final class GameSessionController {
             clearEvaluationSession();
             return null;
         }
-        if (result.error != null) host.appendLog("评测留存棋谱损坏，已清除：" + result.error + "。\n");
+        if (result.error != null) host.appendLog(I18n.t(R.string.bien_ban_xep_hang_luu_tam) + result.error + I18n.t(R.string.punct_period_newline));
         if (result.session != null) ensureSavedSessionBranchLabels(result.session);
         return result.session;
     }
@@ -150,7 +150,7 @@ final class GameSessionController {
     }
 
     void restoreSavedSession(SavedSession saved) {
-        if (saved == null || host.boardView == null) throw new IllegalStateException("留存内容为空");
+        if (saved == null || host.boardView == null) throw new IllegalStateException(I18n.t(R.string.noi_dung_luu_tam_trong));
         host.invalidateSituationScoreRequests();
         host.baseFen = host.normalizeFen(saved.baseFen);
         XiangqiRules.fromFen(host.baseFen);
@@ -174,12 +174,12 @@ final class GameSessionController {
         host.activeBranchLabels.clear();
         for (int i = 0; i < saved.engineSteps.size(); i++) {
             String step = host.normalizeStep(saved.engineSteps.get(i));
-            if (step.length() < 4) throw new IllegalArgumentException("第 " + (i + 1) + " 手无效");
+            if (step.length() < 4) throw new IllegalArgumentException(I18n.t(R.string.nuoc_thu) + (i + 1) + I18n.t(R.string.khong_hop_le));
             String readable = i < saved.readableMoves.size()
                     ? saved.readableMoves.get(i)
                     : ChineseNotation.translate(host.boardView.copyBoard(), step, false);
             if (!host.boardView.playMoveSilently(Move.fromEngineStep(step))) {
-                throw new IllegalArgumentException("第 " + (i + 1) + " 手无法重放");
+                throw new IllegalArgumentException(I18n.t(R.string.nuoc_thu) + (i + 1) + I18n.t(R.string.khong_the_phat_lai));
             }
             host.engineMoves.add(step);
             host.readableMoves.add(readable == null || readable.trim().length() == 0

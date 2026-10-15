@@ -79,7 +79,7 @@ final class LauncherController {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView version = new TextView(activity);
-        version.setText("节点象棋");
+        version.setText(I18n.t(R.string.app_name));
         version.setTextSize(34);
         version.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         version.setGravity(Gravity.CENTER);
@@ -87,19 +87,19 @@ final class LauncherController {
         root.addView(version, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(110)));
 
-        Button evaluation = launcherButton(activity, "评测模式");
+        Button evaluation = launcherButton(activity, I18n.t(R.string.che_do_xep_hang));
         root.addView(evaluation, launcherEntryLp(activity, 54, 0));
         evaluation.setOnClickListener(v -> activity.showEvaluationLauncher());
-        Button custom = launcherButton(activity, "自选难度");
+        Button custom = launcherButton(activity, I18n.t(R.string.tu_chon_do_kho));
         root.addView(custom, launcherEntryLp(activity, 54, 10));
         custom.setOnClickListener(v -> activity.showCustomDifficultyLauncher());
-        Button analysisEntry = launcherButton(activity, "分析模式");
+        Button analysisEntry = launcherButton(activity, I18n.t(R.string.che_do_phan_tich));
         root.addView(analysisEntry, launcherEntryLp(activity, 50, 10));
         analysisEntry.setOnClickListener(v -> activity.handleLauncherAnalysisEntry());
-        Button recent = launcherButton(activity, "最近对局");
+        Button recent = launcherButton(activity, I18n.t(R.string.van_gan_day));
         root.addView(recent, launcherEntryLp(activity, 50, 10));
         recent.setOnClickListener(v -> activity.showRecentGamesScreen());
-        Button settings = launcherButton(activity, "设置");
+        Button settings = launcherButton(activity, I18n.t(R.string.cai_dat));
         root.addView(settings, launcherEntryLp(activity, 50, 10));
         settings.setOnClickListener(v -> activity.showLauncherSettingsMenu());
 
@@ -114,31 +114,31 @@ final class LauncherController {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(activity.dp(24), activity.dp(28), activity.dp(24), activity.dp(24));
 
-        TextView title = activity.sectionTitle("评测模式");
+        TextView title = activity.sectionTitle(I18n.t(R.string.che_do_xep_hang));
         root.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(42)));
         TextView rating = new TextView(activity);
-        rating.setText("我的等级分：" + activity.playerRating);
+        rating.setText(I18n.t(R.string.diem_elo_cua_toi) + activity.playerRating);
         rating.setTextSize(22);
         rating.setGravity(Gravity.CENTER);
         rating.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         root.addView(rating, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(70)));
         TextView note = new TextView(activity);
-        note.setText("仅供参考的等级分：特大2550，大师2450，省冠2300，市冠2200，县冠2100，镇冠1950，业93 1900，业91 1750，业7 1500，再低不清楚了。");
+        note.setText(I18n.t(R.string.diem_elo_chi_mang_tinh_tham));
         note.setTextSize(13);
         note.setTextColor(com.tyl.xiangqi.ndxq.ui.UiTheme.secondaryTextOnBackground(activity));
         note.setLineSpacing(0f, 1.15f);
         root.addView(note, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         Button start = launcherButton(activity,
-                activity.evaluationResumeAvailable() ? "继续评测" : "开始评测");
+                activity.evaluationResumeAvailable() ? I18n.t(R.string.tiep_tuc_xep_hang) : I18n.t(R.string.bat_dau_xep_hang));
         root.addView(start, launcherEntryLp(activity, MainActivity.LAUNCHER_ACTION_HEIGHT_DP, 14));
         start.setOnClickListener(v -> activity.handleEvaluationLauncherStart());
-        Button history = launcherButton(activity, "等级分变动历史");
+        Button history = launcherButton(activity, I18n.t(R.string.lich_su_thay_doi_diem_elo));
         root.addView(history, launcherEntryLp(activity, MainActivity.LAUNCHER_ACTION_HEIGHT_DP, 10));
         history.setOnClickListener(v -> activity.showEvaluationRatingHistory());
-        Button back = launcherButton(activity, "返回首页");
+        Button back = launcherButton(activity, I18n.t(R.string.ve_trang_chu));
         root.addView(back, launcherEntryLp(activity, MainActivity.LAUNCHER_ACTION_HEIGHT_DP, 10));
         back.setOnClickListener(v -> activity.showLauncherScreen());
 
@@ -155,11 +155,11 @@ final class LauncherController {
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(activity.dp(18), activity.dp(24), activity.dp(18), activity.dp(24));
-        root.addView(activity.sectionTitle("等级分变动历史"), activity.matchWrap());
+        root.addView(activity.sectionTitle(I18n.t(R.string.lich_su_thay_doi_diem_elo)), activity.matchWrap());
         java.util.List<EvaluationRatingHistory.Entry> entries = EvaluationRatingHistory.read(activity);
         if (entries.isEmpty()) {
             TextView empty = new TextView(activity);
-            empty.setText("暂无等级分变动记录");
+            empty.setText(I18n.t(R.string.chua_co_lich_su_thay_doi));
             empty.setTextSize(16);
             empty.setGravity(Gravity.CENTER);
             root.addView(empty, new LinearLayout.LayoutParams(
@@ -170,9 +170,9 @@ final class LauncherController {
                 TextView row = new TextView(activity);
                 int delta = e.after - e.before;
                 String sign = delta > 0 ? "+" : "";
-                row.setText(EvaluationRatingHistory.formatDate(e.time) + "  " + e.result
-                        + "\n" + e.before + " → " + e.after + "（" + sign + delta + "）"
-                        + "   对手 " + e.opponent + "   K=" + e.k + "   连胜 " + e.streak);
+                row.setText(EvaluationRatingHistory.formatDate(e.time) + "  " + I18n.ratingResult(e.result)
+                        + "\n" + e.before + " → " + e.after + I18n.t(R.string.punct_paren_open) + sign + delta + I18n.t(R.string.punct_paren_close)
+                        + I18n.t(R.string.doi_thu) + e.opponent + "   K=" + e.k + I18n.t(R.string.chuoi_thang_2) + e.streak);
                 row.setTextSize(14);
                 row.setTextColor(activity.globalBackgroundTextColor());
                 row.setGravity(Gravity.CENTER_VERTICAL);
@@ -185,7 +185,7 @@ final class LauncherController {
                 root.addView(row, lp);
             }
         }
-        Button back = launcherButton(activity, "返回评测");
+        Button back = launcherButton(activity, I18n.t(R.string.quay_lai_xep_hang));
         root.addView(back, launcherEntryLp(activity, MainActivity.LAUNCHER_ACTION_HEIGHT_DP, 10));
         back.setOnClickListener(v -> activity.showEvaluationLauncher());
         scroll.addView(root, new ScrollView.LayoutParams(
@@ -208,14 +208,14 @@ final class LauncherController {
         scroll.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) ->
                 activity.scheduleLauncherTextContrastRefresh(v));
 
-        root.addView(activity.sectionTitle("引擎执子"), activity.matchWrap());
+        root.addView(activity.sectionTitle(I18n.t(R.string.engine_cam_quan)), activity.matchWrap());
         LinearLayout sideSwitch = new LinearLayout(activity);
         sideSwitch.setOrientation(LinearLayout.HORIZONTAL);
         sideSwitch.setPadding(activity.dp(2), activity.dp(2), activity.dp(2), activity.dp(2));
         activity.setRoundedBackground(sideSwitch, activity.homepageButtonColor(), 13,
                 android.graphics.Color.TRANSPARENT);
-        TextView red = activity.selectorOption("引擎执红");
-        TextView black = activity.selectorOption("引擎执黑");
+        TextView red = activity.selectorOption(I18n.t(R.string.engine_cam_do));
+        TextView black = activity.selectorOption(I18n.t(R.string.engine_cam_den));
         sideSwitch.addView(red, new LinearLayout.LayoutParams(0, activity.dp(48), 1f));
         sideSwitch.addView(black, new LinearLayout.LayoutParams(0, activity.dp(48), 1f));
         root.addView(sideSwitch, new LinearLayout.LayoutParams(
@@ -237,7 +237,7 @@ final class LauncherController {
         LinearLayout difficultyTitleRow = new LinearLayout(activity);
         difficultyTitleRow.setOrientation(LinearLayout.HORIZONTAL);
         difficultyTitleRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView difficultyTitle = activity.sectionTitle("引擎难度");
+        TextView difficultyTitle = activity.sectionTitle(I18n.t(R.string.do_kho_engine));
         difficultyTitleRow.addView(difficultyTitle, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         activity.launcherRatingText = new TextView(activity);
@@ -274,7 +274,7 @@ final class LauncherController {
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(42)));
         activity.updateLauncherStatsText();
 
-        Button start = launcherButton(activity, "开始对弈");
+        Button start = launcherButton(activity, I18n.t(R.string.bat_dau_dau));
         LinearLayout.LayoutParams startLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(MainActivity.LAUNCHER_ACTION_HEIGHT_DP));
         startLp.topMargin = activity.dp(10);
@@ -286,7 +286,7 @@ final class LauncherController {
                     && !activity.isRandomBalancedOpeningReady();
             start.setEnabled(!waiting);
             start.setAlpha(waiting ? 0.65f : 1f);
-            start.setText(waiting ? "正在加载随机开局..." : "开始对弈");
+            start.setText(waiting ? I18n.t(R.string.dang_tai_khai_cuoc_ngau_nhien) : I18n.t(R.string.bat_dau_dau));
             if (waiting && activity.customDifficultyLauncherVisible) {
                 activity.handler.postDelayed(refreshOpeningState[0], 120L);
             }
@@ -298,7 +298,7 @@ final class LauncherController {
         });
         refreshOpeningState[0].run();
 
-        Button random = launcherButton(activity, "随机分配");
+        Button random = launcherButton(activity, I18n.t(R.string.phan_bo_ngau_nhien));
         LinearLayout.LayoutParams randomLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(MainActivity.LAUNCHER_ACTION_HEIGHT_DP));
         randomLp.topMargin = activity.dp(10);
@@ -308,14 +308,14 @@ final class LauncherController {
             refreshSide.run();
         });
 
-        Button names = launcherButton(activity, "难度名自定义");
+        Button names = launcherButton(activity, I18n.t(R.string.tuy_chinh_ten_do_kho));
         LinearLayout.LayoutParams namesLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(MainActivity.LAUNCHER_ACTION_HEIGHT_DP));
         namesLp.topMargin = activity.dp(10);
         root.addView(names, namesLp);
         names.setOnClickListener(v -> activity.showDifficultyNameSettingsDialog());
 
-        Button back = launcherButton(activity, "返回首页");
+        Button back = launcherButton(activity, I18n.t(R.string.ve_trang_chu));
         LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(MainActivity.LAUNCHER_ACTION_HEIGHT_DP));
         backLp.topMargin = activity.dp(10);
@@ -337,7 +337,7 @@ final class LauncherController {
                 android.graphics.Color.TRANSPARENT);
 
         TextView title = new TextView(activity);
-        title.setText("历史战绩");
+        title.setText(I18n.t(R.string.thanh_tich));
         title.setTextSize(11);
         title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         activity.markLauncherTextBackground(title, MainActivity.LAUNCHER_TEXT_BG_HOME);
@@ -356,15 +356,15 @@ final class LauncherController {
                 android.graphics.Color.TRANSPARENT);
         row.addView(activity.launcherStatsText, new LinearLayout.LayoutParams(0, activity.dp(32), 1f));
 
-        Button reset = launcherSmallButton(activity, "重置战绩");
+        Button reset = launcherSmallButton(activity, I18n.t(R.string.dat_lai_thanh_tich));
         reset.setTextSize(10);
         LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(activity.dp(72), activity.dp(32));
         resetLp.leftMargin = activity.dp(6);
         row.addView(reset, resetLp);
         reset.setOnClickListener(v -> new android.app.AlertDialog.Builder(activity)
-                .setMessage("确定重置战绩吗？")
-                .setPositiveButton("确认", (d, w) -> activity.resetAllDifficultyStats())
-                .setNegativeButton("取消", null)
+                .setMessage(I18n.t(R.string.ban_chac_chan_muon_dat_lai))
+                .setPositiveButton(I18n.t(R.string.xac_nhan), (d, w) -> activity.resetAllDifficultyStats())
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show());
         return row;
     }

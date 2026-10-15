@@ -19,14 +19,14 @@ final class EvaluationRatingController {
                 || host.ratingDisqualified || host.selfAnalysisMode
                 || !host.matchesEvaluationOpponent()) {
             if (host.ratingDisqualified) {
-                host.appendLog("本局等级分不计算；既有连胜记录保持不变。\n");
+                host.appendLog(I18n.t(R.string.van_nay_khong_tinh_diem_elo));
             }
             return;
         }
         if ((type == GameEndType.AGREED_DRAW || type == GameEndType.NO_CAPTURE_DRAW)
                 && host.currentPly < 50) {
             clearWinStreak();
-            host.appendLog("本局提和发生在前25回合，等级分不变；连胜已清零。\n");
+            host.appendLog(I18n.t(R.string.cau_hoa_xay_ra_trong_25));
             host.ratingCounted = true;
             return;
         }
@@ -47,8 +47,8 @@ final class EvaluationRatingController {
         host.saveLauncherPreferences();
         int change = host.playerRating - beforeRating;
         String signedChange = change > 0 ? "+" + change : String.valueOf(change);
-        host.appendLog("玩家等级分 " + beforeRating + " -> " + host.playerRating
-                + "（" + signedChange + "，K=" + kFactor + "，连胜 " + streak + "）。\n");
+        host.appendLog(I18n.t(R.string.diem_elo_nguoi_choi) + beforeRating + " -> " + host.playerRating
+                + I18n.t(R.string.punct_paren_open) + signedChange + I18n.t(R.string.k) + kFactor + I18n.t(R.string.chuoi_thang) + streak + I18n.t(R.string.punct_paren_close_period_newline));
         EvaluationRatingHistory.append(host, beforeRating, host.playerRating, opponentRating,
                 kFactor, streak, playerWon ? "胜" : (actual == 0.5 ? "和" : "负"));
     }
@@ -60,7 +60,7 @@ final class EvaluationRatingController {
         host.ratingCounted = false;
         host.saveLauncherPreferences();
         host.updateLauncherRatingText();
-        host.appendLog("维护入口已将评测等级分重置为 " + MainActivity.MIN_PLAYER_RATING + "，连胜已清零。\n");
+        host.appendLog(I18n.t(R.string.da_dat_lai_diem_elo_xep) + MainActivity.MIN_PLAYER_RATING + I18n.t(R.string.chuoi_thang_da_ve_0));
     }
 
     private boolean isPlayerWin(GameEndType type) {

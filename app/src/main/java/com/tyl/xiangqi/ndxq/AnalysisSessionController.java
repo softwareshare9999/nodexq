@@ -51,10 +51,10 @@ final class AnalysisSessionController {
         }
         if (host.analysisMode) {
             stop(true);
-            host.appendLog("分析已停止。\n");
+            host.appendLog(I18n.t(R.string.da_dung_phan_tich));
             return;
         }
-        if (!host.selfAnalysisMode) host.disqualifyRating("在评测对局中开启放大镜分析");
+        if (!host.selfAnalysisMode) host.disqualifyRating(I18n.t(R.string.bat_phan_tich_kinh_lup_trong));
         if (host.computerRedBlackActive) {
             host.computerSideController.cancelPendingImmediateRequest();
             host.computerRedActive = false;
@@ -74,7 +74,7 @@ final class AnalysisSessionController {
         host.analysisPositionKey = host.currentPositionKey();
         host.styleAnalysisButton();
         board.setShowArrow(host.showEngineArrows);
-        host.appendLog("分析已开启：go infinite。\n");
+        host.appendLog(I18n.t(R.string.da_bat_phan_tich_go_infinite));
         start();
     }
 
@@ -118,7 +118,7 @@ final class AnalysisSessionController {
         if (host.manualEngine != null) host.manualEngine.stopAnalysis();
         host.resetAnalysisPositionState();
         clearFrozenDisplay();
-        host.engineContent = "电脑思考中……\n放大镜分析将在轮到玩家后自动继续。";
+        host.engineContent = I18n.t(R.string.may_dang_suy_nghi_phan_tich);
         if (host.boardView != null) {
             host.boardView.setShowArrow(host.showEngineArrows);
             host.boardView.setAnalysisArrows(
@@ -154,19 +154,19 @@ final class AnalysisSessionController {
             host.analysisMode = false;
             host.cancelImmediateMoveRequest();
             host.styleAnalysisButton();
-            host.engineContent = "分析失败：未找到可用引擎。\n"
+            host.engineContent = I18n.t(R.string.phan_tich_that_bai_khong_tim)
                     + host.manualEngine.getInstallHint();
-            host.appendLog("[分析失败] 未找到可用引擎。"
+            host.appendLog(I18n.t(R.string.phan_tich_that_bai_khong_tim_2)
                     + host.manualEngine.getInstallHint() + "\n");
             host.refreshEngineContentText();
-            Toast.makeText(host, "未找到可用引擎，请先在引擎设置中选择",
+            Toast.makeText(host, I18n.t(R.string.khong_tim_thay_engine_kha_dung),
                     Toast.LENGTH_LONG).show();
             return;
         }
 
         // 在 UI 发起新一代分析时立即停止旧搜索，避免高频导航/变招时旧搜索滞留。
         host.manualEngine.stopAnalysis();
-        host.appendLog("[分析启动] " + host.manualEngine.getCurrentEngineLabel() + "。\n");
+        host.appendLog(I18n.t(R.string.bat_dau_phan_tich) + host.manualEngine.getCurrentEngineLabel() + I18n.t(R.string.punct_period_newline));
         final int launchGeneration = ++host.manualAnalysisLaunchGeneration;
         final int generation = ++host.operationGeneration;
         final String positionKey = host.currentPositionKey();
@@ -209,7 +209,7 @@ final class AnalysisSessionController {
                 Math.min(host.analysisConfiguredMultiPv, Math.max(1, availableRootMoves)));
         List<String> banned = host.analysisBannedRootMoves.isEmpty()
                 ? null : new ArrayList<String>(host.analysisBannedRootMoves);
-        host.engineContent = "分析中……";
+        host.engineContent = I18n.t(R.string.dang_phan_tich);
         host.refreshEngineContentText();
 
         final String analysisBaseFen = host.baseFen;
@@ -255,7 +255,7 @@ final class AnalysisSessionController {
                         host.executeImmediateAnalysisMove();
                         return;
                     }
-                    host.appendLog("[分析停止] bestmove=" + bestMove + "。\n");
+                    host.appendLog(I18n.t(R.string.dung_phan_tich_bestmove) + bestMove + I18n.t(R.string.punct_period_newline));
                 });
             }
 
@@ -263,10 +263,10 @@ final class AnalysisSessionController {
                 host.handler.post(() -> {
                     if (generation != host.operationGeneration || !host.analysisMode) return;
                     host.cancelImmediateMoveRequest();
-                    host.engineContent = "分析失败：\n" + message;
-                    host.appendLog("[分析失败] " + message + "\n");
+                    host.engineContent = I18n.t(R.string.phan_tich_that_bai) + message;
+                    host.appendLog(I18n.t(R.string.phan_tich_that_bai_2) + message + "\n");
                     host.refreshEngineContentText();
-                    Toast.makeText(host, "分析引擎尚未就绪，请查看日志",
+                    Toast.makeText(host, I18n.t(R.string.engine_phan_tich_chua_san_sang),
                             Toast.LENGTH_LONG).show();
                 });
             }
@@ -355,12 +355,12 @@ final class AnalysisSessionController {
             host.updateAnalysisArrows();
             if (host.selectedGameTab == 2) host.refreshSituationChart();
             host.engineContent = host.analysisPvEntries.isEmpty()
-                    ? "引擎分析中……\n当前深度：" + lastInfo.depth
+                    ? I18n.t(R.string.engine_dang_phan_tich_do_sau) + lastInfo.depth
                     : host.buildV68EngineAnalysisContent(lastRedToMove);
             host.refreshEngineContentText();
             if (now - host.lastAnalysisLogAt >= 700L) {
                 host.lastAnalysisLogAt = now;
-                host.appendLog("[分析] " + host.compactInfo(lastInfo) + "\n");
+                host.appendLog(I18n.t(R.string.phan_tich) + host.compactInfo(lastInfo) + "\n");
             }
         }
         synchronized (uiBatchLock) {

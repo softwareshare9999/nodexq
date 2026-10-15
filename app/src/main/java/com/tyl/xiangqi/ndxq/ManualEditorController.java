@@ -36,29 +36,29 @@ final class ManualEditorController {
 
         LinearLayout actions1 = new LinearLayout(host);
         actions1.setOrientation(LinearLayout.HORIZONTAL);
-        host.editDeleteAction = actionView("删除", host.selectedEditPiece == '-',
+        host.editDeleteAction = actionView(I18n.t(R.string.xoa), host.selectedEditPiece == '-',
                 v -> selectPiece(host.selectedEditPiece == '-' ? (char) 0 : '-'));
         actions1.addView(host.editDeleteAction, editLp());
-        actions1.addView(actionView("翻转", false, v -> host.reverseBoard()), editLp());
-        actions1.addView(actionView("清空", false, v -> host.boardView.clearBoard()), editLp());
-        actions1.addView(actionView("初始", false, v -> host.boardView.fillInitialBoard()), editLp());
+        actions1.addView(actionView(I18n.t(R.string.lat_ban), false, v -> host.reverseBoard()), editLp());
+        actions1.addView(actionView(I18n.t(R.string.xoa_het), false, v -> host.boardView.clearBoard()), editLp());
+        actions1.addView(actionView(I18n.t(R.string.ban_dau), false, v -> host.boardView.fillInitialBoard()), editLp());
         root.addView(actions1, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(34)));
 
         LinearLayout actions2 = new LinearLayout(host);
         actions2.setOrientation(LinearLayout.HORIZONTAL);
-        host.editBlackFirstAction = actionView("黑先", !host.boardView.isRedToMove(), v -> {
+        host.editBlackFirstAction = actionView(I18n.t(R.string.den_di_truoc), !host.boardView.isRedToMove(), v -> {
             host.boardView.setRedToMove(false);
             refreshPanelState();
         });
         actions2.addView(host.editBlackFirstAction, editLp());
-        host.editRedFirstAction = actionView("红先", host.boardView.isRedToMove(), v -> {
+        host.editRedFirstAction = actionView(I18n.t(R.string.do_di_truoc), host.boardView.isRedToMove(), v -> {
             host.boardView.setRedToMove(true);
             refreshPanelState();
         });
         actions2.addView(host.editRedFirstAction, editLp());
-        actions2.addView(actionView("完成", false, v -> host.finishEditMode(true)), editLp());
-        actions2.addView(actionView("取消", false, v -> host.finishEditMode(false)), editLp());
+        actions2.addView(actionView(I18n.t(R.string.xong), false, v -> host.finishEditMode(true)), editLp());
+        actions2.addView(actionView(I18n.t(R.string.huy), false, v -> host.finishEditMode(false)), editLp());
         root.addView(actions2, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(34)));
         return root;

@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.ui;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -87,7 +89,7 @@ public final class V68SituationChartView extends View {
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         setClickable(true);
         setFocusable(true);
-        setContentDescription("局势图，可左右滑动定位棋谱局面");
+        setContentDescription(I18n.t(R.string.bieu_do_the_co_vuot_trai));
     }
 
     public void setListener(Listener listener) {
@@ -163,11 +165,11 @@ public final class V68SituationChartView extends View {
         int totalRounds = Math.max(1, (totalMoves + 1) / 2);
         if (openingRounds > 0 && totalRounds >= openingRounds) {
             drawStageLine(canvas, left, top, bottom, plotWidth,
-                    openingRounds, totalRounds, "中局（" + openingRounds + "）", Color.rgb(0, 145, 110), 0);
+                    openingRounds, totalRounds, I18n.t(R.string.trung_cuoc_2) + openingRounds + I18n.t(R.string.punct_paren_close), Color.rgb(0, 145, 110), 0);
         }
         if (endgameRound >= 0 && endgameRound <= totalRounds) {
             drawStageLine(canvas, left, top, bottom, plotWidth,
-                    endgameRound, totalRounds, "残局（" + endgameRound + "）",
+                    endgameRound, totalRounds, I18n.t(R.string.tan_cuoc_2) + endgameRound + I18n.t(R.string.punct_paren_close),
                     Color.rgb(190, 70, 150), 1);
         }
 
@@ -685,22 +687,22 @@ public final class V68SituationChartView extends View {
     }
 
     private String navigationLabel(int ply) {
-        if (ply <= 0) return "起始局面";
-        return ((ply + 1) / 2) + "回合";
+        if (ply <= 0) return I18n.t(R.string.the_co_ban_dau_2);
+        return ((ply + 1) / 2) + I18n.t(R.string.luot_2);
     }
 
     private String pointLabel(Point point) {
         int round = (point.plyIndex + 2) / 2;
         if (point.matePly == PositionScore.TERMINAL) {
-            return round + (point.redScore >= 0 ? "-红方胜" : "-黑方胜");
+            return round + (point.redScore >= 0 ? I18n.t(R.string.do_thang_3) : I18n.t(R.string.den_thang_3));
         }
         if (point.matePly > 0) {
-            String side = point.redScore >= 0 ? "红绝杀" : "黑绝杀";
+            String side = point.redScore >= 0 ? I18n.t(R.string.do_chieu_bi) : I18n.t(R.string.den_chieu_bi);
             return round + "-" + side + "M" + point.matePly;
         }
-        if (point.redScore > 0) return round + "-红优" + point.redScore + "分";
-        if (point.redScore < 0) return round + "-黑优" + Math.abs(point.redScore) + "分";
-        return round + "-均势0分";
+        if (point.redScore > 0) return round + I18n.t(R.string.do_uu) + point.redScore + I18n.t(R.string.diem_2);
+        if (point.redScore < 0) return round + I18n.t(R.string.den_uu) + Math.abs(point.redScore) + I18n.t(R.string.diem_2);
+        return round + I18n.t(R.string.can_bang_0_diem);
     }
 
     private int dp(float value) {

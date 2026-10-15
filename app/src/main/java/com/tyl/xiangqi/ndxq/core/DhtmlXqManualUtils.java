@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.core;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -50,11 +52,11 @@ public final class DhtmlXqManualUtils {
 
     public static PgnManualUtils.ParsedManual parse(String text, String fallbackFen) {
         if (!looksLikeDhtmlXq(text)) {
-            throw new IllegalArgumentException("不是有效的东萍 DhtmlXQ UBB 棋谱");
+            throw new IllegalArgumentException(I18n.t(R.string.khong_phai_bien_ban_dongping_dhtmlxq));
         }
         Map<String, String> tags = parseTags(text);
         String binit = tags.get("binit");
-        if (binit == null) throw new IllegalArgumentException("缺少 DhtmlXQ 初始局面");
+        if (binit == null) throw new IllegalArgumentException(I18n.t(R.string.thieu_the_co_ban_dau_dhtmlxq));
         char[][] initialBoard = boardFromBinit(binit);
 
         RawLine main = new RawLine(0, -1, 1, movesFromDhtml(tags.get("movelist")));
@@ -64,7 +66,7 @@ public final class DhtmlXqManualUtils {
         Map<Integer, Map<Integer, String>> comments =
                 new HashMap<Integer, Map<Integer, String>>();
         PgnManualUtils.ParsedManual out = new PgnManualUtils.ParsedManual();
-        out.title = nonEmpty(tags.get("title"), "东萍 UBB 棋谱");
+        out.title = nonEmpty(tags.get("title"), I18n.t(R.string.bien_ban_dongping_ubb));
         out.event = nonEmpty(tags.get("event"), out.title);
         out.site = nonEmpty(tags.get("site"), tags.get("place"));
         out.date = nonEmpty(tags.get("date"), "");
@@ -124,7 +126,7 @@ public final class DhtmlXqManualUtils {
                 new HashSet<Integer>(), 0) : null;
         LineState selected = red != null ? red : black;
         if (selected == null) {
-            throw new IllegalArgumentException("主线中含有与初始局面不符的东萍坐标着法");
+            throw new IllegalArgumentException(I18n.t(R.string.nhanh_chinh_chua_nuoc_toa_do));
         }
 
         out.fen = XiangqiRules.toFen(initialBoard, red != null);
@@ -346,8 +348,8 @@ public final class DhtmlXqManualUtils {
     }
 
     private static char[][] boardFromBinit(String value) {
-        String text = compactDigits(value, "初始局面");
-        if (text.length() != 64) throw new IllegalArgumentException("东萍初始局面应为 64 位坐标");
+        String text = compactDigits(value, I18n.t(R.string.the_co_ban_dau));
+        if (text.length() != 64) throw new IllegalArgumentException(I18n.t(R.string.the_co_ban_dau_dongping_phai));
         char[][] board = new char[10][9];
         for (int row = 0; row < 10; row++) {
             for (int col = 0; col < 9; col++) board[row][col] = ' ';
@@ -358,12 +360,12 @@ public final class DhtmlXqManualUtils {
             int y = text.charAt(at + 1) - '0';
             if (x == 9 && y == 9) continue;
             if (x < 0 || x > 8 || y < 0 || y > 9) {
-                throw new IllegalArgumentException("东萍初始局面含越界坐标");
+                throw new IllegalArgumentException(I18n.t(R.string.the_co_ban_dau_dongping_chua));
             }
             // 东萍 binit 的 y 从棋盘顶部开始，正好等于 FEN/内部 board 的行号。
             // 只有 ICCS 着法的数字 rank 才需按 9 - y 换算。
             int row = y;
-            if (board[row][x] != ' ') throw new IllegalArgumentException("东萍初始局面棋子重叠");
+            if (board[row][x] != ' ') throw new IllegalArgumentException(I18n.t(R.string.the_co_ban_dau_dongping_co));
             board[row][x] = PIECES.charAt(i);
         }
         return board;
@@ -397,8 +399,8 @@ public final class DhtmlXqManualUtils {
     }
 
     private static List<String> movesFromDhtml(String value) {
-        String text = compactDigits(value, "走法");
-        if (text.length() % 4 != 0) throw new IllegalArgumentException("东萍走法长度不是 4 的倍数");
+        String text = compactDigits(value, I18n.t(R.string.nuoc_di));
+        if (text.length() % 4 != 0) throw new IllegalArgumentException(I18n.t(R.string.do_dai_nuoc_di_dongping_khong));
         ArrayList<String> out = new ArrayList<String>();
         for (int i = 0; i < text.length(); i += 4) {
             int fromX = text.charAt(i) - '0';
@@ -407,7 +409,7 @@ public final class DhtmlXqManualUtils {
             int toY = text.charAt(i + 3) - '0';
             if (fromX < 0 || fromX > 8 || toX < 0 || toX > 8
                     || fromY < 0 || fromY > 9 || toY < 0 || toY > 9) {
-                throw new IllegalArgumentException("东萍走法含越界坐标");
+                throw new IllegalArgumentException(I18n.t(R.string.nuoc_di_dongping_chua_toa_do));
             }
             out.add("" + (char) ('a' + fromX) + (char) ('0' + (9 - fromY))
                     + (char) ('a' + toX) + (char) ('0' + (9 - toY)));
@@ -421,7 +423,7 @@ public final class DhtmlXqManualUtils {
         for (String value : steps) {
             String step = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
             if (!step.matches("[a-i][0-9][a-i][0-9]")) {
-                throw new IllegalArgumentException("无法写出非 ICCS 着法：" + value);
+                throw new IllegalArgumentException(I18n.t(R.string.khong_the_ghi_nuoc_khong_phai) + value);
             }
             out.append((char) ('0' + (step.charAt(0) - 'a')));
             out.append((char) ('0' + (9 - (step.charAt(1) - '0'))));
@@ -433,7 +435,7 @@ public final class DhtmlXqManualUtils {
 
     private static String compactDigits(String value, String fieldName) {
         String text = value == null ? "" : value.replaceAll("\\s+", "");
-        if (!text.matches("[0-9]*")) throw new IllegalArgumentException("东萍" + fieldName + "含非数字内容");
+        if (!text.matches("[0-9]*")) throw new IllegalArgumentException(I18n.t(R.string.dongping) + fieldName + I18n.t(R.string.chua_ky_tu_khong_phai_so));
         return text;
     }
 

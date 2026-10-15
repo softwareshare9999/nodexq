@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.core;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,7 +34,7 @@ public final class PgnManualUtils {
         public final Map<Integer, String> activeBranchLabels = new HashMap<Integer, String>();
         /** 节点象棋 XQF 扩展保存的分支标签，键为主线着法下标。 */
         public final Map<Integer, List<String>> variationLabels = new HashMap<Integer, List<String>>();
-        public String title = "PGN 棋谱";
+        public String title = I18n.t(R.string.bien_ban_pgn);
         /** 与标准中国象棋 PGN 对应的来源标签；为空时由导出层补默认值。 */
         public String event = "";
         public String site = "";
@@ -179,8 +181,8 @@ public final class PgnManualUtils {
                 moveNumber++;
                 Move move = parseExactLegalMove(board, token, redToMove);
                 if (move == null) {
-                    throw new IllegalArgumentException("第 " + moveNumber
-                            + " 手无法唯一识别或不合法：" + token);
+                    throw new IllegalArgumentException(I18n.t(R.string.nuoc_thu) + moveNumber
+                            + I18n.t(R.string.khong_xac_dinh_duy_nhat_duoc) + token);
                 }
 
                 String cn = ChineseNotation.translate(board, move, false);

@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.ui;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
@@ -43,22 +45,22 @@ public final class RecentGamesScreen {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(activity, 12), dp(activity, 8), dp(activity, 12), dp(activity, 8));
         header.setBackgroundColor(Color.rgb(35, 46, 41));
-        Button back = compactButton(activity, "返回");
+        Button back = compactButton(activity, I18n.t(R.string.quay_lai));
         back.setOnClickListener(v -> listener.onBack());
         header.addView(back, new LinearLayout.LayoutParams(dp(activity, 64), dp(activity, 36)));
         TextView title = new TextView(activity);
-        title.setText("最近对局");
+        title.setText(I18n.t(R.string.van_gan_day));
         title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
         header.addView(title, new LinearLayout.LayoutParams(0, dp(activity, 36), 1f));
-        Button clear = compactButton(activity, "清空");
+        Button clear = compactButton(activity, I18n.t(R.string.xoa_het));
         clear.setEnabled(storageReady && records != null && !records.isEmpty());
         clear.setOnClickListener(v -> new AlertDialog.Builder(activity)
-                .setMessage("是否清空所有对局记录？")
-                .setPositiveButton("确定", (d, w) -> listener.onClearAll())
-                .setNegativeButton("取消", null)
+                .setMessage(I18n.t(R.string.xoa_toan_bo_lich_su_van))
+                .setPositiveButton(I18n.t(R.string.ok), (d, w) -> listener.onClearAll())
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show());
         header.addView(clear, new LinearLayout.LayoutParams(dp(activity, 64), dp(activity, 36)));
         page.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 52)));
@@ -75,12 +77,12 @@ public final class RecentGamesScreen {
 
         if (!storageReady) {
             TextView message = new TextView(activity);
-            message.setText("需要文件访问权限，才能读取和保存：\n/storage/emulated/0/nodexq/recent");
+            message.setText(I18n.t(R.string.can_quyen_truy_cap_tep_de));
             message.setTextSize(15);
             message.setTextColor(UiTheme.textOnBackground(activity));
             message.setGravity(Gravity.CENTER);
             list.addView(message, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 110)));
-            Button grant = largeButton(activity, "授予存储权限");
+            Button grant = largeButton(activity, I18n.t(R.string.cap_quyen_luu_tru));
             grant.setOnClickListener(v -> listener.onGrantStorage());
             list.addView(grant, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 50)));
             return;
@@ -88,7 +90,7 @@ public final class RecentGamesScreen {
 
         if (records == null || records.isEmpty()) {
             TextView empty = new TextView(activity);
-            empty.setText("暂无已完成对局");
+            empty.setText(I18n.t(R.string.chua_co_van_nao_da_hoan));
             empty.setTextSize(16);
             empty.setTextColor(UiTheme.secondaryTextOnBackground(activity));
             empty.setGravity(Gravity.CENTER);
@@ -106,11 +108,11 @@ public final class RecentGamesScreen {
             item.setOnClickListener(v -> listener.onOpen(record));
             row.addView(item, new LinearLayout.LayoutParams(0, dp(activity, 50), 1f));
             TextView delete = xButton(activity);
-            delete.setContentDescription("删除本条对局记录");
+            delete.setContentDescription(I18n.t(R.string.xoa_muc_van_dau_nay));
             delete.setOnClickListener(v -> new AlertDialog.Builder(activity)
-                    .setMessage("是否删除本条对局记录？")
-                    .setPositiveButton("确定", (d, w) -> listener.onDelete(record))
-                    .setNegativeButton("取消", null)
+                    .setMessage(I18n.t(R.string.xoa_muc_van_dau_nay_2))
+                    .setPositiveButton(I18n.t(R.string.ok), (d, w) -> listener.onDelete(record))
+                    .setNegativeButton(I18n.t(R.string.huy), null)
                     .show());
             LinearLayout.LayoutParams deleteLp = new LinearLayout.LayoutParams(dp(activity, 30), dp(activity, 30));
             deleteLp.leftMargin = dp(activity, 7);
@@ -125,13 +127,14 @@ public final class RecentGamesScreen {
     private static CharSequence styledText(RecentGameStore.Record record) {
         if (record == null) return "";
         String line = record.displayLine == null ? "" : record.displayLine;
-        int resultStart = line.indexOf(" " + record.result + " ");
+        String shownResult = I18n.recentResult(record.result);
+        int resultStart = line.indexOf(" " + shownResult + " ");
         if (resultStart >= 0) resultStart++;
         int color = "先胜".equals(record.result) ? Color.rgb(196, 52, 40)
                 : "先负".equals(record.result) ? Color.rgb(140, 145, 141) : 0;
-        if (color == 0 || resultStart < 0 || resultStart + record.result.length() > line.length()) return line;
+        if (color == 0 || resultStart < 0 || resultStart + shownResult.length() > line.length()) return line;
         SpannableString styled = new SpannableString(line);
-        styled.setSpan(new ForegroundColorSpan(color), resultStart, resultStart + record.result.length(),
+        styled.setSpan(new ForegroundColorSpan(color), resultStart, resultStart + shownResult.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return styled;
     }

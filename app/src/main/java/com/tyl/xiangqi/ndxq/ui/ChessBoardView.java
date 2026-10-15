@@ -1,5 +1,6 @@
 package com.tyl.xiangqi.ndxq.ui;
 
+import com.tyl.xiangqi.ndxq.I18n;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -743,7 +744,7 @@ public class ChessBoardView extends View {
         selectedCol = -1;
         lastMove = null;
         if (listener != null) listener.onMessage(
-                "编辑：已将" + XiangqiRules.pieceName(selected) + "移回棋子数量池。");
+                I18n.t(R.string.sua_da_dua) + XiangqiRules.pieceName(selected) + I18n.t(R.string.tro_lai_kho_quan));
         invalidate();
         notifyEditBoardChanged();
         return true;
@@ -855,7 +856,7 @@ public class ChessBoardView extends View {
     public boolean playMove(Move move) {
         if (move == null) return false;
         if (!XiangqiRules.isLegalMove(board, move.fromRow, move.fromCol, move.toRow, move.toCol)) {
-            if (listener != null) listener.onMessage("非法着法：" + move);
+            if (listener != null) listener.onMessage(I18n.t(R.string.nuoc_di_khong_hop_le_2) + move);
             return false;
         }
         return applyMove(move, true);
@@ -942,7 +943,7 @@ public class ChessBoardView extends View {
             textPaint.setColor(Color.rgb(90, 98, 93));
             textPaint.setTextAlign(Paint.Align.CENTER);
             textPaint.setTextSize(Math.max(14f, getWidth() * 0.04f));
-            canvas.drawText("未加载棋盘皮肤，请在菜单 → 皮肤设置中选择",
+            canvas.drawText(I18n.t(R.string.chua_tai_skin_ban_co_hay),
                     getWidth() / 2f, getHeight() / 2f, textPaint);
         }
 
@@ -1072,8 +1073,8 @@ public class ChessBoardView extends View {
         textPaint.setTextSize(Math.max(12f, cell * (34f / 115f)));
         Paint.FontMetrics fm = textPaint.getFontMetrics();
         float baselineFix = -(fm.ascent + fm.descent) / 2f;
-        final String[] redFilesNormal = {"九", "八", "七", "六", "五", "四", "三", "二", "一"};
-        final String[] redFilesReversed = {"一", "二", "三", "四", "五", "六", "七", "八", "九"};
+        final String[] redFilesNormal = {I18n.t(R.string.board_file_9), I18n.t(R.string.board_file_8), I18n.t(R.string.board_file_7), I18n.t(R.string.board_file_6), I18n.t(R.string.board_file_5), I18n.t(R.string.board_file_4), I18n.t(R.string.board_file_3), I18n.t(R.string.board_file_2), I18n.t(R.string.board_file_1)};
+        final String[] redFilesReversed = {I18n.t(R.string.board_file_1), I18n.t(R.string.board_file_2), I18n.t(R.string.board_file_3), I18n.t(R.string.board_file_4), I18n.t(R.string.board_file_5), I18n.t(R.string.board_file_6), I18n.t(R.string.board_file_7), I18n.t(R.string.board_file_8), I18n.t(R.string.board_file_9)};
         float offset = Math.max(10f, cell * 0.63f);
         for (int c = 0; c < 9; c++) {
             PointF top = gridPointForView(0, c);
@@ -1353,7 +1354,7 @@ public class ChessBoardView extends View {
         selectedCol = -1;
         lastMove = null;
         invalidate();
-        if (listener != null) listener.onMessage("编辑：双击已删除" + XiangqiRules.pieceName(removed) + "。");
+        if (listener != null) listener.onMessage(I18n.t(R.string.sua_cham_dup_da_xoa) + XiangqiRules.pieceName(removed) + I18n.t(R.string.punct_period));
         notifyEditBoardChanged();
     }
 
@@ -1365,7 +1366,7 @@ public class ChessBoardView extends View {
                 int max = XiangqiRules.maxPieceCount(newPiece);
                 if (max > 0 && XiangqiRules.countPiece(board, newPiece) >= max) {
                     if (listener != null) listener.onMessage(
-                            XiangqiRules.pieceName(newPiece) + "数量已达到上限。");
+                            XiangqiRules.pieceName(newPiece) + I18n.t(R.string.da_dat_so_luong_toi_da));
                     return;
                 }
             }
@@ -1375,7 +1376,7 @@ public class ChessBoardView extends View {
             selectedCol = -1;
             lastMove = null;
             if (listener != null) {
-                listener.onMessage(editPaintPiece == '-' ? "编辑：已去除棋子。" : "编辑：已放置" + XiangqiRules.pieceName(editPaintPiece) + "。");
+                listener.onMessage(editPaintPiece == '-' ? I18n.t(R.string.sua_da_bo_quan) : I18n.t(R.string.sua_da_dat) + XiangqiRules.pieceName(editPaintPiece) + I18n.t(R.string.punct_period));
             }
             invalidate();
             if (oldPiece != board[row][col]) notifyEditBoardChanged();
@@ -1387,7 +1388,7 @@ public class ChessBoardView extends View {
                     selectedRow = row;
                     selectedCol = col;
                     if (editMode) lastMove = null;
-                    if (listener != null) listener.onMessage(editMode ? "编辑：已选中棋子，点目标格移动；点同一格取消。" : "已选中：" + XiangqiRules.pieceName(tapped));
+                    if (listener != null) listener.onMessage(editMode ? I18n.t(R.string.sua_da_chon_quan_cham_o) : I18n.t(R.string.da_chon) + XiangqiRules.pieceName(tapped));
                 }
             }
             invalidate();
@@ -1418,7 +1419,7 @@ public class ChessBoardView extends View {
             lastMove = new Move(selectedRow, selectedCol, row, col);
             selectedRow = -1;
             selectedCol = -1;
-            if (listener != null) listener.onMessage("编辑：已移动" + XiangqiRules.pieceName(selected) + (captured == ' ' ? "。" : "，覆盖" + XiangqiRules.pieceName(captured) + "。"));
+            if (listener != null) listener.onMessage(I18n.t(R.string.sua_da_di_chuyen) + XiangqiRules.pieceName(selected) + (captured == ' ' ? I18n.t(R.string.punct_period) : I18n.t(R.string.de_len) + XiangqiRules.pieceName(captured) + I18n.t(R.string.punct_period)));
             invalidate();
             notifyEditBoardChanged();
             return;
@@ -1433,7 +1434,7 @@ public class ChessBoardView extends View {
 
         Move move = new Move(selectedRow, selectedCol, row, col);
         if (!XiangqiRules.isLegalMove(board, selectedRow, selectedCol, row, col)) {
-            if (listener != null) listener.onMessage("非法着法，已按 PC 端规则拒绝。");
+            if (listener != null) listener.onMessage(I18n.t(R.string.nuoc_di_khong_hop_le_da));
             invalidate();
             return;
         }

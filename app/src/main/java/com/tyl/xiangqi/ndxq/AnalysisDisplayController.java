@@ -113,7 +113,7 @@ final class AnalysisDisplayController {
             // 实际着法已有四角框，仅叠加质量徽标，不重复绘制实际着法箭头。
             arrows.add(new ChessBoardView.AnalysisArrow(
                     Move.fromEngineStep(actual), 0, false, false,
-                    moverArrowColor, quality, qualityColor, false));
+                    moverArrowColor, I18n.qualityLabel(quality), qualityColor, false));
         } catch (Exception ignored) {
             arrows.clear();
         }
@@ -198,7 +198,7 @@ final class AnalysisDisplayController {
         TreeMap<Integer, AnalysisDisplayEntry> pv1 = host.analysisPvEntries.get(1);
         boolean redAtBottom = host.boardView == null || !host.boardView.isReversed();
         return EngineAnalysisPresentation.buildSinglePvContent(host, pv1,
-                host.latestDepthOnly, redAtBottom, "引擎分析中……");
+                host.latestDepthOnly, redAtBottom, I18n.t(R.string.engine_dang_phan_tich));
     }
 
     List<EngineAnalysisPanel.DepthModule> buildMultiPvModules() {

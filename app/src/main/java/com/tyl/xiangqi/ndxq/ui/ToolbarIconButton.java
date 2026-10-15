@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.ui;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -104,7 +106,7 @@ public final class ToolbarIconButton extends View {
                 drawSave(canvas, cx, cy, size);
                 break;
             case UNDO:
-                drawTextIcon(canvas, "悔", cx, cy, size * 0.88f, Color.WHITE);
+                drawTextIcon(canvas, I18n.t(R.string.toolbar_icon_undo), cx, cy, size * 0.88f, Color.WHITE);
                 break;
             case WRENCH:
                 drawWrench(canvas, cx, cy, size);
@@ -113,7 +115,7 @@ public final class ToolbarIconButton extends View {
                 drawGear(canvas, cx, cy, size);
                 break;
             case PUSH:
-                drawTextIcon(canvas, "推", cx, cy, size * 0.86f, iconColor);
+                drawTextIcon(canvas, I18n.t(R.string.toolbar_icon_push), cx, cy, size * 0.86f, iconColor);
                 break;
             case COMPUTER_RED:
                 drawComputer(canvas, cx, cy, size, Color.rgb(210, 48, 45));

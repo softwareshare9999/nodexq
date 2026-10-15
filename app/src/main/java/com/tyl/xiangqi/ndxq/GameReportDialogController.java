@@ -68,7 +68,7 @@ final class GameReportDialogController {
         dismiss();
         GameReportCalculator.Report report = source.buildReport(softMinTau());
         if (!report.complete) {
-            Toast.makeText(activity, "对局评估不完整，请先补全所有局面评分", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, I18n.t(R.string.danh_gia_van_dau_chua_day), Toast.LENGTH_SHORT).show();
             return;
         }
         LinearLayout body = new LinearLayout(activity);
@@ -85,7 +85,7 @@ final class GameReportDialogController {
 
         LinearLayout tauRow = optionRow();
         TextView tauLabel = new TextView(activity);
-        tauLabel.setText("SoftMin τ：");
+        tauLabel.setText(I18n.t(R.string.softmin));
         tauLabel.setTextSize(13);
         tauLabel.setTextColor(Color.rgb(45, 52, 48));
         tauLabel.setGravity(Gravity.CENTER_VERTICAL);
@@ -100,7 +100,7 @@ final class GameReportDialogController {
         tauInput.setSelectAllOnFocus(true);
         tauInput.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         tauRow.addView(tauInput, new LinearLayout.LayoutParams(0, activity.dp(40), 1f));
-        TextView tauApply = activity.compactButton("重算");
+        TextView tauApply = activity.compactButton(I18n.t(R.string.tinh_lai));
         tauApply.setOnClickListener(v -> applyTau(tauInput, hint));
         tauRow.addView(tauApply, new LinearLayout.LayoutParams(activity.dp(64), activity.dp(38)));
         LinearLayout.LayoutParams tauRowLp = new LinearLayout.LayoutParams(
@@ -109,7 +109,7 @@ final class GameReportDialogController {
         body.addView(tauRow, tauRowLp);
 
         TextView tauExplain = new TextView(activity);
-        tauExplain.setText("参数越大打分越宽松，越小打分越严格，默认值15");
+        tauExplain.setText(I18n.t(R.string.tham_so_cang_lon_cham_cang));
         tauExplain.setTextSize(11);
         tauExplain.setTextColor(Color.rgb(90, 98, 94));
         tauExplain.setGravity(Gravity.CENTER);
@@ -119,7 +119,7 @@ final class GameReportDialogController {
         body.addView(tauExplain, tauExplainLp);
 
         TextView timeHint = new TextView(activity);
-        timeHint.setText("每步打分时间越久越准确");
+        timeHint.setText(I18n.t(R.string.thoi_gian_cham_moi_nuoc_cang));
         timeHint.setTextSize(11);
         timeHint.setTextColor(Color.rgb(90, 98, 94));
         timeHint.setGravity(Gravity.CENTER);
@@ -138,16 +138,16 @@ final class GameReportDialogController {
         LinearLayout.LayoutParams redLp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         redLp.rightMargin = activity.dp(4);
-        sides.addView(buildSideCard("红方", report.red, true), redLp);
+        sides.addView(buildSideCard(I18n.t(R.string.ben_do), report.red, true), redLp);
         LinearLayout.LayoutParams blackLp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         blackLp.leftMargin = activity.dp(4);
-        sides.addView(buildSideCard("黑方", report.black, false), blackLp);
+        sides.addView(buildSideCard(I18n.t(R.string.ben_den), report.black, false), blackLp);
 
         dialog = new AlertDialog.Builder(activity)
-                .setTitle("对局报告")
+                .setTitle(I18n.t(R.string.bao_cao_van_dau))
                 .setView(body)
-                .setPositiveButton("关闭", null)
+                .setPositiveButton(I18n.t(R.string.dong), null)
                 .create();
         dialog.setOnDismissListener(ignored -> clearDialogReferences());
         dialog.show();
@@ -155,8 +155,8 @@ final class GameReportDialogController {
 
     void refreshIfOpen(GameReportCalculator.Report report) {
         if (dialog == null || !dialog.isShowing() || report == null || !report.complete) return;
-        bindSide(redHeading, redDetail, "红方", report.red);
-        bindSide(blackHeading, blackDetail, "黑方", report.black);
+        bindSide(redHeading, redDetail, I18n.t(R.string.ben_do), report.red);
+        bindSide(blackHeading, blackDetail, I18n.t(R.string.ben_den), report.black);
     }
 
     void dismiss() {
@@ -172,38 +172,38 @@ final class GameReportDialogController {
     private void applyTau(EditText tauInput, TextView hint) {
         try {
             double value = Double.parseDouble(tauInput.getText().toString().trim());
-            if (!Double.isFinite(value) || value <= 0) throw new IllegalArgumentException("τ 需大于 0");
+            if (!Double.isFinite(value) || value <= 0) throw new IllegalArgumentException(I18n.t(R.string.phai_lon_hon_0));
             GameReportCalculator.Report recalculated = source.buildReport(value);
             if (!recalculated.complete) {
-                Toast.makeText(activity, "对局评估不完整，请先补全所有局面评分", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, I18n.t(R.string.danh_gia_van_dau_chua_day), Toast.LENGTH_SHORT).show();
                 return;
             }
             softMinTau = value;
             tauLoaded = true;
             activity.getSharedPreferences(MainActivity.PREFS, MainActivity.MODE_PRIVATE)
                     .edit().putString(PREF_SOFTMIN_TAU, String.valueOf(value)).apply();
-            bindSide(redHeading, redDetail, "红方", recalculated.red);
-            bindSide(blackHeading, blackDetail, "黑方", recalculated.black);
+            bindSide(redHeading, redDetail, I18n.t(R.string.ben_do), recalculated.red);
+            bindSide(blackHeading, blackDetail, I18n.t(R.string.ben_den), recalculated.black);
             source.refreshReportButton(recalculated);
             hint.setText(reportHint());
-            Toast.makeText(activity, "已按 τ=" + value + " 重新计算", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, I18n.t(R.string.da_ap_dung) + value + I18n.t(R.string.va_tinh_lai), Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            Toast.makeText(activity, "请输入有效的 τ 值（大于 0）", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, I18n.t(R.string.hay_nhap_gia_tri_hop_le), Toast.LENGTH_SHORT).show();
         }
     }
 
     private void bindSide(TextView heading, TextView detail, String title,
                           GameReportCalculator.SideReport side) {
-        if (heading != null) heading.setText(title + "  总评 " + formatScore(side.total));
-        if (detail != null) bindDetail(detail, side, "红方".equals(title));
+        if (heading != null) heading.setText(title + I18n.t(R.string.tong_diem) + formatScore(side.total));
+        if (detail != null) bindDetail(detail, side, I18n.t(R.string.ben_do).equals(title));
     }
 
     private void bindDetail(TextView detail, GameReportCalculator.SideReport side, boolean redSide) {
-        String opening = source.startsFromMiddlegame() ? "开局  跳过" : "开局  " + formatScore(side.opening);
-        String text = opening + "\n中局  " + formatScore(side.middlegame)
-                + "\n残局  " + formatScore(side.endgame) + "\n错误招法  " + side.errorCount;
+        String opening = source.startsFromMiddlegame() ? I18n.t(R.string.khai_cuoc_bo_qua) : I18n.t(R.string.khai_cuoc) + formatScore(side.opening);
+        String text = opening + I18n.t(R.string.trung_cuoc) + formatScore(side.middlegame)
+                + I18n.t(R.string.tan_cuoc) + formatScore(side.endgame) + I18n.t(R.string.nuoc_sai_2) + side.errorCount;
         SpannableStringBuilder content = new SpannableStringBuilder(text);
-        int start = text.lastIndexOf("错误招法");
+        int start = text.lastIndexOf(I18n.t(R.string.nuoc_sai_3));
         if (side.errorCount >= 1 && start >= 0) {
             content.setSpan(new UnderlineSpan(), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             content.setSpan(new ClickableSpan() {
@@ -230,9 +230,9 @@ final class GameReportDialogController {
         LinearLayout header = new LinearLayout(activity);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.addView(errorCell("回合数", true, Gravity.CENTER),
+        header.addView(errorCell(I18n.t(R.string.luot), true, Gravity.CENTER),
                 new LinearLayout.LayoutParams(roundWidth, activity.dp(30)));
-        header.addView(errorCell("错误招法", true, Gravity.START),
+        header.addView(errorCell(I18n.t(R.string.nuoc_sai_3), true, Gravity.START),
                 new LinearLayout.LayoutParams(0, activity.dp(30), 1f));
         table.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(30)));
@@ -255,7 +255,7 @@ final class GameReportDialogController {
             row.setClickable(true);
             row.addView(errorCell(String.valueOf((ply + 1) / 2), false, Gravity.CENTER),
                     new LinearLayout.LayoutParams(roundWidth, activity.dp(32)));
-            row.addView(errorCell(moves.get(ply - 1), false, Gravity.CENTER_VERTICAL | Gravity.START),
+            row.addView(errorCell(I18n.notation(moves.get(ply - 1)), false, Gravity.CENTER_VERTICAL | Gravity.START),
                     new LinearLayout.LayoutParams(0, activity.dp(32), 1f));
             final int target = ply;
             row.setOnClickListener(v -> {
@@ -273,7 +273,7 @@ final class GameReportDialogController {
         }
         if (count == 0) {
             TextView empty = new TextView(activity);
-            empty.setText("暂无错招");
+            empty.setText(I18n.t(R.string.khong_co_nuoc_sai));
             empty.setTextSize(14);
             empty.setTextColor(Color.rgb(95, 101, 98));
             empty.setGravity(Gravity.CENTER);
@@ -284,9 +284,9 @@ final class GameReportDialogController {
         scroll.addView(table, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         errorDialog[0] = new AlertDialog.Builder(activity)
-                .setTitle(redSide ? "红方错招" : "黑方错招")
+                .setTitle(redSide ? I18n.t(R.string.nuoc_sai_ben_do) : I18n.t(R.string.nuoc_sai_ben_den))
                 .setView(scroll)
-                .setNegativeButton("关闭", null)
+                .setNegativeButton(I18n.t(R.string.dong), null)
                 .create();
         errorDialog[0].show();
     }
@@ -299,7 +299,7 @@ final class GameReportDialogController {
                 redSide ? Color.rgb(250, 239, 235) : Color.rgb(239, 241, 240),
                 10, redSide ? Color.rgb(222, 181, 170) : Color.rgb(198, 203, 200));
         TextView heading = new TextView(activity);
-        heading.setText(title + "  总评 " + formatScore(side.total));
+        heading.setText(title + I18n.t(R.string.tong_diem) + formatScore(side.total));
         if (redSide) redHeading = heading;
         else blackHeading = heading;
         heading.setTextSize(16);
@@ -341,9 +341,9 @@ final class GameReportDialogController {
     }
 
     private String reportHint() {
-        String phaseHint = source.startsFromMiddlegame() ? " · 随机平衡开局按中局起算" : "";
-        return "百分制招法质量报告 · 阶段 SoftMin τ=" + softMinTau
-                + " · 错招阈值 L > 1000" + phaseHint;
+        String phaseHint = source.startsFromMiddlegame() ? I18n.t(R.string.khai_cuoc_can_bang_ngau_nhien) : "";
+        return I18n.t(R.string.bao_cao_chat_luong_nuoc_di) + softMinTau
+                + I18n.t(R.string.nguong_nuoc_sai_l_1000) + phaseHint;
     }
 
     private static String formatScore(double value) {

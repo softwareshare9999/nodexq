@@ -156,9 +156,9 @@ final class ManualNavigationController {
         editor.setSelection(editor.getText().length());
 
         AlertDialog dialog = new AlertDialog.Builder(host)
-                .setTitle(targetIndex < 0 ? "编辑初始局面注释" : "编辑第" + (targetIndex + 1) + "步注释")
+                .setTitle(targetIndex < 0 ? I18n.t(R.string.sua_chu_thich_the_co_ban) : I18n.t(R.string.sua_chu_thich_nuoc_thu) + (targetIndex + 1) + I18n.t(R.string.edit_move_comment_suffix))
                 .setView(editor)
-                .setPositiveButton("保存", (d, which) -> {
+                .setPositiveButton(I18n.t(R.string.luu), (d, which) -> {
                     String value = editor.getText() == null ? "" : editor.getText().toString();
                     if (targetIndex < 0) {
                         host.initialComment = value;
@@ -171,7 +171,7 @@ final class ManualNavigationController {
                     host.manualBranchPanel.updateVisibleComment(targetIndex, value);
                     host.persistCurrentSession();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .create();
         dialog.setOnShowListener(ignored -> {
             Window window = dialog.getWindow();
@@ -244,15 +244,15 @@ final class ManualNavigationController {
     void showBranchLongPressDialog(int node, int variationIndex,
                                    boolean active, String label) {
         new AlertDialog.Builder(host)
-                .setMessage("分支 " + label)
-                .setPositiveButton("删除", (dialog, which) ->
+                .setMessage(I18n.t(R.string.nhanh) + label)
+                .setPositiveButton(I18n.t(R.string.xoa), (dialog, which) ->
                         new AlertDialog.Builder(host)
-                                .setMessage("此举动会删除本分支及其之后的衍生分支，是否删除？")
-                                .setPositiveButton("确认", (d, w) ->
+                                .setMessage(I18n.t(R.string.thao_tac_nay_se_xoa_nhanh))
+                                .setPositiveButton(I18n.t(R.string.xac_nhan), (d, w) ->
                                         deleteBranch(node, variationIndex, active, label))
-                                .setNegativeButton("取消", null)
+                                .setNegativeButton(I18n.t(R.string.huy), null)
                                 .show())
-                .setNegativeButton("取消", null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show();
     }
 
@@ -301,7 +301,7 @@ final class ManualNavigationController {
         host.updatePlayerLabels();
         host.updateGameContent();
         host.persistCurrentSession();
-        host.appendLog("已删除分支 " + label + " 及其衍生分支。\n");
+        host.appendLog(I18n.t(R.string.da_xoa_nhanh) + label + I18n.t(R.string.va_cac_nhanh_phat_sinh));
         if (host.analysisMode) host.continueManualAnalysisForCurrentPosition(20L);
     }
 

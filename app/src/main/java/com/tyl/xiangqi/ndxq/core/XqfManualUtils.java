@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.core;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -33,7 +35,7 @@ public final class XqfManualUtils {
 
     public static PgnManualUtils.ParsedManual parse(byte[] data, String fallbackFen) {
         PgnManualUtils.ParsedManual out = new PgnManualUtils.ParsedManual();
-        out.title = "XQF 棋谱";
+        out.title = I18n.t(R.string.bien_ban_xqf);
         out.fen = fallbackFen == null || fallbackFen.trim().length() == 0 ? XiangqiRules.START_FEN : fallbackFen;
         if (!looksLikeXqf(data)) return out;
         // XQF 头显式描述初始局面；只有头部、没有走法的局面文件也应可以打开。

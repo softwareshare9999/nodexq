@@ -43,9 +43,9 @@ final class EngineAnalysisPresentation {
                 : entries.descendingMap().values();
         for (AnalysisDisplayEntry entry : displayEntries) {
             int start = output.length();
-            output.append("深度:").append(String.valueOf(entry.depth))
-                    .append("  己分:").append(entry.ownScoreText(redAtBottom))
-                    .append("  时间:").append(entry.timeText)
+            output.append(I18n.t(R.string.do_sau)).append(String.valueOf(entry.depth))
+                    .append(I18n.t(R.string.diem_ta)).append(entry.ownScoreText(redAtBottom))
+                    .append(I18n.t(R.string.thoi_gian)).append(entry.timeText)
                     .append("  NPS:").append(entry.npsText);
             output.setSpan(new ForegroundColorSpan(entry.ownScoreValue(redAtBottom) < 0
                             ? EngineAnalysisPanel.disadvantageColor(context)
@@ -61,14 +61,14 @@ final class EngineAnalysisPresentation {
                                 AnalysisDisplayEntry entry, boolean redAtBottom) {
         if (entry == null) return;
         int start = output.length();
-        output.append("深度:").append(String.valueOf(entry.depth))
-                .append("  己分:").append(entry.ownScoreText(redAtBottom))
-                .append("  时间:").append(entry.timeText)
+        output.append(I18n.t(R.string.do_sau)).append(String.valueOf(entry.depth))
+                .append(I18n.t(R.string.diem_ta)).append(entry.ownScoreText(redAtBottom))
+                .append(I18n.t(R.string.thoi_gian)).append(entry.timeText)
                 .append("  NPS:").append(entry.npsText)
-                .append("  节点数:").append(entry.nodesText);
+                .append(I18n.t(R.string.so_nut)).append(entry.nodesText);
         if (entry.hashFullText.length() > 0) output.append("  HF:").append(entry.hashFullText);
         output.append("  WDL:").append(entry.ownWdlText(redAtBottom));
-        output.append("（").append(String.valueOf(entry.noCaptureMoveCount)).append("）");
+        output.append(I18n.t(R.string.punct_paren_open)).append(String.valueOf(entry.noCaptureMoveCount)).append(I18n.t(R.string.punct_paren_close));
         output.setSpan(new ForegroundColorSpan(entry.ownScoreValue(redAtBottom) < 0
                         ? EngineAnalysisPanel.disadvantageColor(context)
                         : EngineAnalysisPanel.advantageColor(context)),
@@ -122,7 +122,7 @@ final class EngineAnalysisPresentation {
                         ? null : branch.lastEntry().getValue();
                 if (entry == null) {
                     module.pvs.add(new EngineAnalysisPanel.PvItem(pv, 0, "-", "-",
-                            "等待PV" + pv, true));
+                            I18n.t(R.string.cho_pv) + pv, true));
                 } else {
                     module.pvs.add(new EngineAnalysisPanel.PvItem(pv,
                             entry.ownScoreValue(redAtBottom), entry.ownScoreText(redAtBottom),

@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.ui;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -87,10 +89,10 @@ public final class EngineAnalysisPanel {
             DepthModule module = modules.get(i);
             TextView meta = baseText(activity, 12);
             StringBuilder line = new StringBuilder();
-            line.append("深度").append(module.depth)
-                    .append("  时间:").append(module.timeText)
+            line.append(I18n.t(R.string.do_sau_3)).append(module.depth)
+                    .append(I18n.t(R.string.thoi_gian)).append(module.timeText)
                     .append("  NPS:").append(module.npsText)
-                    .append("  节点数:").append(module.nodesText);
+                    .append(I18n.t(R.string.so_nut)).append(module.nodesText);
             if (!module.hashFullText.isEmpty()) line.append("  HF:").append(module.hashFullText);
             meta.setText(line.toString());
             meta.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
@@ -135,7 +137,7 @@ public final class EngineAnalysisPanel {
             DepthModule module = modules.get(i);
             TextView meta = baseText(activity, 11);
             meta.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
-            meta.setText("深度:" + module.depth + "  时间:" + module.timeText
+            meta.setText(I18n.t(R.string.do_sau) + module.depth + I18n.t(R.string.thoi_gian) + module.timeText
                     + "  NPS:" + module.npsText);
             host.addView(meta, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -150,7 +152,7 @@ public final class EngineAnalysisPanel {
                 column.setPadding(dp(activity, p > 0 ? 3 : 1), 0, dp(activity, 1), dp(activity, 3));
                 TextView header = baseText(activity, 10);
                 SpannableStringBuilder label = new SpannableStringBuilder();
-                label.append(String.valueOf(item.index)).append(" 己分:");
+                label.append(String.valueOf(item.index)).append(I18n.t(R.string.diem_ta_2));
                 int scoreStart = label.length();
                 label.append(item.scoreText);
                 label.setSpan(new ForegroundColorSpan(item.ownScoreValue < 0 ? disadvantageColor(activity) : advantageColor(activity)),
@@ -179,7 +181,7 @@ public final class EngineAnalysisPanel {
 
     /** 红方招法红字、黑方招法黑字；仍用 WORD JOINER 保持每着四字模块。 */
     public static CharSequence colorMoveUnits(Context context, String moveText, boolean redToMoveAtRoot) {
-        String joined = keepMoveUnitsTogether(moveText);
+        String joined = keepMoveUnitsTogether(localizeMoves(moveText));
         return colorFormattedMoveText(context, joined, redToMoveAtRoot);
     }
 
@@ -219,7 +221,7 @@ public final class EngineAnalysisPanel {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         label.append(" ");
         int scoreStart = label.length();
-        label.append("己分:").append(item.scoreText)
+        label.append(I18n.t(R.string.diem_ta_3)).append(item.scoreText)
                 .append(" WDL:").append(item.wdlText);
         label.setSpan(new ForegroundColorSpan(item.ownScoreValue < 0 ? disadvantageColor(activity) : advantageColor(activity)),
                 scoreStart, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -324,6 +326,19 @@ public final class EngineAnalysisPanel {
         return view;
     }
 
+    /** 着法逐着本地化；着内空格换成不换行空格，使排版与红黑配色仍按“一着一单位”处理。 */
+    private static String localizeMoves(String moveText) {
+        String value = safe(moveText);
+        if (value.equals(I18n.notation(value))) return value;
+        StringBuilder out = new StringBuilder(value.length() * 3);
+        for (String unit : value.trim().split("\\s+")) {
+            if (unit.isEmpty()) continue;
+            if (out.length() > 0) out.append("  ");
+            out.append(I18n.notation(unit).replace(' ', '\u00A0'));
+        }
+        return out.toString();
+    }
+
     private static List<String> splitMoveUnits(String text) {
         ArrayList<String> units = new ArrayList<String>();
         String value = safe(text).replace(String.valueOf(WORD_JOINER), "").trim();
@@ -382,7 +397,7 @@ public final class EngineAnalysisPanel {
         }
 
         void setMoveText(String text, boolean redToMoveAtRoot) {
-            source = safe(text);
+            source = localizeMoves(text);
             this.redToMoveAtRoot = redToMoveAtRoot;
             lastAvailableWidth = -1;
             setText(colorFormattedMoveText(getContext(), source, redToMoveAtRoot));

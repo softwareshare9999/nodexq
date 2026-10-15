@@ -37,7 +37,7 @@ final class SettingsController {
 
     void showLauncherSettingsMenu() {
         TextView title = new TextView(host);
-        title.setText("设置");
+        title.setText(I18n.t(R.string.cai_dat));
         title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setTextColor(Color.rgb(42, 65, 54));
@@ -50,7 +50,7 @@ final class SettingsController {
             titleTapCount[0] = 0;
             showHiddenRatingResetDialog();
         });
-        String[] items = new String[]{"日志信息", "皮肤设置", "关于应用"};
+        String[] items = new String[]{I18n.t(R.string.nhat_ky_2), I18n.t(R.string.cai_dat_skin), I18n.t(R.string.gioi_thieu)};
         new AlertDialog.Builder(host)
                 .setCustomTitle(title)
                 .setItems(items, (dialog, which) -> {
@@ -58,15 +58,15 @@ final class SettingsController {
                     else if (which == 1) host.showSkinSettingsDialog();
                     else showAboutDialog();
                 })
-                .setNegativeButton("关闭", null)
+                .setNegativeButton(I18n.t(R.string.dong), null)
                 .show();
     }
 
     private void showHiddenRatingResetDialog() {
         new AlertDialog.Builder(host)
-                .setMessage("是否重置评测等级分？")
-                .setNegativeButton("取消", null)
-                .setPositiveButton("确认", (dialog, which) -> host.resetPlayerRatingToMinimum())
+                .setMessage(I18n.t(R.string.dat_lai_diem_elo_xep_hang))
+                .setNegativeButton(I18n.t(R.string.huy), null)
+                .setPositiveButton(I18n.t(R.string.xac_nhan), (dialog, which) -> host.resetPlayerRatingToMinimum())
                 .show();
     }
 
@@ -75,7 +75,7 @@ final class SettingsController {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(host.dp(14), host.dp(8), host.dp(14), host.dp(4));
         TextView note = new TextView(host);
-        note.setText("仅供参考的等级分：特大2550，大师2450，省冠2300，市冠2200，县冠2100，镇冠1950，业93 1900，业91 1750，业7 1500，再低不清楚了。");
+        note.setText(I18n.t(R.string.diem_elo_chi_mang_tinh_tham));
         note.setTextSize(12);
         note.setTextColor(Color.rgb(90, 98, 93));
         note.setLineSpacing(0f, 1.12f);
@@ -85,17 +85,17 @@ final class SettingsController {
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
         input.setSelectAllOnFocus(true);
-        input.setHint("500～4000");
+        input.setHint(I18n.t(R.string.s_500_4000));
         input.setText(String.valueOf(host.playerRating));
         panel.addView(input, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(42)));
         CheckBox show = new CheckBox(host);
-        show.setText("在首页显示等级分");
+        show.setText(I18n.t(R.string.hien_thi_diem_elo_o_trang));
         show.setChecked(host.showPlayerRating);
         panel.addView(show, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(42)));
-        new AlertDialog.Builder(host).setTitle("我的等级分设置").setView(panel)
-                .setPositiveButton("保存", (d, w) -> {
+        new AlertDialog.Builder(host).setTitle(I18n.t(R.string.cai_dat_diem_elo_cua_toi)).setView(panel)
+                .setPositiveButton(I18n.t(R.string.luu), (d, w) -> {
                     int value = 200;
                     try {
                         value = Integer.parseInt(input.getText().toString().trim());
@@ -106,19 +106,19 @@ final class SettingsController {
                     host.showPlayerRating = show.isChecked();
                     host.saveLauncherPreferences();
                     host.updateLauncherRatingText();
-                }).setNegativeButton("取消", null).show();
+                }).setNegativeButton(I18n.t(R.string.huy), null).show();
     }
 
     void showGameSettingsMenu() {
-        String[] items = new String[]{"日志信息", "引擎设置", "调整棋盘大小"};
+        String[] items = new String[]{I18n.t(R.string.nhat_ky_2), I18n.t(R.string.cai_dat_engine), I18n.t(R.string.dieu_chinh_kich_thuoc_ban_co)};
         new AlertDialog.Builder(host)
-                .setTitle("设置")
+                .setTitle(I18n.t(R.string.cai_dat))
                 .setItems(items, (dialog, which) -> {
                     if (which == 0) host.showLogDialog();
                     else if (which == 1) host.showEngineOptionsDialog();
                     else host.showBoardScaleDialog();
                 })
-                .setNegativeButton("关闭", null)
+                .setNegativeButton(I18n.t(R.string.dong), null)
                 .show();
     }
 
@@ -130,7 +130,7 @@ final class SettingsController {
         scroll.addView(panel);
 
         TextView hint = new TextView(host);
-        hint.setText("“青云”固定不变，留空则为默认名称");
+        hint.setText(I18n.t(R.string.thanh_van_co_dinh_khong_doi));
         hint.setTextSize(12);
         hint.setTextColor(UiTheme.secondaryTextOnBackground(host));
         hint.setPadding(0, 0, 0, host.dp(8));
@@ -162,9 +162,9 @@ final class SettingsController {
         }
 
         AlertDialog dialog = new AlertDialog.Builder(host)
-                .setTitle("难度名自定义")
+                .setTitle(I18n.t(R.string.tuy_chinh_ten_do_kho))
                 .setView(scroll)
-                .setPositiveButton("保存", (d, which) -> {
+                .setPositiveButton(I18n.t(R.string.luu), (d, which) -> {
                     SharedPreferences.Editor editor = host.getSharedPreferences(
                             MainActivity.PREFS, Context.MODE_PRIVATE).edit();
                     for (int i = 0; i < inputs.length; i++) {
@@ -178,10 +178,10 @@ final class SettingsController {
                     }
                     editor.apply();
                     host.refreshLauncherDifficultyLabels();
-                    android.widget.Toast.makeText(host, "难度名称已保存",
+                    android.widget.Toast.makeText(host, I18n.t(R.string.da_luu_ten_do_kho),
                             android.widget.Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton("全部恢复默认", (d, which) -> {
+                .setNeutralButton(I18n.t(R.string.khoi_phuc_tat_ca_mac_dinh), (d, which) -> {
                     SharedPreferences.Editor editor = host.getSharedPreferences(
                             MainActivity.PREFS, Context.MODE_PRIVATE).edit();
                     for (int difficultyIndex : customIndices) {
@@ -189,10 +189,10 @@ final class SettingsController {
                     }
                     editor.apply();
                     host.refreshLauncherDifficultyLabels();
-                    android.widget.Toast.makeText(host, "难度名称已恢复默认",
+                    android.widget.Toast.makeText(host, I18n.t(R.string.da_khoi_phuc_ten_do_kho),
                             android.widget.Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .create();
         dialog.show();
     }
@@ -210,22 +210,22 @@ final class SettingsController {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(host.dp(14), host.dp(8), host.dp(14), host.dp(4));
         CheckBox time = new CheckBox(host);
-        styleManualLimitCheck(time, "每步时间（秒）");
+        styleManualLimitCheck(time, I18n.t(R.string.thoi_gian_moi_nuoc_giay));
         CheckBox depth = new CheckBox(host);
-        styleManualLimitCheck(depth, "每步深度（层数）");
+        styleManualLimitCheck(depth, I18n.t(R.string.do_sau_moi_nuoc_so_lop));
         CheckBox nodes = new CheckBox(host);
-        styleManualLimitCheck(nodes, "每步节点（节点数）");
+        styleManualLimitCheck(nodes, I18n.t(R.string.so_nut_moi_nuoc_so_nut));
         time.setChecked(host.manualPlayLimit.moveTimeMs > 0);
         depth.setChecked(host.manualPlayLimit.depth > 0);
         nodes.setChecked(host.manualPlayLimit.nodes > 0);
-        EditText timeValue = manualTimeLimitEdit(formatManualSeconds(savedTime), "秒");
-        EditText depthValue = manualLimitEdit(String.valueOf(savedDepth), "层");
-        EditText nodesValue = manualLimitEdit(String.valueOf(savedNodes), "节点");
+        EditText timeValue = manualTimeLimitEdit(formatManualSeconds(savedTime), I18n.t(R.string.giay));
+        EditText depthValue = manualLimitEdit(String.valueOf(savedDepth), I18n.t(R.string.lop));
+        EditText nodesValue = manualLimitEdit(String.valueOf(savedNodes), I18n.t(R.string.nut));
         addLimitRow(panel, time, timeValue);
         addLimitRow(panel, depth, depthValue);
         addLimitRow(panel, nodes, nodesValue);
-        new AlertDialog.Builder(host).setTitle("行棋设置").setView(panel)
-                .setPositiveButton("保存", (d, w) -> {
+        new AlertDialog.Builder(host).setTitle(I18n.t(R.string.cai_dat_di_quan)).setView(panel)
+                .setPositiveButton(I18n.t(R.string.luu), (d, w) -> {
                     boolean any = time.isChecked() || depth.isChecked() || nodes.isChecked();
                     int inputMs = parsePositiveMilliseconds(timeValue, savedTime);
                     int inputDepth = parsePositive(depthValue, savedDepth);
@@ -242,7 +242,7 @@ final class SettingsController {
                     host.manualPlayLimit = PikafishEngine.SearchLimit.combined(dep, nod, ms);
                     host.setManualPlayLimitConfigured(true);
                     host.saveLauncherPreferences();
-                }).setNegativeButton("取消", null).show();
+                }).setNegativeButton(I18n.t(R.string.huy), null).show();
     }
 
     private EditText manualLimitEdit(String value, String hint) {
@@ -310,7 +310,7 @@ final class SettingsController {
         ScrollView scroll = new ScrollView(host);
         TextView log = new TextView(host);
         String currentLog = host.logText();
-        log.setText(currentLog.length() == 0 ? "暂无日志" : currentLog);
+        log.setText(currentLog.length() == 0 ? I18n.t(R.string.chua_co_nhat_ky) : currentLog);
         log.setTextSize(12);
         log.setTextColor(Color.rgb(38, 43, 40));
         log.setTypeface(Typeface.MONOSPACE);
@@ -318,18 +318,18 @@ final class SettingsController {
         scroll.addView(log, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         AlertDialog dialog = new AlertDialog.Builder(host)
-                .setTitle("日志信息")
+                .setTitle(I18n.t(R.string.nhat_ky_2))
                 .setView(scroll)
-                .setPositiveButton("复制", null)
-                .setNeutralButton("清空", null)
-                .setNegativeButton("关闭", null)
+                .setPositiveButton(I18n.t(R.string.sao_chep), null)
+                .setNeutralButton(I18n.t(R.string.xoa_het), null)
+                .setNegativeButton(I18n.t(R.string.dong), null)
                 .create();
         dialog.setOnShowListener(d -> {
             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v ->
-                    host.copyToClipboard("对弈日志", host.logText()));
+                    host.copyToClipboard(I18n.t(R.string.nhat_ky_van_dau), host.logText()));
             dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setOnClickListener(v -> {
                 host.clearLogText();
-                log.setText("暂无日志");
+                log.setText(I18n.t(R.string.chua_co_nhat_ky));
             });
         });
         dialog.show();
@@ -357,7 +357,7 @@ final class SettingsController {
         host.setRoundedBackground(header, Color.rgb(35, 55, 47), 18, Color.TRANSPARENT);
 
         TextView title = new TextView(host);
-        title.setText("节点象棋");
+        title.setText(I18n.t(R.string.app_name));
         title.setTextSize(23);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setTextColor(Color.WHITE);
@@ -371,7 +371,7 @@ final class SettingsController {
         body.setPadding(host.dp(18), host.dp(16), host.dp(18), host.dp(16));
 
         TextView intro = new TextView(host);
-        intro.setText("本应用主要用于人机对弈，同时也提供棋局分析功能。");
+        intro.setText(I18n.t(R.string.ung_dung_chu_yeu_dung_de));
         intro.setTextSize(14);
         intro.setTextColor(Color.rgb(50, 61, 55));
         intro.setLineSpacing(0f, 1.18f);
@@ -389,21 +389,21 @@ final class SettingsController {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         infoBoxLp.topMargin = host.dp(12);
         body.addView(infoBox, infoBoxLp);
-        infoBox.addView(aboutInfoRow("版本号：" + MainActivity.VERSION_NAME),
+        infoBox.addView(aboutInfoRow(I18n.t(R.string.phien_ban) + MainActivity.VERSION_NAME),
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, host.dp(34)));
-        infoBox.addView(aboutInfoRow("作者：赵芮（rui）"),
+        infoBox.addView(aboutInfoRow(I18n.t(R.string.tac_gia_trieu_nhue_rui)),
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, host.dp(34)));
         infoBox.addView(aboutQqGroupRow(), new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView thanks = aboutParagraph(
-                "感谢Qsll项目以及Pikafish、Duffish、PikafishHCE、Tchess这几个开源项目，为本项目提供了重要的参考和帮助。");
+                I18n.t(R.string.cam_on_du_an_qsll_cung));
         LinearLayout.LayoutParams thanksLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         thanksLp.topMargin = host.dp(12);
         body.addView(thanks, thanksLp);
 
-        TextView specialThanks = aboutParagraph("特别鸣谢：GPT5.6，DeepSeekV4。");
+        TextView specialThanks = aboutParagraph(I18n.t(R.string.dac_biet_cam_on_gpt5_6));
         LinearLayout.LayoutParams specialLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         specialLp.topMargin = host.dp(8);
@@ -411,7 +411,7 @@ final class SettingsController {
 
         Button close = new Button(host);
         close.setAllCaps(false);
-        close.setText("关闭");
+        close.setText(I18n.t(R.string.dong));
         close.setTextSize(14);
         close.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         close.setTextColor(host.highlightTextColor());
@@ -441,11 +441,11 @@ final class SettingsController {
         LinearLayout row = new LinearLayout(host);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(host.dp(34));
-        row.addView(aboutInfoRow("QQ交流群：" + groupNumber),
+        row.addView(aboutInfoRow(I18n.t(R.string.nhom_qq) + groupNumber),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         Button copy = new Button(host);
-        copy.setText("复制群号");
+        copy.setText(I18n.t(R.string.sao_chep_so_nhom));
         copy.setAllCaps(false);
         copy.setTextSize(11);
         copy.setMinWidth(0);
@@ -455,7 +455,7 @@ final class SettingsController {
         copy.setPadding(host.dp(7), host.dp(4), host.dp(7), host.dp(4));
         copy.setTextColor(host.highlightTextColor());
         host.setRoundedBackground(copy, host.highlightColor(), 6, Color.TRANSPARENT);
-        copy.setOnClickListener(v -> host.copyToClipboard("QQ交流群", groupNumber));
+        copy.setOnClickListener(v -> host.copyToClipboard(I18n.t(R.string.nhom_qq_2), groupNumber));
         LinearLayout.LayoutParams copyLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         copyLp.leftMargin = host.dp(6);

@@ -427,9 +427,9 @@ final class SkinRuntimeController {
         }
         if (showMessage) {
             String message = storageReady
-                    ? "皮肤读取失败，已使用内置 default。请检查 /storage/emulated/0/nodexq/pic/"
-                        + skin + " 中的 board、br…rp 图片"
-                    : "当前无法读取外部皮肤，已临时使用内置 default；授权文件访问后可再次选择。";
+                    ? I18n.t(R.string.doc_skin_that_bai_da_dung)
+                        + skin + I18n.t(R.string.skin_read_failed_suffix)
+                    : I18n.t(R.string.hien_khong_doc_duoc_skin_ben);
             android.widget.Toast.makeText(host, message,
                     android.widget.Toast.LENGTH_LONG).show();
         }

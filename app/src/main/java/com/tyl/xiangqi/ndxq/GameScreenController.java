@@ -84,9 +84,9 @@ final class GameScreenController {
         tabs.setBackgroundColor(host.globalSurfaceFillColor());
         tabRow = tabs;
         if (host.combinedManualEngineMode && host.selectedGameTab == 1) host.selectedGameTab = 0;
-        host.manualTab = host.tabText(host.combinedManualEngineMode ? "棋谱+引擎" : "棋谱");
-        host.engineTab = host.combinedManualEngineMode ? null : host.tabText("引擎");
-        host.situationTab = host.tabText("局势图");
+        host.manualTab = host.tabText(host.combinedManualEngineMode ? I18n.t(R.string.bien_ban_engine) : I18n.t(R.string.bien_ban));
+        host.engineTab = host.combinedManualEngineMode ? null : host.tabText(I18n.t(R.string.engine));
+        host.situationTab = host.tabText(I18n.t(R.string.bieu_do_the_co));
         tabs.addView(host.manualTab, new LinearLayout.LayoutParams(0, host.dp(30), 1f));
         if (host.engineTab != null) {
             tabs.addView(host.engineTab, new LinearLayout.LayoutParams(0, host.dp(30), 1f));
@@ -180,15 +180,15 @@ final class GameScreenController {
         if (!host.gameScreenVisible || tabRow == null || host.manualTab == null) return;
         if (host.combinedManualEngineMode) {
             if (host.selectedGameTab == 1) host.selectedGameTab = 0;
-            host.manualTab.setText("棋谱+引擎");
+            host.manualTab.setText(I18n.t(R.string.bien_ban_engine));
             if (host.engineTab != null) {
                 tabRow.removeView(host.engineTab);
                 host.engineTab = null;
             }
         } else {
-            host.manualTab.setText("棋谱");
+            host.manualTab.setText(I18n.t(R.string.bien_ban));
             if (host.engineTab == null) {
-                TextView engineTab = host.tabText("引擎");
+                TextView engineTab = host.tabText(I18n.t(R.string.engine));
                 engineTab.setOnClickListener(v -> host.selectGameTab(1));
                 host.engineTab = engineTab;
                 int situationIndex = tabRow.indexOfChild(host.situationTab);
@@ -235,12 +235,12 @@ final class GameScreenController {
         outer.setBackgroundColor(host.globalSurfaceFillColor());
 
         LinearLayout row = host.toolbarRow();
-        row.addView(host.toolbarIconButton(ToolbarIconButton.Icon.MENU, "菜单",
+        row.addView(host.toolbarIconButton(ToolbarIconButton.Icon.MENU, I18n.t(R.string.menu),
                 v -> host.showGameActionMenu()), host.toolbarLp());
         if (host.evaluationMode && !host.completedDuelGame) {
-            host.evaluationDrawToolbarButton = host.evaluationToolbarButton("提和",
+            host.evaluationDrawToolbarButton = host.evaluationToolbarButton(I18n.t(R.string.cau_hoa),
                     v -> host.offerDraw());
-            host.evaluationResignToolbarButton = host.evaluationToolbarButton("认输",
+            host.evaluationResignToolbarButton = host.evaluationToolbarButton(I18n.t(R.string.xin_thua),
                     v -> host.confirmResign());
             row.addView(host.evaluationDrawToolbarButton, host.toolbarLp());
             row.addView(host.evaluationResignToolbarButton, host.toolbarLp());
@@ -249,18 +249,18 @@ final class GameScreenController {
             host.evaluationResignToolbarButton = null;
         }
         ToolbarIconButton newButton = host.toolbarIconButton(ToolbarIconButton.Icon.PAPER,
-                "新建", v -> host.handleNewGameAction());
+                I18n.t(R.string.van_moi_2), v -> host.handleNewGameAction());
         if (host.evaluationMode) newButton.setVisibility(View.GONE);
         row.addView(newButton, host.toolbarLp());
         row.addView(host.toolbarIconButton(ToolbarIconButton.Icon.HOURGLASS,
-                "翻转", v -> host.reverseBoard()), host.toolbarLp());
+                I18n.t(R.string.lat_ban), v -> host.reverseBoard()), host.toolbarLp());
         if (host.selfAnalysisMode) {
             host.computerBlackButton = host.toolbarIconButton(
-                    ToolbarIconButton.Icon.COMPUTER_BLACK, "电脑执黑",
+                    ToolbarIconButton.Icon.COMPUTER_BLACK, I18n.t(R.string.may_cam_den),
                     v -> host.toggleComputerSide(false));
             row.addView(host.computerBlackButton, host.toolbarLp());
             host.computerRedButton = host.toolbarIconButton(
-                    ToolbarIconButton.Icon.COMPUTER_RED, "电脑执红",
+                    ToolbarIconButton.Icon.COMPUTER_RED, I18n.t(R.string.may_cam_do),
                     v -> host.toggleComputerSide(true));
             row.addView(host.computerRedButton, host.toolbarLp());
         } else {
@@ -268,15 +268,15 @@ final class GameScreenController {
             host.computerBlackButton = null;
         }
         host.analysisButton = host.toolbarIconButton(ToolbarIconButton.Icon.MAGNIFY,
-                "分析", v -> host.toggleAnalysis());
+                I18n.t(R.string.phan_tich_3), v -> host.toggleAnalysis());
         if (host.evaluationMode && !host.completedDuelGame) {
             host.analysisButton.setVisibility(View.GONE);
         }
         row.addView(host.analysisButton, host.toolbarLp());
         ToolbarIconButton immediate = host.toolbarIconButton(ToolbarIconButton.Icon.LIGHTNING,
-                "立即出招", v -> host.immediateMove());
+                I18n.t(R.string.di_ngay), v -> host.immediateMove());
         ToolbarIconButton alternative = host.toolbarIconButton(ToolbarIconButton.Icon.ALTERNATIVE,
-                "变招", v -> host.forceAlternativeMove());
+                I18n.t(R.string.doi_nuoc), v -> host.forceAlternativeMove());
         if (host.evaluationMode && !host.completedDuelGame) {
             immediate.setVisibility(View.GONE);
             alternative.setVisibility(View.GONE);
@@ -285,7 +285,7 @@ final class GameScreenController {
         row.addView(alternative, host.toolbarLp());
         if (!host.selfAnalysisMode) {
             ToolbarIconButton push = host.toolbarIconButton(ToolbarIconButton.Icon.PUSH,
-                    "推演", v -> host.enterPushMode());
+                    I18n.t(R.string.ban_thu), v -> host.enterPushMode());
             if (host.evaluationMode && !host.completedDuelGame) push.setVisibility(View.GONE);
             row.addView(push, host.toolbarLp());
         }

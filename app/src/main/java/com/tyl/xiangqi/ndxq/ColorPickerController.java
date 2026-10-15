@@ -48,7 +48,7 @@ final class ColorPickerController {
         codeRow.setOrientation(LinearLayout.HORIZONTAL);
         codeRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView codeLabel = new TextView(host);
-        codeLabel.setText("hex色值");
+        codeLabel.setText(I18n.t(R.string.ma_mau_hex));
         codeLabel.setTextSize(12);
         codeRow.addView(codeLabel, new LinearLayout.LayoutParams(host.dp(62), host.dp(36)));
         EditText colorCode = new EditText(host);
@@ -57,7 +57,7 @@ final class ColorPickerController {
         colorCode.setSelectAllOnFocus(true);
         colorCode.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         codeRow.addView(colorCode, new LinearLayout.LayoutParams(0, host.dp(36), 1f));
-        Button applyCode = host.compactButton("应用");
+        Button applyCode = host.compactButton(I18n.t(R.string.ap_dung));
         LinearLayout.LayoutParams applyCodeLp = new LinearLayout.LayoutParams(
                 host.dp(58), host.dp(34));
         applyCodeLp.leftMargin = host.dp(6);
@@ -66,14 +66,14 @@ final class ColorPickerController {
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(38)));
 
         TextView codeHint = new TextView(host);
-        codeHint.setText("可直接输入 6 位 hex 色值，例如 395E42；也可继续拖动上方色盘。");
+        codeHint.setText(I18n.t(R.string.co_the_nhap_truc_tiep_ma));
         codeHint.setTextSize(10);
         codeHint.setTextColor(Color.rgb(105, 110, 106));
         body.addView(codeHint, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(26)));
 
         TextView valueLabel = new TextView(host);
-        valueLabel.setText("亮度");
+        valueLabel.setText(I18n.t(R.string.do_sang));
         valueLabel.setTextSize(12);
         body.addView(valueLabel, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(24)));
@@ -88,7 +88,7 @@ final class ColorPickerController {
             int color = selectedColor[0];
             String code = String.format(Locale.CHINA, "%02X%02X%02X",
                     Color.red(color), Color.green(color), Color.blue(color));
-            preview.setText("当前颜色  #" + code);
+            preview.setText(I18n.t(R.string.mau_hien_tai) + code);
             preview.setTextColor(UiTheme.textOnHighlight(host, color));
             host.setRoundedBackground(preview, color, 7, Color.TRANSPARENT);
             colorCode.setText(code);
@@ -117,7 +117,7 @@ final class ColorPickerController {
         applyCode.setOnClickListener(v -> {
             Integer parsed = parseHexColorValue(colorCode.getText().toString());
             if (parsed == null) {
-                Toast.makeText(host, "hex色值无效，请输入 6 位十六进制，例如 395E42",
+                Toast.makeText(host, I18n.t(R.string.ma_mau_hex_khong_hop_le),
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -135,17 +135,17 @@ final class ColorPickerController {
         refreshPreview.run();
 
         AlertDialog picker = new AlertDialog.Builder(host)
-                .setTitle(title == null || title.trim().isEmpty() ? "选择颜色" : title)
+                .setTitle(title == null || title.trim().isEmpty() ? I18n.t(R.string.chon_mau) : title)
                 .setView(body)
-                .setPositiveButton("确定", null)
-                .setNegativeButton("取消", null)
+                .setPositiveButton(I18n.t(R.string.ok), null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .create();
         picker.setOnShowListener(ignored -> picker.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> {
                     Integer parsed = parseHexColorValue(colorCode.getText().toString());
                     if (parsed == null) {
                         Toast.makeText(host,
-                                "hex色值无效，请输入 6 位十六进制，例如 395E42",
+                                I18n.t(R.string.ma_mau_hex_khong_hop_le),
                                 Toast.LENGTH_SHORT).show();
                         return;
                     }

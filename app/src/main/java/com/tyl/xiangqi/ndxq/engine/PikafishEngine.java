@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.engine;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -185,7 +187,7 @@ public class PikafishEngine {
         public final boolean bundled;
 
         public EngineDescriptor(String name, String path, String protocol, boolean bundled) {
-            this.name = name == null || name.trim().length() == 0 ? "未命名引擎" : name.trim();
+            this.name = name == null || name.trim().length() == 0 ? I18n.t(R.string.engine_chua_dat_ten) : name.trim();
             this.path = path == null ? "" : path;
             this.protocol = EngineProbe.PROTOCOL_UCCI.equalsIgnoreCase(protocol)
                     ? EngineProbe.PROTOCOL_UCCI : EngineProbe.PROTOCOL_UCI;
@@ -197,7 +199,7 @@ public class PikafishEngine {
         }
 
         public String displayLabel() {
-            return name + "  [" + protocol + "]" + (bundled ? "（内置）" : "");
+            return name + "  [" + protocol + "]" + (bundled ? I18n.t(R.string.tich_hop) : "");
         }
     }
 
@@ -398,7 +400,7 @@ public class PikafishEngine {
             removeSessionOptionIgnoreCase(OPTION_EVAL_FILE);
             removePendingOptionIgnoreCase(OPTION_EVAL_FILE);
             activeEvalFile = "";
-            lastSentEvalFileCmd = "(duf 使用 libduf.so 内嵌 NNUE，未发送 EvalFile)";
+            lastSentEvalFileCmd = I18n.t(R.string.duf_dung_nnue_nhung_trong_libduf);
             uciReady = false;
             return;
         }
@@ -422,7 +424,7 @@ public class PikafishEngine {
             removeSessionOptionIgnoreCase(OPTION_EVAL_FILE);
             removePendingOptionIgnoreCase(OPTION_EVAL_FILE);
             activeEvalFile = "";
-            lastSentEvalFileCmd = "(duf 使用 libduf.so 内嵌 NNUE，忽略外置 EvalFile)";
+            lastSentEvalFileCmd = I18n.t(R.string.duf_dung_nnue_nhung_trong_libduf_2);
             if (option != null) option.currentValue = option.defaultValue;
             uciReady = false;
             return;
@@ -461,18 +463,18 @@ public class PikafishEngine {
                     stopAnalysisAndWait(1600L);
                     ensureStarted();
                     String actual = findParsedOptionName(name == null ? "" : name.trim());
-                    if (actual == null) throw new IOException("引擎未声明选项：" + name);
+                    if (actual == null) throw new IOException(I18n.t(R.string.engine_khong_khai_bao_tuy_chon) + name);
                     EngineOption option = parsedOptions.get(actual);
-                    if (option == null || !option.isButton()) throw new IOException("该选项不是 button：" + actual);
+                    if (option == null || !option.isButton()) throw new IOException(I18n.t(R.string.tuy_chon_nay_khong_phai_button) + actual);
                     send(optionCommand(actual, ""));
                     syncReady(5000L);
-                    if (callback != null) callback.onBestMove("", "已执行 " + actual);
+                    if (callback != null) callback.onBestMove("", I18n.t(R.string.da_thuc_hien) + actual);
                 } catch (Exception e) {
-                    if (callback != null) callback.onError("执行引擎选项失败：" + e.getMessage());
+                    if (callback != null) callback.onError(I18n.t(R.string.thuc_hien_tuy_chon_engine_that) + e.getMessage());
                 }
             }
         };
-        if (!submitEngineTask(task) && callback != null) callback.onError("引擎任务队列已关闭。");
+        if (!submitEngineTask(task) && callback != null) callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da));
     }
 
     public boolean hasVirtualEngine(String slot) {
@@ -493,31 +495,31 @@ public class PikafishEngine {
         EngineDescriptor selected = resolveSelectedEngine();
         if (virtualEngineSlot != null && virtualEngineSlot.length() > 0) {
             File expected = resolveVirtualEngineBinary(virtualEngineSlot);
-            return "内置引擎虚位置=" + virtualEngineSlot + "；文件="
-                    + (expected == null ? "未解析" : expected.getAbsolutePath())
-                    + "；状态=" + (expected != null && expected.isFile() ? "已就绪" : "等待下次编译内置") + "。";
+            return I18n.t(R.string.vi_tri_engine_tich_hop) + virtualEngineSlot + I18n.t(R.string.tep)
+                    + (expected == null ? I18n.t(R.string.chua_phan_giai) : expected.getAbsolutePath())
+                    + I18n.t(R.string.trang_thai) + (expected != null && expected.isFile() ? I18n.t(R.string.san_sang) : I18n.t(R.string.cho_tich_hop_o_lan_bien)) + I18n.t(R.string.punct_period);
         }
         if (selected != null && !selected.bundled) {
             File f = new File(selected.path);
-            return "当前外部引擎：" + selected.displayLabel() + "；文件=" + selected.path
-                    + "；状态=" + (f.exists() ? "存在" : "已丢失")
-                    + "；启动方式=" + (activeLaunchMode.length() == 0
-                    ? "自动选择（动态 linker64 / 静态 ELF 映射 / 直接 exec）" : activeLaunchMode)
-                    + "；EvalFile=" + (activeEvalFile.length() == 0 ? "引擎默认/未匹配" : activeEvalFile)
-                    + "。动态 ARM64 PIE 会尝试系统 linker64；静态 ARM64 ELF 会尝试 APK 内置映射器；系统 execveat 被拒绝时自动改走 PT_LOAD 用户态映射。";
+            return I18n.t(R.string.engine_ngoai_hien_tai) + selected.displayLabel() + I18n.t(R.string.tep) + selected.path
+                    + I18n.t(R.string.trang_thai) + (f.exists() ? I18n.t(R.string.co) : I18n.t(R.string.da_mat))
+                    + I18n.t(R.string.cach_khoi_chay_3) + (activeLaunchMode.length() == 0
+                    ? I18n.t(R.string.tu_chon_linker64_dong_anh_xa) : activeLaunchMode)
+                    + I18n.t(R.string.evalfile) + (activeEvalFile.length() == 0 ? I18n.t(R.string.mac_dinh_cua_engine_khong_khop) : activeEvalFile)
+                    + I18n.t(R.string.pie_arm64_dong_se_thu_linker64);
         }
         File dir = getNativeLibraryDir();
         File safe = new File(dir, ENGINE_ARMV8);
         File dot = new File(dir, ENGINE_ARMV8_DOTPROD);
         File nnue = new File(dir, NNUE_FILE);
         if (safe.exists() || dot.exists()) {
-            return "内置皮卡鱼：已在 nativeLibraryDir 发现 "
+            return I18n.t(R.string.pikafish_tich_hop_da_tim_thay)
                     + (safe.exists() ? ENGINE_ARMV8 : ENGINE_ARMV8_DOTPROD)
-                    + "；NNUE=" + (nnue.exists() ? "已发现" : "未发现")
-                    + "；目录=" + dir.getAbsolutePath();
+                    + I18n.t(R.string.nnue) + (nnue.exists() ? I18n.t(R.string.da_tim_thay) : I18n.t(R.string.khong_tim_thay))
+                    + I18n.t(R.string.thu_muc) + dir.getAbsolutePath();
         }
-        return "未发现可用引擎。请把 V10.0 所需的 libHCE.so、libduf.so、lib925.so "
-                + "放入 app/src/main/pikafish/arm64-v8a/ 后重新编译。";
+        return I18n.t(R.string.khong_tim_thay_engine_kha_dung_2)
+                + I18n.t(R.string.vao_app_src_main_pikafish_arm64);
     }
 
     public boolean hasBundledEngine() {
@@ -526,7 +528,7 @@ public class PikafishEngine {
 
     public String getCurrentEngineLabel() {
         EngineDescriptor d = activeEngine != null ? activeEngine : resolveSelectedEngine();
-        return d == null ? "未选择可用引擎" : d.displayLabel();
+        return d == null ? I18n.t(R.string.chua_chon_engine_kha_dung) : d.displayLabel();
     }
 
     public String getCurrentEngineKey() {
@@ -546,7 +548,7 @@ public class PikafishEngine {
     public synchronized List<EngineDescriptor> getAvailableEngines() {
         ArrayList<EngineDescriptor> out = new ArrayList<EngineDescriptor>();
         File bundled = resolveBundledEngineBinary();
-        if (bundled != null) out.add(new EngineDescriptor("皮卡鱼", "", EngineProbe.PROTOCOL_UCI, true));
+        if (bundled != null) out.add(new EngineDescriptor(I18n.t(R.string.pikafish), "", EngineProbe.PROTOCOL_UCI, true));
         out.addAll(loadImportedEngines());
         Collections.sort(out, new Comparator<EngineDescriptor>() {
             @Override public int compare(EngineDescriptor a, EngineDescriptor b) {
@@ -564,20 +566,20 @@ public class PikafishEngine {
      */
     public synchronized void scanExternalFolder(final File folder, final EngineScanCallback callback) {
         if (engineScanThread != null && engineScanThread.isAlive()) {
-            if (callback != null) callback.onError("已有引擎目录正在扫描，请等待当前扫描完成。");
+            if (callback != null) callback.onError(I18n.t(R.string.dang_quet_mot_thu_muc_engine));
             return;
         }
         engineScanThread = new Thread(new Runnable() {
             @Override public void run() {
                 try {
                     if (folder == null || !folder.isDirectory()) {
-                        if (callback != null) callback.onError("所选路径不是可读取文件夹。");
+                        if (callback != null) callback.onError(I18n.t(R.string.duong_dan_da_chon_khong_phai));
                         return;
                     }
                     File[] listed = folder.listFiles();
                     if (listed == null) {
-                        if (callback != null) callback.onError("无法读取文件夹：" + folder.getAbsolutePath()
-                                + "。请改用系统文件夹选择器重新授权。");
+                        if (callback != null) callback.onError(I18n.t(R.string.khong_doc_duoc_thu_muc) + folder.getAbsolutePath()
+                                + I18n.t(R.string.hay_dung_trinh_chon_thu_muc));
                         return;
                     }
                     ArrayList<File> entries = new ArrayList<File>();
@@ -611,7 +613,7 @@ public class PikafishEngine {
                     catch (IOException e) { sourcePath = folder.getAbsolutePath(); }
                     File stage = new File(context.getDir("external_engines", Context.MODE_PRIVATE),
                             shortHash("raw:" + sourcePath));
-                    if (!stage.exists() && !stage.mkdirs()) throw new IOException("无法创建外部引擎暂存目录");
+                    if (!stage.exists() && !stage.mkdirs()) throw new IOException(I18n.t(R.string.khong_the_tao_thu_muc_luu));
                     HashSet<String> keepNames = new HashSet<String>();
                     long sidecarBytes = 0L;
                     int sidecars = 0;
@@ -639,7 +641,7 @@ public class PikafishEngine {
                         } catch (Exception e) {
                             dst.delete();
                             if (details.length() < 1800) details.append(entry.getName())
-                                    .append("：旁文件暂存失败，已跳过：").append(e.getMessage()).append('\n');
+                                    .append(I18n.t(R.string.luu_tam_tep_phu_that_bai)).append(e.getMessage()).append('\n');
                         }
                     }
 
@@ -653,7 +655,7 @@ public class PikafishEngine {
                                 || engineBytes + size > MAX_ENGINE_TOTAL_BYTES) {
                             failed++;
                             if (details.length() < 1800) details.append(file.getName())
-                                    .append("：文件过大，超过暂存资源限制。\n");
+                                    .append(I18n.t(R.string.tep_qua_lon_vuot_gioi_han));
                             continue;
                         }
                         String name = safeFileName(file.getName(), file.getAbsolutePath(), keepNames);
@@ -671,13 +673,13 @@ public class PikafishEngine {
                             } else {
                                 local.delete();
                                 failed++;
-                                if (details.length() < 1800) details.append(file.getName()).append("：")
+                                if (details.length() < 1800) details.append(file.getName()).append(I18n.t(R.string.punct_colon))
                                         .append(result.message).append('\n');
                             }
                         } catch (Exception e) {
                             local.delete();
                             failed++;
-                            if (details.length() < 1800) details.append(file.getName()).append("：暂存失败：")
+                            if (details.length() < 1800) details.append(file.getName()).append(I18n.t(R.string.luu_tam_that_bai))
                                     .append(e.getMessage()).append('\n');
                         }
                     }
@@ -690,18 +692,18 @@ public class PikafishEngine {
                         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                                 .putString(PREF_LAST_ENGINE_FOLDER, folder.getAbsolutePath()).apply();
                     } catch (Exception ignored) {}
-                    String summary = "扫描完成（私有暂存兼容模式）：发现 armv8 ELF " + totalArm64
-                            + " 个，其中可探测引擎 " + totalCandidates + " 个，本次检测 " + candidates.size()
-                            + " 个；可用 " + discovered.size()
-                            + " 个，不可用 " + failed + " 个。旁文件暂存 " + sidecars
-                            + " 个（NNUE/网络 " + evalSidecars + " 个）。";
-                    if (listed.length > entries.size()) summary += " 为限制资源占用，本次只检查前 " + entries.size() + " 个文件。";
-                    if (totalCandidates > candidates.size()) summary += " 其余 ARMv8 候选未检测。";
-                    if (arm64Files.isEmpty()) summary += " 未发现 64 位 AArch64 ELF 文件。";
-                    if (details.length() > 0) summary += "\n\n不可用详情：\n" + details;
+                    String summary = I18n.t(R.string.quet_xong_che_do_tuong_thich) + totalArm64
+                            + I18n.t(R.string.tep_elf_armv8_trong_do_engine) + totalCandidates + I18n.t(R.string.lan_nay_kiem_tra) + candidates.size()
+                            + I18n.t(R.string.dung_duoc) + discovered.size()
+                            + I18n.t(R.string.khong_dung_duoc) + failed + I18n.t(R.string.tep_phu_da_luu_tam) + sidecars
+                            + I18n.t(R.string.nnue_mang) + evalSidecars + I18n.t(R.string.str_u0737);
+                    if (listed.length > entries.size()) summary += I18n.t(R.string.de_han_che_tai_nguyen_lan) + entries.size() + I18n.t(R.string.tep_dau_tien);
+                    if (totalCandidates > candidates.size()) summary += I18n.t(R.string.cac_ung_vien_armv8_con_lai);
+                    if (arm64Files.isEmpty()) summary += I18n.t(R.string.khong_tim_thay_tep_elf_aarch64);
+                    if (details.length() > 0) summary += I18n.t(R.string.chi_tiet_khong_dung_duoc) + details;
                     if (callback != null) callback.onComplete(getAvailableEngines(), summary);
                 } catch (Exception e) {
-                    if (callback != null) callback.onError("扫描引擎目录失败：" + e.getClass().getSimpleName()
+                    if (callback != null) callback.onError(I18n.t(R.string.quet_thu_muc_engine_that_bai) + e.getClass().getSimpleName()
                             + ": " + String.valueOf(e.getMessage()));
                 } finally {
                     synchronized (PikafishEngine.this) {
@@ -720,14 +722,14 @@ public class PikafishEngine {
      */
     public synchronized void scanExternalTree(final Uri treeUri, final EngineScanCallback callback) {
         if (engineScanThread != null && engineScanThread.isAlive()) {
-            if (callback != null) callback.onError("已有引擎目录正在扫描，请等待当前扫描完成。");
+            if (callback != null) callback.onError(I18n.t(R.string.dang_quet_mot_thu_muc_engine));
             return;
         }
         engineScanThread = new Thread(new Runnable() {
             @Override public void run() {
                 try {
                     if (treeUri == null) {
-                        if (callback != null) callback.onError("未取得文件夹访问地址。");
+                        if (callback != null) callback.onError(I18n.t(R.string.chua_lay_duoc_dia_chi_truy));
                         return;
                     }
                     List<SafEntry> entries = listSafFiles(treeUri);
@@ -749,7 +751,7 @@ public class PikafishEngine {
                     for (SafEntry c : arm64Entries) arm64Ids.add(c.documentId);
 
                     File stage = new File(context.getDir("external_engines", Context.MODE_PRIVATE), shortHash(treeUri.toString()));
-                    if (!stage.exists() && !stage.mkdirs()) throw new IOException("无法创建外部引擎暂存目录");
+                    if (!stage.exists() && !stage.mkdirs()) throw new IOException(I18n.t(R.string.khong_the_tao_thu_muc_luu));
                     HashSet<String> usedNames = new HashSet<String>();
                     HashSet<String> keepNames = new HashSet<String>();
                     long sidecarBytes = 0L;
@@ -778,7 +780,7 @@ public class PikafishEngine {
                         } catch (Exception e) {
                             dst.delete();
                             if (details.length() < 1800) details.append(entry.name)
-                                    .append("：旁文件暂存失败，已跳过：").append(e.getMessage()).append('\n');
+                                    .append(I18n.t(R.string.luu_tam_tep_phu_that_bai)).append(e.getMessage()).append('\n');
                         }
                     }
 
@@ -791,7 +793,7 @@ public class PikafishEngine {
                         if (entry.size > MAX_ENGINE_FILE_BYTES) {
                             failed++;
                             if (details.length() < 1800) details.append(entry.name)
-                                    .append("：文件过大，超过暂存资源限制。\n");
+                                    .append(I18n.t(R.string.tep_qua_lon_vuot_gioi_han));
                             continue;
                         }
                         String name = safeFileName(entry.name, entry.documentId, usedNames);
@@ -805,7 +807,7 @@ public class PikafishEngine {
                                         || sidecarBytes + copied > MAX_SAF_SIDECAR_TOTAL_BYTES) {
                                     local.delete();
                                     if (details.length() < 1800) details.append(entry.name)
-                                            .append("：ARM64 依赖库超过旁文件资源限制，已跳过。\n");
+                                            .append(I18n.t(R.string.thu_vien_phu_thuoc_arm64_vuot));
                                     continue;
                                 }
                                 keepNames.add(name);
@@ -817,7 +819,7 @@ public class PikafishEngine {
                                 local.delete();
                                 failed++;
                                 if (details.length() < 1800) details.append(entry.name)
-                                        .append("：候选引擎累计超过暂存资源限制。\n");
+                                        .append(I18n.t(R.string.tong_ung_vien_engine_vuot_gioi));
                                 continue;
                             }
                             engineBytes += copied;
@@ -825,7 +827,7 @@ public class PikafishEngine {
                         } catch (Exception e) {
                             local.delete();
                             failed++;
-                            if (details.length() < 1800) details.append(entry.name).append("：暂存失败：")
+                            if (details.length() < 1800) details.append(entry.name).append(I18n.t(R.string.luu_tam_that_bai))
                                     .append(e.getMessage()).append('\n');
                         }
                     }
@@ -849,13 +851,13 @@ public class PikafishEngine {
                             } else {
                                 candidate.file.delete();
                                 failed++;
-                                if (details.length() < 1800) details.append(candidate.entry.name).append("：")
+                                if (details.length() < 1800) details.append(candidate.entry.name).append(I18n.t(R.string.punct_colon))
                                         .append(result.message).append('\n');
                             }
                         } catch (Exception e) {
                             candidate.file.delete();
                             failed++;
-                            if (details.length() < 1800) details.append(candidate.entry.name).append("：探测失败：")
+                            if (details.length() < 1800) details.append(candidate.entry.name).append(I18n.t(R.string.do_that_bai))
                                     .append(e.getMessage()).append('\n');
                         }
                     }
@@ -866,17 +868,17 @@ public class PikafishEngine {
                         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                                 .putString(PREF_LAST_ENGINE_FOLDER, treeUri.toString()).apply();
                     } catch (Exception ignored) {}
-                    String summary = "扫描完成（SAF 兼容模式）：发现 armv8 ELF " + totalArm64
-                            + " 个，其中可探测引擎 " + totalCandidates + " 个，本次检测 " + toProbe.size()
-                            + " 个；可用 " + discovered.size() + " 个，不可用 " + failed
-                            + " 个。旁文件暂存 " + sidecars
-                            + " 个（NNUE/网络 " + evalSidecars + " 个）。";
-                    if (totalCandidates > toProbe.size()) summary += " 为限制资源占用，其余候选未检测。";
-                    if (arm64Entries.isEmpty()) summary += " 未发现 64 位 AArch64 ELF 文件。";
-                    if (details.length() > 0) summary += "\n\n不可用详情：\n" + details;
+                    String summary = I18n.t(R.string.quet_xong_che_do_tuong_thich_2) + totalArm64
+                            + I18n.t(R.string.tep_elf_armv8_trong_do_engine) + totalCandidates + I18n.t(R.string.lan_nay_kiem_tra) + toProbe.size()
+                            + I18n.t(R.string.dung_duoc) + discovered.size() + I18n.t(R.string.khong_dung_duoc) + failed
+                            + I18n.t(R.string.tep_phu_da_luu_tam) + sidecars
+                            + I18n.t(R.string.nnue_mang) + evalSidecars + I18n.t(R.string.str_u0737);
+                    if (totalCandidates > toProbe.size()) summary += I18n.t(R.string.de_han_che_tai_nguyen_cac);
+                    if (arm64Entries.isEmpty()) summary += I18n.t(R.string.khong_tim_thay_tep_elf_aarch64);
+                    if (details.length() > 0) summary += I18n.t(R.string.chi_tiet_khong_dung_duoc) + details;
                     if (callback != null) callback.onComplete(getAvailableEngines(), summary);
                 } catch (Exception e) {
-                    if (callback != null) callback.onError("通过系统文件选择器扫描引擎失败："
+                    if (callback != null) callback.onError(I18n.t(R.string.quet_engine_qua_trinh_chon_tep)
                             + e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage()));
                 } finally {
                     synchronized (PikafishEngine.this) {
@@ -927,7 +929,7 @@ public class PikafishEngine {
                 DocumentsContract.Document.COLUMN_LAST_MODIFIED
         };
         try (Cursor cursor = resolver.query(children, projection, null, null, null)) {
-            if (cursor == null) throw new IOException("文件提供器未返回目录内容");
+            if (cursor == null) throw new IOException(I18n.t(R.string.trinh_cung_cap_tep_khong_tra));
             int idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID);
             int nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME);
             int mimeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE);
@@ -944,29 +946,29 @@ public class PikafishEngine {
                 out.add(new SafEntry(id, child, name, size, modified));
             }
         } catch (SecurityException e) {
-            throw new IOException("文件夹读取权限已失效，请重新选择目录", e);
+            throw new IOException(I18n.t(R.string.quyen_doc_thu_muc_da_het), e);
         }
         return out;
     }
 
     private void copySafFile(SafEntry entry, File dst, long maxBytes) throws IOException {
-        if (entry == null || entry.uri == null) throw new IOException("文件地址无效");
-        if (entry.size > maxBytes) throw new IOException("文件超过暂存大小限制");
+        if (entry == null || entry.uri == null) throw new IOException(I18n.t(R.string.dia_chi_tep_khong_hop_le));
+        if (entry.size > maxBytes) throw new IOException(I18n.t(R.string.tep_vuot_gioi_han_dung_luong));
         if (dst.exists() && entry.size >= 0 && dst.length() == entry.size
                 && entry.lastModified > 0 && dst.lastModified() == entry.lastModified) return;
         File parent = dst.getParentFile();
-        if (parent != null && !parent.exists() && !parent.mkdirs()) throw new IOException("无法创建暂存目录");
+        if (parent != null && !parent.exists() && !parent.mkdirs()) throw new IOException(I18n.t(R.string.khong_the_tao_thu_muc_luu_2));
         File tmp = new File(parent, dst.getName() + ".tmp");
         long total = 0L;
         try (InputStream in = context.getContentResolver().openInputStream(entry.uri);
              FileOutputStream out = new FileOutputStream(tmp)) {
-            if (in == null) throw new IOException("无法打开 " + entry.name);
+            if (in == null) throw new IOException(I18n.t(R.string.khong_the_mo) + entry.name);
             byte[] buffer = new byte[64 * 1024];
             int n;
             while ((n = in.read(buffer)) >= 0) {
                 if (n == 0) continue;
                 total += n;
-                if (total > maxBytes) throw new IOException("文件超过暂存大小限制");
+                if (total > maxBytes) throw new IOException(I18n.t(R.string.tep_vuot_gioi_han_dung_luong));
                 out.write(buffer, 0, n);
             }
             out.flush();
@@ -977,22 +979,22 @@ public class PikafishEngine {
         }
         if (dst.exists() && !dst.delete()) {
             tmp.delete();
-            throw new IOException("无法替换旧暂存文件 " + dst.getName());
+            throw new IOException(I18n.t(R.string.khong_the_thay_the_tep_luu) + dst.getName());
         }
         if (!tmp.renameTo(dst)) {
             tmp.delete();
-            throw new IOException("暂存文件落盘失败 " + dst.getName());
+            throw new IOException(I18n.t(R.string.ghi_tep_luu_tam_xuong_dia) + dst.getName());
         }
         if (entry.lastModified > 0) try { dst.setLastModified(entry.lastModified); } catch (Exception ignored) {}
     }
 
     private void copyLocalFile(File src, File dst, long maxBytes) throws IOException {
-        if (src == null || !src.isFile()) throw new IOException("源文件不存在");
+        if (src == null || !src.isFile()) throw new IOException(I18n.t(R.string.tep_nguon_khong_ton_tai));
         long size = src.length();
-        if (size < 0 || size > maxBytes) throw new IOException("文件超过暂存大小限制");
+        if (size < 0 || size > maxBytes) throw new IOException(I18n.t(R.string.tep_vuot_gioi_han_dung_luong));
         if (dst.exists() && dst.length() == size && dst.lastModified() == src.lastModified()) return;
         File parent = dst.getParentFile();
-        if (parent != null && !parent.exists() && !parent.mkdirs()) throw new IOException("无法创建暂存目录");
+        if (parent != null && !parent.exists() && !parent.mkdirs()) throw new IOException(I18n.t(R.string.khong_the_tao_thu_muc_luu_2));
         File tmp = new File(parent, dst.getName() + ".tmp");
         long total = 0L;
         try (FileInputStream in = new FileInputStream(src);
@@ -1002,7 +1004,7 @@ public class PikafishEngine {
             while ((n = in.read(buffer)) >= 0) {
                 if (n == 0) continue;
                 total += n;
-                if (total > maxBytes) throw new IOException("文件超过暂存大小限制");
+                if (total > maxBytes) throw new IOException(I18n.t(R.string.tep_vuot_gioi_han_dung_luong));
                 out.write(buffer, 0, n);
             }
             out.flush();
@@ -1013,11 +1015,11 @@ public class PikafishEngine {
         }
         if (dst.exists() && !dst.delete()) {
             tmp.delete();
-            throw new IOException("无法替换旧暂存文件 " + dst.getName());
+            throw new IOException(I18n.t(R.string.khong_the_thay_the_tep_luu) + dst.getName());
         }
         if (!tmp.renameTo(dst)) {
             tmp.delete();
-            throw new IOException("暂存文件落盘失败 " + dst.getName());
+            throw new IOException(I18n.t(R.string.ghi_tep_luu_tam_xuong_dia) + dst.getName());
         }
         try { dst.setLastModified(src.lastModified()); } catch (Exception ignored) {}
     }
@@ -1069,7 +1071,7 @@ public class PikafishEngine {
 
     public void selectEngine(final EngineDescriptor target, final Callback callback) {
         if (target == null) {
-            if (callback != null) callback.onError("未选择引擎。");
+            if (callback != null) callback.onError(I18n.t(R.string.chua_chon_engine));
             return;
         }
         stopAnalysis();
@@ -1092,7 +1094,7 @@ public class PikafishEngine {
                     edit.commit();
                     ensureStarted();
                     newGamePending = true;
-                    if (callback != null) callback.onBestMove("", "已切换为 " + getCurrentEngineLabel());
+                    if (callback != null) callback.onBestMove("", I18n.t(R.string.da_chuyen_sang) + getCurrentEngineLabel());
                 } catch (Exception e) {
                     hardStop();
                     activeEngine = null;
@@ -1105,20 +1107,20 @@ public class PikafishEngine {
                                 .putString(PREF_SELECTED_ENGINE_PROTOCOL, oldProtocol);
                     }
                     rollback.commit();
-                    if (callback != null) callback.onError("切换失败，已恢复原选择："
+                    if (callback != null) callback.onError(I18n.t(R.string.chuyen_doi_that_bai_da_khoi)
                             + e.getClass().getSimpleName() + ": " + e.getMessage());
                 }
             }
         };
         try {
             if (executor.isShutdown()) {
-                if (callback != null) callback.onError("引擎模块已关闭，请重新进入页面后再切换。");
+                if (callback != null) callback.onError(I18n.t(R.string.mo_dun_engine_da_dong_hay));
                 return;
             }
             executor.execute(switchTask);
         } catch (RejectedExecutionException e) {
             // Activity 生命周期切换与用户点击恰好重叠时，不让异常冒泡到主线程导致闪退。
-            if (callback != null) callback.onError("引擎任务暂不可用，请重新进入页面后再试。");
+            if (callback != null) callback.onError(I18n.t(R.string.tac_vu_engine_tam_thoi_khong));
         }
     }
 
@@ -1134,15 +1136,15 @@ public class PikafishEngine {
      */
     public void deleteEngine(final EngineDescriptor target, final EngineDeleteCallback callback) {
         if (target == null) {
-            if (callback != null) callback.onError("未选择要删除的引擎。");
+            if (callback != null) callback.onError(I18n.t(R.string.chua_chon_engine_can_xoa));
             return;
         }
         if (target.bundled) {
-            if (callback != null) callback.onError("默认的皮卡鱼 [UCI] 内置引擎不可删除。");
+            if (callback != null) callback.onError(I18n.t(R.string.engine_tich_hop_mac_dinh_pikafish));
             return;
         }
         if (target.path == null || target.path.trim().length() == 0) {
-            if (callback != null) callback.onError("外部引擎路径为空，无法删除。");
+            if (callback != null) callback.onError(I18n.t(R.string.duong_dan_engine_ngoai_trong_khong));
             return;
         }
 
@@ -1179,13 +1181,13 @@ public class PikafishEngine {
                         if (!siblingEngineRemains && safePackageFolder) {
                             managedPackageDeleted = deleteRecursively(parent);
                             if (!managedPackageDeleted && parent.exists()) {
-                                throw new IOException("无法删除引擎暂存目录：" + parent.getAbsolutePath());
+                                throw new IOException(I18n.t(R.string.khong_the_xoa_thu_muc_luu) + parent.getAbsolutePath());
                             }
                             managedFileDeleted = true;
                         } else if (!targetFile.exists() || targetFile.delete()) {
                             managedFileDeleted = true;
                         } else {
-                            throw new IOException("无法删除引擎文件：" + targetFile.getAbsolutePath());
+                            throw new IOException(I18n.t(R.string.khong_the_xoa_tep_engine) + targetFile.getAbsolutePath());
                         }
                     } else {
                         // 兼容旧版本：绝不删除应用私有目录之外的用户原始文件。
@@ -1205,19 +1207,19 @@ public class PikafishEngine {
                         }
                     }
                     if (!edit.commit()) {
-                        throw new IOException("引擎列表保存失败");
+                        throw new IOException(I18n.t(R.string.luu_danh_sach_engine_that_bai));
                     }
 
                     if (activeEngine != null && !activeEngine.bundled && target.path.equals(activeEngine.path)) {
                         activeEngine = null;
                     }
                     newGamePending = true;
-                    StringBuilder message = new StringBuilder("已删除引擎：").append(target.displayLabel());
-                    if (managedPackageDeleted) message.append("；已清理该引擎的私有暂存目录");
-                    else if (managedFileDeleted) message.append("；已删除私有暂存文件");
-                    else if (externalSourcePreserved) message.append("；已从列表移除，外部原始文件已保留");
+                    StringBuilder message = new StringBuilder(I18n.t(R.string.da_xoa_engine)).append(target.displayLabel());
+                    if (managedPackageDeleted) message.append(I18n.t(R.string.da_don_thu_muc_luu_tam));
+                    else if (managedFileDeleted) message.append(I18n.t(R.string.da_xoa_tep_luu_tam_rieng));
+                    else if (externalSourcePreserved) message.append(I18n.t(R.string.da_go_khoi_danh_sach_tep));
                     if (deletingCurrent) {
-                        message.append(fallback == null ? "；当前暂无可用引擎" : "；已回退到 " + fallback.displayLabel());
+                        message.append(fallback == null ? I18n.t(R.string.hien_khong_co_engine_kha_dung) : I18n.t(R.string.da_chuyen_ve) + fallback.displayLabel());
                     }
                     if (callback != null) callback.onComplete(message.toString());
                 } catch (Exception e) {
@@ -1225,20 +1227,20 @@ public class PikafishEngine {
                         activeEngine = null;
                         newGamePending = true;
                     }
-                    if (callback != null) callback.onError("删除引擎失败："
+                    if (callback != null) callback.onError(I18n.t(R.string.xoa_engine_that_bai)
                             + e.getClass().getSimpleName() + ": " + e.getMessage());
                 }
             }
         };
         if (!submitEngineTask(deleteTask) && callback != null) {
-            callback.onError("引擎任务队列已关闭，请重新进入页面后再删除。");
+            callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da_2));
         }
     }
 
     private EngineDescriptor chooseDeleteFallback(Set<String> remainingRecords) {
         File bundled = resolveBundledEngineBinary();
         if (bundled != null) {
-            return new EngineDescriptor("皮卡鱼", "", EngineProbe.PROTOCOL_UCI, true);
+            return new EngineDescriptor(I18n.t(R.string.pikafish), "", EngineProbe.PROTOCOL_UCI, true);
         }
         ArrayList<EngineDescriptor> candidates = new ArrayList<EngineDescriptor>();
         if (remainingRecords != null) {
@@ -1304,14 +1306,14 @@ public class PikafishEngine {
             @Override public void run() {
                 try {
                     ensureStarted();
-                    if (callback != null) callback.onBestMove("", "皮卡鱼预启动完成");
+                    if (callback != null) callback.onBestMove("", I18n.t(R.string.pikafish_da_khoi_dong_truoc_xong));
                 } catch (Exception e) {
                     if (callback != null) callback.onError(e.getClass().getSimpleName() + ": " + e.getMessage());
                 }
             }
         };
         if (!submitEngineTask(task) && callback != null) {
-            callback.onError("引擎任务队列已关闭，请重新进入页面后再试。");
+            callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da_3));
         }
     }
 
@@ -1325,7 +1327,7 @@ public class PikafishEngine {
             removePendingOptionIgnoreCase(OPTION_EVAL_FILE);
             removeSessionOptionIgnoreCase(OPTION_EVAL_FILE);
             activeEvalFile = "";
-            lastSentEvalFileCmd = "(duf 使用 libduf.so 内嵌 NNUE，忽略外置 EvalFile)";
+            lastSentEvalFileCmd = I18n.t(R.string.duf_dung_nnue_nhung_trong_libduf_2);
             if (option != null) option.currentValue = option.defaultValue;
             try {
                 SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -1386,14 +1388,14 @@ public class PikafishEngine {
                     final List<EngineOption> snapshot = new ArrayList<EngineOption>(parsedOptions.values());
                     if (callback != null) callback.onOptions(snapshot, lastUciOptions);
                 } catch (Exception e) {
-                    if (callback != null) callback.onError("读取引擎选项失败：" + e.getClass().getSimpleName() + ": " + e.getMessage()
+                    if (callback != null) callback.onError(I18n.t(R.string.doc_tuy_chon_engine_that_bai_2) + e.getClass().getSimpleName() + ": " + e.getMessage()
                             + "\n" + getInstallHint());
                     hardStop();
                 }
             }
         };
         if (!submitEngineTask(task) && callback != null) {
-            callback.onError("引擎任务队列已关闭，请重新进入页面后再读取参数。");
+            callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da_4));
         }
     }
 
@@ -1405,16 +1407,16 @@ public class PikafishEngine {
                     hardStop();
                     ensureStarted();
                     newGamePending = true;
-                    if (callback != null) callback.onBestMove("", "引擎已按保存参数重新加载");
+                    if (callback != null) callback.onBestMove("", I18n.t(R.string.engine_da_tai_lai_theo_tham));
                 } catch (Exception e) {
-                    if (callback != null) callback.onError("引擎重新加载失败：" + e.getClass().getSimpleName() + ": " + e.getMessage()
+                    if (callback != null) callback.onError(I18n.t(R.string.tai_lai_engine_that_bai) + e.getClass().getSimpleName() + ": " + e.getMessage()
                             + "\n" + getInstallHint());
                     hardStop();
                 }
             }
         };
         if (!submitEngineTask(task) && callback != null) {
-            callback.onError("引擎任务队列已关闭，请重新进入页面后再重载。");
+            callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da_5));
         }
     }
 
@@ -1425,17 +1427,17 @@ public class PikafishEngine {
                     ensureStarted();
                     String clearName = findParsedOptionName("Clear Hash");
                     if (clearName == null) clearName = findParsedOptionName("clearhash");
-                    if (clearName == null) throw new IOException("当前引擎不提供清空哈希选项");
+                    if (clearName == null) throw new IOException(I18n.t(R.string.engine_hien_tai_khong_co_tuy));
                     send(optionCommand(clearName, ""));
                     syncReady(8000);
-                    if (callback != null) callback.onBestMove("", "Clear Hash 完成");
+                    if (callback != null) callback.onBestMove("", I18n.t(R.string.clear_hash_hoan_tat));
                 } catch (Exception e) {
-                    if (callback != null) callback.onError("清空哈希失败：" + e.getMessage());
+                    if (callback != null) callback.onError(I18n.t(R.string.xoa_hash_that_bai) + e.getMessage());
                 }
             }
         };
         if (!submitEngineTask(task) && callback != null) {
-            callback.onError("引擎任务队列已关闭，请重新进入页面后再清空哈希。");
+            callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da_6));
         }
     }
 
@@ -1459,15 +1461,15 @@ public class PikafishEngine {
                     stopAnalysisAndWait(1600L);
                     ensureStarted();
                     consumeNewGameIfNeeded();
-                    if (callback != null) callback.onBestMove("", "引擎预热完成");
+                    if (callback != null) callback.onBestMove("", I18n.t(R.string.lam_nong_engine_hoan_tat));
                 } catch (Exception e) {
-                    if (callback != null) callback.onError("引擎预热失败：" + e.getMessage());
+                    if (callback != null) callback.onError(I18n.t(R.string.lam_nong_engine_that_bai) + e.getMessage());
                     hardStop();
                 }
             }
         };
         if (!submitEngineTask(task) && callback != null) {
-            callback.onError("引擎任务队列已关闭，请重新进入页面后再预热。");
+            callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da_7));
         }
     }
 
@@ -1525,7 +1527,7 @@ public class PikafishEngine {
                         raw.append(line).append('\n');
                         if (line.startsWith("__ENGINE_IO_EXCEPTION__")) throw new IOException(line);
                         if (line.startsWith("__ENGINE_EOF__")) {
-                            throw new IOException(engineExitMessage("搜索过程中引擎已退出"));
+                            throw new IOException(engineExitMessage(I18n.t(R.string.engine_da_thoat_trong_luc_tim)));
                         }
                         if (line.startsWith("info ")) {
                             EngineInfo info = parseInfo(line);
@@ -1537,7 +1539,7 @@ public class PikafishEngine {
                         }
                         if (line.startsWith("nobestmove")) {
                             if (callback != null && isSearchGenerationCurrent(requestGeneration)) {
-                                callback.onError("引擎返回 nobestmove，当前局面没有可执行着法。\n" + raw);
+                                callback.onError(I18n.t(R.string.engine_tra_ve_nobestmove_the_co) + raw);
                             }
                             return;
                         }
@@ -1546,7 +1548,7 @@ public class PikafishEngine {
                             String best = parts.length >= 2 ? parts[1].trim().toLowerCase(Locale.ROOT) : null;
                             if (callback != null && isSearchGenerationCurrent(requestGeneration)) {
                                 if (!isUsableBestMove(best)) {
-                                    callback.onError("引擎没有返回可用 bestmove：" + String.valueOf(best) + "。\n" + raw);
+                                    callback.onError(I18n.t(R.string.engine_khong_tra_ve_bestmove_kha) + String.valueOf(best) + I18n.t(R.string.punct_period_newline) + raw);
                                 } else {
                                     callback.onBestMove(best, raw.toString());
                                 }
@@ -1563,11 +1565,11 @@ public class PikafishEngine {
                     try { send("stop"); } catch (Exception ignored) {}
                     if (isSearchGenerationCurrent(requestGeneration)) hardStop();
                     if (callback != null && isSearchGenerationCurrent(requestGeneration)) {
-                        callback.onError("等待 bestmove 超时。\n" + raw);
+                        callback.onError(I18n.t(R.string.cho_bestmove_qua_thoi_gian) + raw);
                     }
                 } catch (Exception e) {
                     if (callback != null && isSearchGenerationCurrent(requestGeneration)) {
-                        callback.onError("引擎实战思考失败："
+                        callback.onError(I18n.t(R.string.engine_suy_nghi_khi_dau_that)
                             + searchFailureDiagnostics(e, raw) + "\n" + getInstallHint());
                     }
                     if (isSearchGenerationCurrent(requestGeneration)) hardStop();
@@ -1587,7 +1589,7 @@ public class PikafishEngine {
         };
         if (!submitEngineTask(task) && callback != null) {
             // 任务队列关闭时必须回调失败并复位 UI，而不是在主线程抛异常。
-            callback.onError("引擎任务队列已关闭，请重新进入页面后再调用引擎。");
+            callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da_8));
         }
     }
 
@@ -1628,14 +1630,14 @@ public class PikafishEngine {
                     }
                     if (callback != null && isSearchGenerationCurrent(requestGeneration)) {
                         if (!isUsableBestMove(best)) {
-                            callback.onError("引擎已启动，但没有返回可用 bestmove：" + String.valueOf(best) + "。\n" + raw);
+                            callback.onError(I18n.t(R.string.engine_da_khoi_dong_nhung_khong) + String.valueOf(best) + I18n.t(R.string.punct_period_newline) + raw);
                         } else {
                             callback.onBestMove(best, raw.toString());
                         }
                     }
                 } catch (Exception e) {
                     if (callback != null && isSearchGenerationCurrent(requestGeneration)) {
-                        callback.onError("引擎调用失败：" + e.getClass().getSimpleName() + ": " + e.getMessage()
+                        callback.onError(I18n.t(R.string.goi_engine_that_bai) + e.getClass().getSimpleName() + ": " + e.getMessage()
                             + "\n" + getInstallHint());
                     }
                     if (isSearchGenerationCurrent(requestGeneration)) hardStop();
@@ -1654,7 +1656,7 @@ public class PikafishEngine {
             }
         };
         if (!submitEngineTask(task) && callback != null) {
-            callback.onError("引擎任务队列已关闭，请重新进入页面后再调用引擎。");
+            callback.onError(I18n.t(R.string.hang_doi_tac_vu_engine_da_8));
         }
     }
 
@@ -1741,7 +1743,7 @@ public class PikafishEngine {
                         if (line == null) {
                             long now = System.currentTimeMillis();
                             if (process == null || !process.isAlive()) {
-                                throw new IOException(engineExitMessage("分析过程中引擎已退出"));
+                                throw new IOException(engineExitMessage(I18n.t(R.string.engine_da_thoat_trong_luc_phan)));
                             }
                             // V20.0：普通 stop 后只等待旧搜索的最终终止标志，期间绝不进入
                             // go infinite 兼容重启。异常引擎若迟迟不回 bestmove，则重建进程。
@@ -1755,7 +1757,7 @@ public class PikafishEngine {
                             }
                             if (!firstInfoSeen && now > noOutputDeadline) {
                                 if (boundedCompatibilityMode) {
-                                    throw new IOException("引擎在兼容搜索中仍未返回 info 或 bestmove");
+                                    throw new IOException(I18n.t(R.string.engine_van_khong_tra_ve_info));
                                 }
                                 // 某些移植版引擎能响应有限时搜索，却会忽略 go infinite。
                                 // 重建进程后切换为循环 movetime 搜索，界面仍可持续获得实时分数和 PV。
@@ -1785,7 +1787,7 @@ public class PikafishEngine {
                         raw.append(line).append('\n');
                         if (line.startsWith("__ENGINE_IO_EXCEPTION__")) throw new IOException(line);
                         if (line.startsWith("__ENGINE_EOF__")) {
-                            throw new IOException(engineExitMessage("分析过程中引擎已退出"));
+                            throw new IOException(engineExitMessage(I18n.t(R.string.engine_da_thoat_trong_luc_phan)));
                         }
                         if (line.startsWith("info ")) {
                             EngineInfo info = parseInfo(line);
@@ -1840,21 +1842,21 @@ public class PikafishEngine {
                 } catch (Exception e) {
                     if (analysisRunning && !analysisStopRequested && !closed && callback != null) {
                         StringBuilder diag = new StringBuilder();
-                        diag.append("分析模式启动失败：").append(e.getClass().getSimpleName())
+                        diag.append(I18n.t(R.string.khoi_dong_che_do_phan_tich)).append(e.getClass().getSimpleName())
                             .append(": ").append(e.getMessage()).append('\n')
                             .append(getInstallHint()).append('\n');
                         diag.append("[Debug] activeEvalFile=")
-                            .append(activeEvalFile.length() == 0 ? "(未设置)" : activeEvalFile).append('\n');
-                        diag.append("[Debug] NNUE安装目录检查=").append(describeEvalFileCandidates()).append('\n');
-                        diag.append("[Debug] UCI 握手输出(").append(lastUciOptions.length())
-                            .append(" 字符):\n").append(lastUciOptions.length() > 1200
-                                ? lastUciOptions.substring(0, 1200) + "…(截断)" : lastUciOptions);
+                            .append(activeEvalFile.length() == 0 ? I18n.t(R.string.chua_dat) : activeEvalFile).append('\n');
+                        diag.append(I18n.t(R.string.debug_kiem_tra_thu_muc_cai)).append(describeEvalFileCandidates()).append('\n');
+                        diag.append(I18n.t(R.string.debug_dau_ra_bat_tay_uci)).append(lastUciOptions.length())
+                            .append(I18n.t(R.string.ky_tu)).append(lastUciOptions.length() > 1200
+                                ? lastUciOptions.substring(0, 1200) + I18n.t(R.string.da_cat) : lastUciOptions);
                         // 抓取 go infinite 后引擎的全部原始输出（退出前最后一段）
-                        String tail = raw.length() > 0 ? raw.toString() : "(无输出)";
-                        diag.append("[Debug] go 后引擎输出(").append(tail.length())
-                            .append(" 字符):\n").append(tail.length() > 2000
+                        String tail = raw.length() > 0 ? raw.toString() : I18n.t(R.string.khong_co_dau_ra);
+                        diag.append(I18n.t(R.string.debug_dau_ra_engine_sau_go)).append(tail.length())
+                            .append(I18n.t(R.string.ky_tu)).append(tail.length() > 2000
                                 ? tail.substring(tail.length() - 2000) : tail);
-                        diag.append("\n[Debug] 实际发送的 setoption EvalFile: ").append(lastSentEvalFileCmd);
+                        diag.append(I18n.t(R.string.debug_setoption_evalfile_thuc_te_da)).append(lastSentEvalFileCmd);
                         callback.onError(diag.toString());
                     }
                     if (analysisRunning && !closed) hardStop();
@@ -2227,7 +2229,7 @@ public class PikafishEngine {
             if (line == null) continue;
             if (line.startsWith("__ENGINE_IO_EXCEPTION__")) throw new IOException(line);
             if (line.startsWith("__ENGINE_EOF__")) {
-                throw new IOException(engineExitMessage("等待 stop 终止反馈时引擎已退出"));
+                throw new IOException(engineExitMessage(I18n.t(R.string.engine_da_thoat_khi_dang_cho)));
             }
             if (line.startsWith("bestmove") || line.startsWith("nobestmove")) {
                 synchronized (analysisStateLock) {
@@ -2250,7 +2252,7 @@ public class PikafishEngine {
                 && activeEngine.stableKey().equals(descriptor.stableKey())) return;
         File engine = descriptor == null ? null : (descriptor.bundled ? resolveBundledEngineBinary() : new File(descriptor.path));
         if (engine == null || !engine.exists()) {
-            throw new IOException("没有找到当前选择的可执行引擎");
+            throw new IOException(I18n.t(R.string.khong_tim_thay_engine_thuc_thi));
         }
         // 进程重建不等于用户停止分析。首次 startAnalysis 已把 analysisRunning
         // 设为 true；这里清理旧进程时必须保留该意图，否则 go infinite 发出后
@@ -2299,10 +2301,10 @@ public class PikafishEngine {
                 if (isEvalFileOption(actualName)) lastSentEvalFileCmd = cmd;
             }
         }
-        if (lastSentEvalFileCmd == null) lastSentEvalFileCmd = "(未发送 EvalFile)";
+        if (lastSentEvalFileCmd == null) lastSentEvalFileCmd = I18n.t(R.string.chua_gui_evalfile);
         // V15.2: findParsedOptionName 对未在 UCI 输出中的选项返回 null，
         // 导致 session/pending 循环跳过该条目。兜底直接发送 EvalFile。
-        if (lastSentEvalFileCmd != null && lastSentEvalFileCmd.contains("未发送")
+        if (lastSentEvalFileCmd != null && lastSentEvalFileCmd.contains(I18n.t(R.string.chua_gui))
                 && activeEvalFile.length() > 0) {
             String cmd = optionCommand(OPTION_EVAL_FILE, activeEvalFile);
             send(cmd);
@@ -2335,7 +2337,7 @@ public class PikafishEngine {
         } catch (IOException e) {
             String message = e.getMessage() == null ? "" : e.getMessage();
             if (EngineProbe.PROTOCOL_UCCI.equals(activeProtocol)
-                    && message.contains("超时") && process != null && process.isAlive()) {
+                    && message.contains(I18n.t(R.string.qua_thoi_gian)) && process != null && process.isAlive()) {
                 // 部分旧 UCCI 联赛引擎只实现最小指令集，不提供 isready/readyok。
                 readyCommandSupported = false;
                 return;
@@ -2409,10 +2411,10 @@ public class PikafishEngine {
             if (line == null) continue;
             raw.append(line).append('\n');
             if (line.startsWith("__ENGINE_IO_EXCEPTION__")) throw new IOException(line);
-            if (line.startsWith("__ENGINE_EOF__")) throw new IOException(engineExitMessage("等待 " + token + " 时引擎已退出"));
+            if (line.startsWith("__ENGINE_EOF__")) throw new IOException(engineExitMessage(I18n.t(R.string.cho) + token + I18n.t(R.string.engine_da_thoat)));
             if (containsEngineToken(line, token)) return;
         }
-        throw new IOException("等待 " + token + " 超时；已收到：\n" + raw);
+        throw new IOException(I18n.t(R.string.cho) + token + I18n.t(R.string.qua_thoi_gian_da_nhan) + raw);
     }
 
 
@@ -2449,7 +2451,7 @@ public class PikafishEngine {
             if (line == null) continue;
             raw.append(line).append('\n');
             if (line.startsWith("__ENGINE_IO_EXCEPTION__")) throw new IOException(line);
-            if (line.startsWith("__ENGINE_EOF__")) throw new IOException(engineExitMessage("等待 bestmove 时引擎已退出"));
+            if (line.startsWith("__ENGINE_EOF__")) throw new IOException(engineExitMessage(I18n.t(R.string.cho_bestmove_engine_da_thoat)));
             if (line.startsWith("info ")) continue;
             if (line.startsWith("nobestmove")) return null;
             if (line.startsWith("bestmove")) {
@@ -2463,9 +2465,9 @@ public class PikafishEngine {
     private String engineExitMessage(String prefix) {
         String code = "";
         try {
-            if (process != null && !process.isAlive()) code = "，退出码=" + process.exitValue();
+            if (process != null && !process.isAlive()) code = I18n.t(R.string.ma_thoat) + process.exitValue();
         } catch (Exception ignored) {}
-        return prefix + code + "，启动方式=" + (activeLaunchMode.length() == 0 ? "未知" : activeLaunchMode);
+        return prefix + code + I18n.t(R.string.cach_khoi_chay_2) + (activeLaunchMode.length() == 0 ? I18n.t(R.string.khong_ro) : activeLaunchMode);
     }
 
     private EngineInfo parseInfo(String line) {
@@ -2523,7 +2525,7 @@ public class PikafishEngine {
 
     private void send(String command) throws IOException {
         synchronized (ioLock) {
-            if (writer == null) throw new IOException("引擎 stdin 未打开");
+            if (writer == null) throw new IOException(I18n.t(R.string.stdin_cua_engine_chua_mo));
             writer.write(command);
             writer.write('\n');
             writer.flush();
@@ -2692,7 +2694,7 @@ public class PikafishEngine {
             removeSessionOptionIgnoreCase(OPTION_EVAL_FILE);
             removePendingOptionIgnoreCase(OPTION_EVAL_FILE);
             if (option != null) option.currentValue = option.defaultValue;
-            lastSentEvalFileCmd = "(duf 使用 libduf.so 内嵌 NNUE，未发送 EvalFile)";
+            lastSentEvalFileCmd = I18n.t(R.string.duf_dung_nnue_nhung_trong_libduf);
             try {
                 SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 SharedPreferences.Editor edit = sp.edit();
@@ -2918,8 +2920,8 @@ public class PikafishEngine {
         if (activeEvalFile == null || activeEvalFile.length() == 0) return;
         File file = new File(activeEvalFile);
         if (!file.isFile()) {
-            throw new IOException("准备搜索时 EvalFile 已不存在：" + activeEvalFile
-                    + "；候选=" + describeEvalFileCandidates());
+            throw new IOException(I18n.t(R.string.evalfile_khong_con_ton_tai_khi) + activeEvalFile
+                    + I18n.t(R.string.ung_vien) + describeEvalFileCandidates());
         }
         String cmd = optionCommand(OPTION_EVAL_FILE, canonicalPath(file));
         // 同一路径已经下发过时不重复 setoption。部分引擎会因此重新加载 NNUE，
@@ -2932,12 +2934,12 @@ public class PikafishEngine {
     private String describeEvalFileCandidates() {
         File dir = getNativeLibraryDir();
         StringBuilder out = new StringBuilder(dir.getAbsolutePath())
-                .append("; dufNNUE=内嵌于libduf.so(无需外置EvalFile)");
+                .append(I18n.t(R.string.dufnnue_nhung_trong_libduf_so_khong));
         for (String name : new String[]{
                 DUF_NNUE_FILE, LEGACY_DUF_NNUE_FILE, DUF_NNUE_OPTION,
                 NNUE_FILE, LEGACY_NNUE_FILE, ENGINE_DEFAULT_NNUE_FILE}) {
             File file = new File(dir, name);
-            out.append("; ").append(name).append('=').append(file.isFile() ? "存在" : "缺失");
+            out.append("; ").append(name).append('=').append(file.isFile() ? I18n.t(R.string.co) : I18n.t(R.string.thieu));
             if (file.isFile()) out.append('(').append(file.length()).append(" bytes)");
         }
         return out.toString();
@@ -2946,18 +2948,18 @@ public class PikafishEngine {
     private String searchFailureDiagnostics(Exception error, StringBuilder raw) {
         StringBuilder out = new StringBuilder();
         out.append(error.getClass().getSimpleName()).append(": ").append(error.getMessage());
-        out.append("\n[诊断] activeEvalFile=")
-                .append(activeEvalFile == null || activeEvalFile.length() == 0 ? "(未设置)" : activeEvalFile);
+        out.append(I18n.t(R.string.chan_doan_activeevalfile))
+                .append(activeEvalFile == null || activeEvalFile.length() == 0 ? I18n.t(R.string.chua_dat) : activeEvalFile);
         if (activeEvalFile != null && activeEvalFile.length() > 0) {
             File active = new File(activeEvalFile);
-            out.append("; 文件=").append(active.isFile() ? "存在" : "缺失");
+            out.append(I18n.t(R.string.tep_2)).append(active.isFile() ? I18n.t(R.string.co) : I18n.t(R.string.thieu));
             if (active.isFile()) out.append('(').append(active.length()).append(" bytes)");
         }
-        out.append("\n[诊断] 实际 EvalFile 命令=").append(lastSentEvalFileCmd);
-        out.append("\n[诊断] 安装目录候选=").append(describeEvalFileCandidates());
-        String text = raw == null || raw.length() == 0 ? "(go 后无输出)" : raw.toString();
+        out.append(I18n.t(R.string.chan_doan_lenh_evalfile_thuc_te)).append(lastSentEvalFileCmd);
+        out.append(I18n.t(R.string.chan_doan_ung_vien_thu_muc)).append(describeEvalFileCandidates());
+        String text = raw == null || raw.length() == 0 ? I18n.t(R.string.khong_co_dau_ra_sau_go) : raw.toString();
         if (text.length() > 2400) text = text.substring(text.length() - 2400);
-        out.append("\n[诊断] go 后引擎输出=\n").append(text);
+        out.append(I18n.t(R.string.chan_doan_dau_ra_engine_sau)).append(text);
         return out.toString();
     }
 
@@ -3030,7 +3032,7 @@ public class PikafishEngine {
             }
         } catch (Exception ignored) {}
         File bundled = resolveBundledEngineBinary();
-        return bundled == null ? null : new EngineDescriptor("皮卡鱼", "", EngineProbe.PROTOCOL_UCI, true);
+        return bundled == null ? null : new EngineDescriptor(I18n.t(R.string.pikafish), "", EngineProbe.PROTOCOL_UCI, true);
     }
 
     private static String normalizeVirtualEngineSlot(String slot) {

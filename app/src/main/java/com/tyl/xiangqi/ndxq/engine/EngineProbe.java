@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.engine;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -143,7 +145,7 @@ public final class EngineProbe {
      * 避免“扫描成功、切换时却失败”的双重实现。
      */
     public static StartedProcess startEngineProcess(File engine, File workDir) throws IOException {
-        if (engine == null || !engine.isFile()) throw new IOException("引擎文件不存在");
+        if (engine == null || !engine.isFile()) throw new IOException(I18n.t(R.string.tep_engine_khong_ton_tai));
         File executable;
         try {
             executable = engine.getCanonicalFile();
@@ -173,36 +175,36 @@ public final class EngineProbe {
             if (!executable.canExecute()) {
                 try { executable.setExecutable(true, false); } catch (SecurityException ignored) {}
             }
-            return startCommand(singleton(executable.getAbsolutePath()), directory, false, "直接 exec");
+            return startCommand(singleton(executable.getAbsolutePath()), directory, false, I18n.t(R.string.exec_truc_tiep));
         } catch (IOException e) {
             directError = e;
         } catch (SecurityException e) {
-            directError = new IOException("直接 exec 被系统拒绝: " + safeMessage(e), e);
+            directError = new IOException(I18n.t(R.string.exec_truc_tiep_bi_he_thong) + safeMessage(e), e);
         }
 
         ElfInfo elf = earlyElf.arm64 ? earlyElf : inspectElf(executable);
         if (!elf.arm64) {
-            throw combinedLaunchError("直接启动失败，且文件不是 64 位 ARMv8 ELF", directError, preferredCompatError);
+            throw combinedLaunchError(I18n.t(R.string.khoi_chay_truc_tiep_that_bai), directError, preferredCompatError);
         }
         if (!elf.dynamicExecutable) {
             if (preferredCompatError != null) {
-                throw combinedStaticLaunchError("静态映射器优先启动和直接启动均失败",
+                throw combinedStaticLaunchError(I18n.t(R.string.khoi_chay_uu_tien_bang_trinh),
                         directError, preferredCompatError);
             }
             try {
                 return startEngineProcessWithStaticLoader(executable, directory);
             } catch (IOException e) {
-                throw combinedStaticLaunchError("静态 ARM64 ELF 的直接启动和静态映射兼容启动均失败",
+                throw combinedStaticLaunchError(I18n.t(R.string.elf_arm64_tinh_khoi_chay_truc),
                         directError, e);
             }
         }
         if (preferredCompatError != null) {
-            throw combinedLaunchError("linker64 优先启动和直接启动均失败", directError, preferredCompatError);
+            throw combinedLaunchError(I18n.t(R.string.khoi_chay_uu_tien_bang_linker64), directError, preferredCompatError);
         }
         try {
             return startEngineProcessWithLinker(executable, directory);
         } catch (IOException e) {
-            throw combinedLaunchError("直接启动和 linker64 兼容启动均失败", directError, e);
+            throw combinedLaunchError(I18n.t(R.string.khoi_chay_truc_tiep_va_khoi), directError, e);
         }
     }
 
@@ -212,7 +214,7 @@ public final class EngineProbe {
      * 则按 ELF 程序头映射 PT_LOAD、修复初始栈/auxv 后进入原入口。外部引擎仍不打包进 APK。
      */
     private static StartedProcess startEngineProcessWithStaticLoader(File engine, File workDir) throws IOException {
-        if (engine == null || !engine.isFile()) throw new IOException("引擎文件不存在");
+        if (engine == null || !engine.isFile()) throw new IOException(I18n.t(R.string.tep_engine_khong_ton_tai));
         File executable;
         try {
             executable = engine.getCanonicalFile();
@@ -220,28 +222,28 @@ public final class EngineProbe {
             executable = engine.getAbsoluteFile();
         }
         ElfInfo elf = inspectElf(executable);
-        if (!elf.arm64) throw new IOException("文件不是 64 位 ARMv8 ELF");
-        if (elf.dynamicExecutable) throw new IOException("目标包含 PT_INTERP，应使用 linker64 而不是静态 ELF 映射器");
+        if (!elf.arm64) throw new IOException(I18n.t(R.string.tep_khong_phai_elf_armv8_64));
+        if (elf.dynamicExecutable) throw new IOException(I18n.t(R.string.muc_tieu_co_pt_interp_nen));
         if (elf.entryPoint == 0L || (elf.type != ET_EXEC && elf.type != ET_DYN)) {
-            throw new IOException("目标不是可执行的静态 ARM64 ELF（仅支持 ET_EXEC 或带入口点的静态 PIE）");
+            throw new IOException(I18n.t(R.string.muc_tieu_khong_phai_elf_arm64));
         }
         File loader = resolveStaticExecLoader();
-        if (loader == null) throw new IOException("APK 静态 ELF 映射器不存在或不可执行");
+        if (loader == null) throw new IOException(I18n.t(R.string.trinh_anh_xa_elf_tinh_cua));
         File directory = workDir;
         if (directory == null || !directory.isDirectory()) directory = executable.getParentFile();
         ArrayList<String> command = new ArrayList<String>(2);
         command.add(loader.getAbsolutePath());
         command.add(executable.getAbsolutePath());
         try {
-            return startCommand(command, directory, false, "APK 静态 ELF 映射器（execveat/PT_LOAD）");
+            return startCommand(command, directory, false, I18n.t(R.string.trinh_anh_xa_elf_tinh_cua_2));
         } catch (SecurityException e) {
-            throw new IOException("静态 ELF 映射器被系统安全策略拒绝: " + safeMessage(e), e);
+            throw new IOException(I18n.t(R.string.trinh_anh_xa_elf_tinh_bi) + safeMessage(e), e);
         }
     }
 
     /** 强制使用 linker64，供探测时处理“直接进程刚启动便退出”的设备差异。 */
     private static StartedProcess startEngineProcessWithLinker(File engine, File workDir) throws IOException {
-        if (engine == null || !engine.isFile()) throw new IOException("引擎文件不存在");
+        if (engine == null || !engine.isFile()) throw new IOException(I18n.t(R.string.tep_engine_khong_ton_tai));
         File executable;
         try {
             executable = engine.getCanonicalFile();
@@ -251,19 +253,19 @@ public final class EngineProbe {
         File directory = workDir;
         if (directory == null || !directory.isDirectory()) directory = executable.getParentFile();
         ElfInfo elf = inspectElf(executable);
-        if (!elf.arm64) throw new IOException("文件不是 64 位 ARMv8 ELF");
+        if (!elf.arm64) throw new IOException(I18n.t(R.string.tep_khong_phai_elf_armv8_64));
         if (!elf.dynamicExecutable) {
-            throw new IOException("静态 ARM64 ELF 无法通过 Android linker64 启动，请使用动态 PIE 版本");
+            throw new IOException(I18n.t(R.string.elf_arm64_tinh_khong_the_khoi));
         }
         File linker = resolveSystemLinker64();
-        if (linker == null) throw new IOException("系统未找到 linker64");
+        if (linker == null) throw new IOException(I18n.t(R.string.he_thong_khong_tim_thay_linker64));
         ArrayList<String> command = new ArrayList<String>(2);
         command.add(linker.getAbsolutePath());
         command.add(executable.getAbsolutePath());
         try {
-            return startCommand(command, directory, true, "系统 linker64");
+            return startCommand(command, directory, true, I18n.t(R.string.linker64_he_thong));
         } catch (SecurityException e) {
-            throw new IOException("linker64 被系统安全策略拒绝: " + safeMessage(e), e);
+            throw new IOException(I18n.t(R.string.linker64_bi_chinh_sach_bao_mat) + safeMessage(e), e);
         }
     }
 
@@ -277,7 +279,7 @@ public final class EngineProbe {
         if (ucci.success) return ucci;
         Result uci = probeProtocol(engine, workDir, PROTOCOL_UCI, timeoutPerProtocolMs);
         if (uci.success) return uci;
-        return Result.failure("", "UCCI: " + compact(ucci.message) + "；UCI: " + compact(uci.message));
+        return Result.failure("", "UCCI: " + compact(ucci.message) + I18n.t(R.string.uci) + compact(uci.message));
     }
 
     /** 包可见，供纯 Java 回归测试直接验证握手状态机。 */
@@ -291,14 +293,14 @@ public final class EngineProbe {
         if (shouldRetryWithLinker(engine, first)) {
             Result linker = probeProtocolAttempt(engine, workDir, protocol, timeoutMs, 1);
             if (linker.success) return linker;
-            return Result.failure(protocol, "直接启动=" + compact(first.message)
-                    + "；linker64重试=" + compact(linker.message));
+            return Result.failure(protocol, I18n.t(R.string.khoi_chay_truc_tiep) + compact(first.message)
+                    + I18n.t(R.string.thu_lai_linker64) + compact(linker.message));
         }
         if (shouldRetryWithStaticLoader(engine, first)) {
             Result loader = probeProtocolAttempt(engine, workDir, protocol, timeoutMs, 2);
             if (loader.success) return loader;
-            return Result.failure(protocol, "直接启动=" + compact(first.message)
-                    + "；静态映射器重试=" + compact(loader.message));
+            return Result.failure(protocol, I18n.t(R.string.khoi_chay_truc_tiep) + compact(first.message)
+                    + I18n.t(R.string.thu_lai_trinh_anh_xa_tinh) + compact(loader.message));
         }
         return first;
     }
@@ -311,7 +313,7 @@ public final class EngineProbe {
     private static boolean shouldRetryWithLinker(File engine, Result first) {
         if (first == null || first.success || !hasProgramInterpreter(engine)) return false;
         String message = first.message == null ? "" : first.message;
-        if (!message.contains("启动方式=直接 exec")) return false;
+        if (!message.contains(I18n.t(R.string.cach_khoi_chay_exec_truc_tiep))) return false;
         return isEarlyLaunchFailure(message);
     }
 
@@ -323,22 +325,22 @@ public final class EngineProbe {
     private static boolean shouldRetryWithStaticLoader(File engine, Result first) {
         if (first == null || first.success || engine == null || !isStaticArm64Executable(engine)) return false;
         String message = first.message == null ? "" : first.message;
-        if (!message.contains("启动方式=直接 exec")) return false;
+        if (!message.contains(I18n.t(R.string.cach_khoi_chay_exec_truc_tiep))) return false;
         return isEarlyLaunchFailure(message);
     }
 
     private static boolean isEarlyLaunchFailure(String message) {
         if (message == null) return false;
-        return message.contains("进程退出码=")
+        return message.contains(I18n.t(R.string.ma_thoat_tien_trinh))
                 || message.contains(EOF_MARKER)
                 || message.contains("Stream closed")
-                || message.contains("未收到")
+                || message.contains(I18n.t(R.string.khong_nhan_duoc))
                 || message.contains("readyok");
     }
 
     private static Result probeProtocolAttempt(File engine, File workDir, String protocol,
                                                long timeoutMs, int forcedLaunchMode) {
-        if (engine == null || !engine.isFile()) return Result.failure(protocol, "文件不存在");
+        if (engine == null || !engine.isFile()) return Result.failure(protocol, I18n.t(R.string.tep_khong_ton_tai));
         Process process = null;
         BufferedWriter writer = null;
         Thread reader = null;
@@ -391,7 +393,7 @@ public final class EngineProbe {
                 if (EOF_MARKER.equals(line)) break;
             }
             if (!handshakeOk) return Result.failure(protocol,
-                    diagnostic(raw, process, started, "未收到 " + ok));
+                    diagnostic(raw, process, started, I18n.t(R.string.khong_nhan_duoc_2) + ok));
 
             writeLine(writer, "isready");
             long readyWait = PROTOCOL_UCCI.equals(protocol)
@@ -428,15 +430,15 @@ public final class EngineProbe {
                     if (EOF_MARKER.equals(line)) break;
                 }
                 if (searched) {
-                    return Result.success(protocol, engineName, "启动方式=" + started.launchMode
-                            + "；未实现 readyok，已通过 depth 1 搜索兼容验证"
-                            + (raw.length() == 0 ? "" : "；" + compact(raw.toString())));
+                    return Result.success(protocol, engineName, I18n.t(R.string.cach_khoi_chay) + started.launchMode
+                            + I18n.t(R.string.chua_ho_tro_readyok_da_xac)
+                            + (raw.length() == 0 ? "" : I18n.t(R.string.punct_semicolon) + compact(raw.toString())));
                 }
             }
             if (!ready) return Result.failure(protocol,
-                    diagnostic(raw, process, started, "握手成功但未收到 readyok"));
+                    diagnostic(raw, process, started, I18n.t(R.string.bat_tay_thanh_cong_nhung_khong)));
             return Result.success(protocol, engineName,
-                    "启动方式=" + started.launchMode + (raw.length() == 0 ? "" : "；" + compact(raw.toString())));
+                    I18n.t(R.string.cach_khoi_chay) + started.launchMode + (raw.length() == 0 ? "" : I18n.t(R.string.punct_semicolon) + compact(raw.toString())));
         } catch (Exception e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             String prefix = e.getClass().getSimpleName() + ": " + safeMessage(e);
@@ -572,16 +574,16 @@ public final class EngineProbe {
 
     private static IOException combinedStaticLaunchError(String prefix, IOException direct, IOException compat) {
         StringBuilder sb = new StringBuilder(prefix);
-        if (direct != null) sb.append("；直接 exec=").append(safeMessage(direct));
-        if (compat != null) sb.append("；静态 ELF 映射器=").append(safeMessage(compat));
-        sb.append("。该方式仅提高兼容率；若目标依赖 glibc、使用不兼容的 16K 页布局、需要特殊内核功能，或设备拒绝可执行映射，仍需 Android/bionic 动态 PIE 版本");
+        if (direct != null) sb.append(I18n.t(R.string.exec_truc_tiep_2)).append(safeMessage(direct));
+        if (compat != null) sb.append(I18n.t(R.string.trinh_anh_xa_elf_tinh)).append(safeMessage(compat));
+        sb.append(I18n.t(R.string.cach_nay_chi_tang_ti_le));
         return new IOException(sb.toString(), compat != null ? compat : direct);
     }
 
     private static IOException combinedLaunchError(String prefix, IOException direct, IOException linker) {
-        StringBuilder sb = new StringBuilder(prefix == null ? "引擎启动失败" : prefix);
-        if (direct != null) sb.append("；直接启动=").append(safeMessage(direct));
-        if (linker != null) sb.append("；linker64=").append(safeMessage(linker));
+        StringBuilder sb = new StringBuilder(prefix == null ? I18n.t(R.string.khoi_dong_engine_that_bai) : prefix);
+        if (direct != null) sb.append(I18n.t(R.string.khoi_chay_truc_tiep_2)).append(safeMessage(direct));
+        if (linker != null) sb.append(I18n.t(R.string.linker64)).append(safeMessage(linker));
         return new IOException(sb.toString(), linker != null ? linker : direct);
     }
 
@@ -599,11 +601,11 @@ public final class EngineProbe {
     private static String diagnostic(StringBuilder raw, Process process, StartedProcess started, String prefix) {
         String state = "";
         try {
-            if (process != null && !process.isAlive()) state = "，进程退出码=" + process.exitValue();
+            if (process != null && !process.isAlive()) state = I18n.t(R.string.ma_thoat_tien_trinh_2) + process.exitValue();
         } catch (Exception ignored) {}
-        String mode = started == null ? "" : "，启动方式=" + started.launchMode;
+        String mode = started == null ? "" : I18n.t(R.string.cach_khoi_chay_2) + started.launchMode;
         String tail = compact(raw == null ? "" : raw.toString());
-        return prefix + mode + state + (tail.length() == 0 ? "" : "，输出=" + tail);
+        return prefix + mode + state + (tail.length() == 0 ? "" : I18n.t(R.string.dau_ra) + tail);
     }
 
     private static boolean containsToken(String line, String token) {
@@ -626,7 +628,7 @@ public final class EngineProbe {
     }
 
     private static String safeMessage(Throwable t) {
-        if (t == null) return "未知错误";
+        if (t == null) return I18n.t(R.string.loi_khong_xac_dinh);
         String m = t.getMessage();
         return m == null || m.trim().length() == 0 ? t.getClass().getSimpleName() : m.trim();
     }

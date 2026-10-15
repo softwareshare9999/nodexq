@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.ui;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
@@ -40,7 +42,7 @@ public final class RescoreOptionsDialog {
         panel.setFocusableInTouchMode(true);
 
         LinearLayout timeRow = optionRow(activity);
-        timeRow.addView(rowLabel(activity, "每步用时（秒）："), labelParams(activity));
+        timeRow.addView(rowLabel(activity, I18n.t(R.string.thoi_gian_moi_nuoc_giay_2)), labelParams(activity));
         final EditText timeInput = numberInput(activity, true);
         String lastSeconds = activity.getSharedPreferences(PREFS, 0)
                 .getString(PREF_LAST_RESCORE_SECONDS, "0.1");
@@ -52,14 +54,14 @@ public final class RescoreOptionsDialog {
         panel.addView(timeRow, rowParams(activity));
 
         LinearLayout rangeRow = optionRow(activity);
-        rangeRow.addView(rowLabel(activity, "范围(回合)："), labelParams(activity));
+        rangeRow.addView(rowLabel(activity, I18n.t(R.string.pham_vi_luot)), labelParams(activity));
         LinearLayout rangeControls = new LinearLayout(activity);
         rangeControls.setOrientation(LinearLayout.HORIZONTAL);
         rangeControls.setGravity(Gravity.CENTER_VERTICAL);
         final EditText fromInput = numberInput(activity, false);
         final EditText toInput = numberInput(activity, false);
-        fromInput.setHint("起");
-        toInput.setHint("止");
+        fromInput.setHint(I18n.t(R.string.tu));
+        toInput.setHint(I18n.t(R.string.den));
         fromInput.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         toInput.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         fromInput.setSelectAllOnFocus(true);
@@ -67,7 +69,7 @@ public final class RescoreOptionsDialog {
         rangeControls.addView(fromInput, new LinearLayout.LayoutParams(
                 0, dp(activity, CONTROL_HEIGHT_DP), 1f));
         TextView to = new TextView(activity);
-        to.setText("至");
+        to.setText(I18n.t(R.string.den_2));
         to.setTextSize(14);
         to.setTextColor(Color.rgb(45, 52, 48));
         to.setGravity(Gravity.CENTER);
@@ -79,7 +81,7 @@ public final class RescoreOptionsDialog {
         panel.addView(rangeRow, rowParams(activity));
 
         LinearLayout directionRow = optionRow(activity);
-        directionRow.addView(rowLabel(activity, "打分方向："), labelParams(activity));
+        directionRow.addView(rowLabel(activity, I18n.t(R.string.huong_cham_diem)), labelParams(activity));
         final RadioGroup directionGroup = new RadioGroup(activity);
         directionGroup.setOrientation(RadioGroup.HORIZONTAL);
         directionGroup.setGravity(Gravity.CENTER_VERTICAL);
@@ -87,13 +89,13 @@ public final class RescoreOptionsDialog {
         final int ID_BACKWARD = 0x1002;
         final RadioButton forward = new RadioButton(activity);
         forward.setId(ID_FORWARD);
-        forward.setText("从前往后");
+        forward.setText(I18n.t(R.string.tu_dau_den_cuoi));
         forward.setTextSize(13);
         forward.setSingleLine(true);
         forward.setMinWidth(0);
         final RadioButton backward = new RadioButton(activity);
         backward.setId(ID_BACKWARD);
-        backward.setText("从后往前");
+        backward.setText(I18n.t(R.string.tu_cuoi_ve_dau));
         backward.setTextSize(13);
         backward.setSingleLine(true);
         backward.setMinWidth(0);
@@ -108,7 +110,7 @@ public final class RescoreOptionsDialog {
         panel.addView(directionRow, rowParams(activity));
 
         LinearLayout allBranchesRow = optionRow(activity);
-        allBranchesRow.addView(rowLabel(activity, "给所有分支打分："), labelParams(activity));
+        allBranchesRow.addView(rowLabel(activity, I18n.t(R.string.cham_diem_moi_nhanh)), labelParams(activity));
         final RadioGroup allBranchesGroup = new RadioGroup(activity);
         allBranchesGroup.setOrientation(RadioGroup.HORIZONTAL);
         allBranchesGroup.setGravity(Gravity.CENTER_VERTICAL);
@@ -116,13 +118,13 @@ public final class RescoreOptionsDialog {
         final int ID_ALL_BRANCHES_YES = 0x1012;
         final RadioButton allBranchesNo = new RadioButton(activity);
         allBranchesNo.setId(ID_ALL_BRANCHES_NO);
-        allBranchesNo.setText("否");
+        allBranchesNo.setText(I18n.t(R.string.khong));
         allBranchesNo.setTextSize(13);
         allBranchesNo.setSingleLine(true);
         allBranchesNo.setMinWidth(0);
         final RadioButton allBranchesYes = new RadioButton(activity);
         allBranchesYes.setId(ID_ALL_BRANCHES_YES);
-        allBranchesYes.setText("是");
+        allBranchesYes.setText(I18n.t(R.string.co_2));
         allBranchesYes.setTextSize(13);
         allBranchesYes.setSingleLine(true);
         allBranchesYes.setMinWidth(0);
@@ -136,7 +138,7 @@ public final class RescoreOptionsDialog {
         panel.addView(allBranchesRow, rowParams(activity));
 
         LinearLayout appendScoresRow = optionRow(activity);
-        appendScoresRow.addView(rowLabel(activity, "打分结果追加到注释："), labelParams(activity));
+        appendScoresRow.addView(rowLabel(activity, I18n.t(R.string.them_ket_qua_cham_vao_chu)), labelParams(activity));
         final RadioGroup appendScoresGroup = new RadioGroup(activity);
         appendScoresGroup.setOrientation(RadioGroup.HORIZONTAL);
         appendScoresGroup.setGravity(Gravity.CENTER_VERTICAL);
@@ -144,13 +146,13 @@ public final class RescoreOptionsDialog {
         final int ID_APPEND_SCORES_YES = 0x1014;
         final RadioButton appendScoresNo = new RadioButton(activity);
         appendScoresNo.setId(ID_APPEND_SCORES_NO);
-        appendScoresNo.setText("否");
+        appendScoresNo.setText(I18n.t(R.string.khong));
         appendScoresNo.setTextSize(13);
         appendScoresNo.setSingleLine(true);
         appendScoresNo.setMinWidth(0);
         final RadioButton appendScoresYes = new RadioButton(activity);
         appendScoresYes.setId(ID_APPEND_SCORES_YES);
-        appendScoresYes.setText("是");
+        appendScoresYes.setText(I18n.t(R.string.co_2));
         appendScoresYes.setTextSize(13);
         appendScoresYes.setSingleLine(true);
         appendScoresYes.setMinWidth(0);
@@ -163,7 +165,7 @@ public final class RescoreOptionsDialog {
         panel.addView(appendScoresRow, rowParams(activity));
 
         TextView appendScoresHint = new TextView(activity);
-        appendScoresHint.setText("若原注释内容重要，请务必备份。");
+        appendScoresHint.setText(I18n.t(R.string.neu_noi_dung_chu_thich_goc));
         appendScoresHint.setTextSize(11);
         appendScoresHint.setTextColor(Color.rgb(100, 106, 102));
         appendScoresHint.setPadding(0, 0, 0, dp(activity, 2));
@@ -171,9 +173,9 @@ public final class RescoreOptionsDialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView hint = new TextView(activity);
-        hint.setText("留空表示全部回合；只填起点则到最后，只填终点则从开局开始。主线共 "
-                + mainMaxRounds + " 回合"
-                + (allMaxRounds > mainMaxRounds ? "，含分支最长 " + allMaxRounds + " 回合。" : "。"));
+        hint.setText(I18n.t(R.string.de_trong_nghia_la_moi_luot)
+                + mainMaxRounds + I18n.t(R.string.luot_3)
+                + (allMaxRounds > mainMaxRounds ? I18n.t(R.string.tinh_ca_nhanh_dai_nhat) + allMaxRounds + I18n.t(R.string.luot_4) : I18n.t(R.string.punct_period)));
         hint.setTextSize(11);
         hint.setTextColor(Color.rgb(100, 106, 102));
         hint.setPadding(0, dp(activity, 4), 0, dp(activity, 2));
@@ -181,10 +183,10 @@ public final class RescoreOptionsDialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle("重新打分")
+                .setTitle(I18n.t(R.string.cham_diem_lai))
                 .setView(panel)
-                .setPositiveButton("确定", null)
-                .setNegativeButton("取消", null)
+                .setPositiveButton(I18n.t(R.string.ok), null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .create();
         dialog.setOnShowListener(ignored -> {
             // 把初始焦点留给面板，避免刚打开弹窗时 0.1 就处于全选状态。
@@ -193,7 +195,7 @@ public final class RescoreOptionsDialog {
                 try {
                     String secondsText = timeInput.getText().toString().trim();
                     double seconds = Double.parseDouble(secondsText);
-                    if (seconds <= 0) throw new IllegalArgumentException("请输入大于 0 的有效时间");
+                    if (seconds <= 0) throw new IllegalArgumentException(I18n.t(R.string.hay_nhap_thoi_gian_hop_le));
                     boolean scoreAllBranches = allBranchesGroup.getCheckedRadioButtonId()
                             == ID_ALL_BRANCHES_YES;
                     int selectedMaxRounds = scoreAllBranches ? allMaxRounds : mainMaxRounds;
@@ -203,9 +205,9 @@ public final class RescoreOptionsDialog {
                     int toRound = parseRound(toInput.getText().toString(), selectedMaxRounds);
                     if (fromRound < 1 || fromRound > selectedMaxRounds
                             || toRound < 1 || toRound > selectedMaxRounds) {
-                        throw new IllegalArgumentException("回合范围应在 1～" + selectedMaxRounds + " 之间");
+                        throw new IllegalArgumentException(I18n.t(R.string.pham_vi_luot_phai_trong_khoang) + selectedMaxRounds + I18n.t(R.string.round_range_suffix));
                     }
-                    if (fromRound > toRound) throw new IllegalArgumentException("起始回合不能大于结束回合");
+                    if (fromRound > toRound) throw new IllegalArgumentException(I18n.t(R.string.luot_bat_dau_khong_duoc_lon));
                     int startPly = Math.max(0, (fromRound - 1) * 2);
                     int endPly = Math.min(selectedMaxMoves, toRound * 2);
                     int timeMs = Math.max(50, (int) Math.round(seconds * 1000));
@@ -221,7 +223,7 @@ public final class RescoreOptionsDialog {
                             appendScoresToComments);
                 } catch (Exception e) {
                     String message = e.getMessage();
-                    if (message == null || message.length() == 0) message = "请输入有效的重新打分参数";
+                    if (message == null || message.length() == 0) message = I18n.t(R.string.hay_nhap_tham_so_cham_diem);
                     Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
                 }
             });

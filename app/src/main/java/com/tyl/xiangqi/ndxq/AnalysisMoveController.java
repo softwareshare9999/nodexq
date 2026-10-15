@@ -27,7 +27,7 @@ final class AnalysisMoveController {
             return;
         }
         if (!host.analysisMode) {
-            Toast.makeText(host, "请先点击“分析”", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.hay_nhan_phan_tich_truoc), Toast.LENGTH_SHORT).show();
             return;
         }
         if (host.shouldPauseManualAnalysisForComputerTurn()) {
@@ -91,7 +91,7 @@ final class AnalysisMoveController {
         // “立即出招”仍属于放大镜辅助功能，不取消正式对局的战绩资格。
         host.operationGeneration++;
         board.setAnalysisArrows(Collections.<ChessBoardView.AnalysisArrow>emptyList());
-        host.playEngineStep(step, "立即出招", redScore, matePly);
+        host.playEngineStep(step, I18n.t(R.string.di_ngay), redScore, matePly);
     }
 
     void cancelImmediateMoveRequest() {
@@ -111,13 +111,13 @@ final class AnalysisMoveController {
             return;
         }
         if (!host.analysisMode) {
-            Toast.makeText(host, "请先点击“分析”，并等待主选着法出现",
+            Toast.makeText(host, I18n.t(R.string.hay_nhan_phan_tich_truoc_va),
                     Toast.LENGTH_SHORT).show();
             return;
         }
         if (!host.analysisPositionKey.equals(host.currentPositionKey())
                 || host.latestAnalysisBestMove.length() < 4) {
-            Toast.makeText(host, "正在等待当前局面的主选着法", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.dang_cho_nuoc_chinh_cua_the), Toast.LENGTH_SHORT).show();
             return;
         }
         // 高频交替点击时采用“最后一次操作生效”。
@@ -133,10 +133,10 @@ final class AnalysisMoveController {
         }
         if (remaining <= 0) {
             host.analysisBannedRootMoves.remove(banned);
-            Toast.makeText(host, "没有其他合法分支可供分析", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.khong_con_nhanh_hop_le_nao), Toast.LENGTH_SHORT).show();
             return;
         }
-        host.appendLog("变招：排除根着 " + banned + "，继续 go infinite。\n");
+        host.appendLog(I18n.t(R.string.doi_nuoc_loai_tru_nuoc_goc) + banned + I18n.t(R.string.tiep_tuc_go_infinite));
         host.startManualAnalysis();
     }
 }

@@ -37,8 +37,8 @@ final class EngineSettingsController {
     void showOptionsDialog() {
         if (host.manualEngine == null) return;
         final AlertDialog loading = new AlertDialog.Builder(host)
-                .setTitle("引擎设置")
-                .setMessage("正在读取 UCI 选项……")
+                .setTitle(I18n.t(R.string.cai_dat_engine))
+                .setMessage(I18n.t(R.string.dang_doc_tuy_chon_uci))
                 .create();
         loading.show();
         host.manualEngine.loadOptions(new PikafishEngine.OptionsCallback() {
@@ -53,13 +53,13 @@ final class EngineSettingsController {
             @Override public void onError(final String message) {
                 host.handler.post(() -> {
                     loading.dismiss();
-                    String publicMessage = message == null ? "读取引擎选项失败。" : message;
+                    String publicMessage = message == null ? I18n.t(R.string.doc_tuy_chon_engine_that_bai) : message;
                     int detailAt = publicMessage.indexOf('\n');
                     if (detailAt >= 0) publicMessage = publicMessage.substring(0, detailAt);
                     new AlertDialog.Builder(host)
-                            .setTitle("引擎设置")
+                            .setTitle(I18n.t(R.string.cai_dat_engine))
                             .setMessage(publicMessage)
-                            .setPositiveButton("确定", null)
+                            .setPositiveButton(I18n.t(R.string.ok), null)
                             .show();
                 });
             }
@@ -78,7 +78,7 @@ final class EngineSettingsController {
         scroll.addView(panel);
 
         TextView scopeNote = new TextView(host);
-        scopeNote.setText("此设置适用于局面分析、重新打分，以及引擎执红/执黑（与放大镜共用同一个 925 引擎进程）");
+        scopeNote.setText(I18n.t(R.string.cai_dat_nay_ap_dung_cho));
         scopeNote.setTextSize(12);
         scopeNote.setTextColor(Color.rgb(104, 110, 106));
         scopeNote.setGravity(Gravity.CENTER_VERTICAL);
@@ -99,34 +99,34 @@ final class EngineSettingsController {
         }
         if (visibleOptionCount == 0) {
             TextView empty = new TextView(host);
-            empty.setText("引擎没有返回可显示的 UCI 选项。");
+            empty.setText(I18n.t(R.string.engine_khong_tra_ve_tuy_chon));
             empty.setPadding(host.dp(8), host.dp(12), host.dp(8), host.dp(12));
             panel.addView(empty);
         }
 
         AlertDialog dialog = new AlertDialog.Builder(host)
-                .setTitle("引擎设置")
+                .setTitle(I18n.t(R.string.cai_dat_engine))
                 .setView(scroll)
-                .setPositiveButton("保存", (d, w) -> {
+                .setPositiveButton(I18n.t(R.string.luu), (d, w) -> {
                     boolean resume = host.analysisMode;
                     if (host.manualEngine != null) host.manualEngine.stopAnalysis();
                     for (Runnable commit : commits) commit.run();
-                    host.appendLog("引擎 UCI 选项已保存。\n");
+                    host.appendLog(I18n.t(R.string.da_luu_tuy_chon_uci_cua));
                     if (resume && host.analysisMode) {
                         host.handler.postDelayed(host::startManualAnalysis, 160L);
                     }
                 })
-                .setNeutralButton("恢复默认", null)
-                .setNegativeButton("取消", null)
+                .setNeutralButton(I18n.t(R.string.khoi_phuc_mac_dinh), null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .create();
         dialog.setOnShowListener(ignored -> dialog.getButton(DialogInterface.BUTTON_NEUTRAL)
                 .setOnClickListener(v -> new AlertDialog.Builder(host)
-                        .setMessage("是否恢复引擎默认设置？")
-                        .setPositiveButton("确定", (d, w) -> {
+                        .setMessage(I18n.t(R.string.khoi_phuc_cai_dat_mac_dinh))
+                        .setPositiveButton(I18n.t(R.string.ok), (d, w) -> {
                             dialog.dismiss();
                             restoreDefaults(options);
                         })
-                        .setNegativeButton("取消", null)
+                        .setNegativeButton(I18n.t(R.string.huy), null)
                         .show()));
         dialog.show();
         if (dialog.getWindow() != null) {
@@ -142,7 +142,7 @@ final class EngineSettingsController {
         outputStepsRow.setGravity(Gravity.CENTER_VERTICAL);
         outputStepsRow.setPadding(0, host.dp(1), 0, host.dp(1));
         TextView outputStepsName = new TextView(host);
-        outputStepsName.setText("引擎输出步数（0为不限制）");
+        outputStepsName.setText(I18n.t(R.string.so_nuoc_engine_xuat_ra_0));
         outputStepsName.setTextSize(14);
         outputStepsName.setMaxLines(2);
         outputStepsName.setTextColor(host.globalBackgroundTextColor());
@@ -172,7 +172,7 @@ final class EngineSettingsController {
         latestRow.setOrientation(LinearLayout.HORIZONTAL);
         latestRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView latestName = new TextView(host);
-        latestName.setText("只显示最新深度的信息");
+        latestName.setText(I18n.t(R.string.chi_hien_thi_thong_tin_o));
         latestName.setTextSize(14);
         latestName.setTextColor(Color.rgb(30, 40, 35));
         latestRow.addView(latestName, new LinearLayout.LayoutParams(0, host.dp(38), 1f));
@@ -212,8 +212,8 @@ final class EngineSettingsController {
                 if (host.rescoreEngine != null) host.rescoreEngine.setLocalOption(option.name, value);
             }
         }
-        host.appendLog("引擎设置已恢复为引擎声明的默认值。\n");
-        Toast.makeText(host, "已恢复默认设置", Toast.LENGTH_SHORT).show();
+        host.appendLog(I18n.t(R.string.cai_dat_engine_da_duoc_khoi));
+        Toast.makeText(host, I18n.t(R.string.da_khoi_phuc_cai_dat_mac), Toast.LENGTH_SHORT).show();
         if (resume && host.analysisMode) host.handler.postDelayed(host::startManualAnalysis, 160L);
     }
 
@@ -243,28 +243,28 @@ final class EngineSettingsController {
 
     private String localizedOptionName(String raw) {
         String key = normalizeUciLabel(raw);
-        if ("threads".equals(key)) return "线程数";
-        if ("hash".equals(key)) return "哈希值";
-        if ("clearhash".equals(key)) return "清理哈希";
-        if ("multipv".equals(key)) return "主变数量";
-        if ("matethreatdepth".equals(key)) return "中规判断“杀”回合数";
-        if ("repetitionrule".equals(key)) return "棋规";
-        if ("asianrule".equals(key)) return "亚规";
-        if ("chineserule".equals(key)) return "简易中规";
-        if ("skyrule".equals(key)) return "天规";
-        if ("computerrule".equals(key)) return "象棋程序竞赛规则";
-        if ("yitianrule".equals(key)) return "弈天规则";
-        if ("allowchase".equals(key)) return "允许长捉";
-        if ("nojudgement".equals(key)) return "无规则";
-        if ("drawrule".equals(key)) return "和棋棋规";
-        if ("drawasblackwin".equals(key)) return "和棋黑胜";
-        if ("drawasredwin".equals(key)) return "和棋红胜";
-        if ("drawrepasblackwin".equals(key)) return "和棋循环黑胜";
-        if ("drawrepasredwin".equals(key)) return "和棋循环红胜";
-        if ("sixtymoverule".equals(key)) return "自然限招";
-        if ("rule60maxply".equals(key)) return "自然限招步数";
-        if ("scoretype".equals(key)) return "显示分数格式";
-        if ("evalfile".equals(key)) return "权重路径";
+        if ("threads".equals(key)) return I18n.t(R.string.so_luong);
+        if ("hash".equals(key)) return I18n.t(R.string.bo_nho_hash);
+        if ("clearhash".equals(key)) return I18n.t(R.string.xoa_hash);
+        if ("multipv".equals(key)) return I18n.t(R.string.so_bien_chinh);
+        if ("matethreatdepth".equals(key)) return I18n.t(R.string.so_luot_de_luat_trung_quoc);
+        if ("repetitionrule".equals(key)) return I18n.t(R.string.luat_co);
+        if ("asianrule".equals(key)) return I18n.t(R.string.luat_chau_a);
+        if ("chineserule".equals(key)) return I18n.t(R.string.luat_trung_quoc_gian_luoc);
+        if ("skyrule".equals(key)) return I18n.t(R.string.luat_thien);
+        if ("computerrule".equals(key)) return I18n.t(R.string.luat_thi_dau_chuong_trinh_co);
+        if ("yitianrule".equals(key)) return I18n.t(R.string.luat_dich_thien);
+        if ("allowchase".equals(key)) return I18n.t(R.string.cho_phep_duoi_dai);
+        if ("nojudgement".equals(key)) return I18n.t(R.string.khong_ap_luat);
+        if ("drawrule".equals(key)) return I18n.t(R.string.luat_hoa_co);
+        if ("drawasblackwin".equals(key)) return I18n.t(R.string.hoa_tinh_den_thang);
+        if ("drawasredwin".equals(key)) return I18n.t(R.string.hoa_tinh_do_thang);
+        if ("drawrepasblackwin".equals(key)) return I18n.t(R.string.hoa_lap_tinh_den_thang);
+        if ("drawrepasredwin".equals(key)) return I18n.t(R.string.hoa_lap_tinh_do_thang);
+        if ("sixtymoverule".equals(key)) return I18n.t(R.string.gioi_han_nuoc_tu_nhien);
+        if ("rule60maxply".equals(key)) return I18n.t(R.string.so_nuoc_gioi_han_tu_nhien);
+        if ("scoretype".equals(key)) return I18n.t(R.string.dinh_dang_hien_thi_diem);
+        if ("evalfile".equals(key)) return I18n.t(R.string.duong_dan_trong_so);
         return raw == null ? "" : raw;
     }
 
@@ -290,7 +290,7 @@ final class EngineSettingsController {
         String current = option.currentValue.length() > 0
                 ? option.currentValue : option.defaultValue;
         if (option.isButton()) {
-            Button run = host.compactButton("执行");
+            Button run = host.compactButton(I18n.t(R.string.thuc_hien));
             run.setOnClickListener(v -> executeButtonOption(option));
             row.addView(run, new LinearLayout.LayoutParams(0, host.dp(34), 0.55f));
         } else if (option.isCheck()) {
@@ -305,7 +305,7 @@ final class EngineSettingsController {
             boolean drawRuleOption = "drawrule".equals(normalizeUciLabel(option.name));
             for (String value : option.vars) {
                 displayVars.add(drawRuleOption && "none".equals(normalizeUciLabel(value))
-                        ? "无" : localizedOptionValue(value));
+                        ? I18n.t(R.string.khong_co) : localizedOptionValue(value));
             }
             spinner.setAdapter(new ArrayAdapter<String>(host,
                     android.R.layout.simple_spinner_dropdown_item, displayVars));
@@ -337,7 +337,7 @@ final class EngineSettingsController {
         host.manualEngine.executeLocalButton(option.name, new PikafishEngine.Callback() {
             @Override public void onBestMove(String bestMove, String rawInfo) {
                 host.handler.post(() -> {
-                    Toast.makeText(host, "已执行 " + localizedOptionName(option.name),
+                    Toast.makeText(host, I18n.t(R.string.da_thuc_hien) + localizedOptionName(option.name),
                             Toast.LENGTH_SHORT).show();
                     if (resume && host.analysisMode) {
                         host.handler.postDelayed(host::startManualAnalysis, 120L);
@@ -364,7 +364,7 @@ final class EngineSettingsController {
             int pv = 1;
             try { pv = Integer.parseInt(safeValue); } catch (Exception ignored) {}
             if (pv > 4) {
-                Toast.makeText(host, "二合一之后还选这么多PV，估计没位置显示了。", Toast.LENGTH_LONG).show();
+                Toast.makeText(host, I18n.t(R.string.da_gop_hai_bang_ma_con), Toast.LENGTH_LONG).show();
             }
         }
         persistUciOption(safeName, safeValue);

@@ -39,7 +39,7 @@ final class SkinCalibrationController {
         page.setBackgroundColor(activity.globalRootBackgroundColor());
 
         TextView title = new TextView(activity);
-        title.setText("动态校准 · " + selectedSkin);
+        title.setText(I18n.t(R.string.hieu_chinh_dong) + selectedSkin);
         title.setTextSize(17);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
@@ -48,7 +48,7 @@ final class SkinCalibrationController {
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(38)));
 
         TextView status = new TextView(activity);
-        status.setText("直接拖动网格/四个角点");
+        status.setText(I18n.t(R.string.keo_truc_tiep_luoi_hoac_bon));
         status.setTextSize(12);
         status.setTextColor(UiTheme.secondaryTextOnBackground(activity));
         status.setGravity(Gravity.CENTER_VERTICAL);
@@ -75,13 +75,13 @@ final class SkinCalibrationController {
                 : preview.loadSkin(activity.skinDirectory(selectedSkin),
                         activity.clamp(pieceSize, 55, 125), workingGrid[0]);
         if (!loaded) {
-            status.setText("皮肤图片不完整或无法读取：" + selectedSkin);
+            status.setText(I18n.t(R.string.anh_skin_khong_day_du_hoac) + selectedSkin);
         }
         content.addView(preview, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView calibrateSizeLabel = new TextView(activity);
-        calibrateSizeLabel.setText("棋子大小: " + activity.clamp(pieceSize, 55, 125) + "%");
+        calibrateSizeLabel.setText(I18n.t(R.string.kich_thuoc_quan) + activity.clamp(pieceSize, 55, 125) + "%");
         calibrateSizeLabel.setTextSize(12);
         calibrateSizeLabel.setTextColor(activity.globalBackgroundTextColor());
         calibrateSizeLabel.setPadding(activity.dp(2), activity.dp(6), activity.dp(2), 0);
@@ -93,7 +93,7 @@ final class SkinCalibrationController {
         calibrateSizeSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 int size = 55 + progress;
-                calibrateSizeLabel.setText("棋子大小: " + size + "%");
+                calibrateSizeLabel.setText(I18n.t(R.string.kich_thuoc_quan) + size + "%");
                 preview.setPieceSizePercent(size);
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -102,7 +102,7 @@ final class SkinCalibrationController {
         content.addView(calibrateSizeSlider, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(38)));
 
-        Button reset = activity.compactButton("恢复默认位置");
+        Button reset = activity.compactButton(I18n.t(R.string.khoi_phuc_vi_tri_mac_dinh));
         LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(36));
         resetLp.topMargin = activity.dp(6);
@@ -119,7 +119,7 @@ final class SkinCalibrationController {
         LinearLayout nudgeTop = new LinearLayout(activity);
         nudgeTop.setGravity(Gravity.CENTER);
         Button nudgeUp = activity.compactButton("↑");
-        nudgeUp.setContentDescription("向上微调所选校准点");
+        nudgeUp.setContentDescription(I18n.t(R.string.tinh_chinh_diem_hieu_chinh_da));
         nudgeTop.addView(nudgeUp, new LinearLayout.LayoutParams(activity.dp(66), activity.dp(40)));
         directionPad.addView(nudgeTop, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(42)));
@@ -129,9 +129,9 @@ final class SkinCalibrationController {
         Button nudgeLeft = activity.compactButton("←");
         Button nudgeDown = activity.compactButton("↓");
         Button nudgeRight = activity.compactButton("→");
-        nudgeLeft.setContentDescription("向左微调所选校准点");
-        nudgeDown.setContentDescription("向下微调所选校准点");
-        nudgeRight.setContentDescription("向右微调所选校准点");
+        nudgeLeft.setContentDescription(I18n.t(R.string.tinh_chinh_diem_hieu_chinh_da_2));
+        nudgeDown.setContentDescription(I18n.t(R.string.tinh_chinh_diem_hieu_chinh_da_3));
+        nudgeRight.setContentDescription(I18n.t(R.string.tinh_chinh_diem_hieu_chinh_da_4));
         nudgeBottom.addView(nudgeLeft, new LinearLayout.LayoutParams(activity.dp(66), activity.dp(40)));
         LinearLayout.LayoutParams middleNudgeLp = new LinearLayout.LayoutParams(activity.dp(66), activity.dp(40));
         middleNudgeLp.leftMargin = activity.dp(6);
@@ -147,7 +147,7 @@ final class SkinCalibrationController {
         stepPanel.setOrientation(LinearLayout.VERTICAL);
         stepPanel.setGravity(Gravity.CENTER_VERTICAL);
         TextView stepLabel = new TextView(activity);
-        stepLabel.setText("微调步长(dp)");
+        stepLabel.setText(I18n.t(R.string.buoc_tinh_chinh_dp));
         stepLabel.setGravity(Gravity.CENTER);
         stepLabel.setTextSize(11);
         stepPanel.addView(stepLabel, new LinearLayout.LayoutParams(
@@ -173,8 +173,8 @@ final class SkinCalibrationController {
 
         LinearLayout bottom = new LinearLayout(activity);
         bottom.setOrientation(LinearLayout.HORIZONTAL);
-        Button cancel = activity.compactButton("取消");
-        Button done = activity.compactButton("完成");
+        Button cancel = activity.compactButton(I18n.t(R.string.huy));
+        Button done = activity.compactButton(I18n.t(R.string.xong));
         bottom.addView(cancel, new LinearLayout.LayoutParams(0, activity.dp(42), 1f));
         LinearLayout.LayoutParams doneLp = new LinearLayout.LayoutParams(0, activity.dp(42), 1f);
         doneLp.leftMargin = activity.dp(8);
@@ -183,12 +183,12 @@ final class SkinCalibrationController {
                 ViewGroup.LayoutParams.MATCH_PARENT, activity.dp(46)));
 
         preview.setGridHandleSelectionListener(handle -> {
-            String[] names = new String[]{"左上角", "右上角", "左下角", "右下角"};
+            String[] names = new String[]{I18n.t(R.string.goc_tren_trai), I18n.t(R.string.goc_tren_phai), I18n.t(R.string.goc_duoi_trai), I18n.t(R.string.goc_duoi_phai)};
             if (handle >= 0 && handle < names.length) {
-                status.setText("已选择" + names[handle]
-                        + "；可拖动或使用方向键微调，再次点击该点可取消选择。");
+                status.setText(I18n.t(R.string.da_chon_2) + names[handle]
+                        + I18n.t(R.string.co_the_keo_hoac_dung_phim));
             } else {
-                status.setText("请点击一个黄色角点选择，或直接拖动角点/网格。");
+                status.setText(I18n.t(R.string.hay_cham_mot_diem_goc_mau));
             }
         });
         preview.startGridAdjustment(corners -> workingGrid[0] = corners);
@@ -202,7 +202,7 @@ final class SkinCalibrationController {
             else if (v == nudgeLeft) dx = -step;
             else if (v == nudgeRight) dx = step;
             if (!preview.nudgeSelectedGridHandle(dx, dy)) {
-                Toast.makeText(activity, "请先点击一个黄色校准点",
+                Toast.makeText(activity, I18n.t(R.string.hay_cham_mot_diem_hieu_chinh),
                         Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -216,7 +216,7 @@ final class SkinCalibrationController {
         reset.setOnClickListener(v -> {
             workingGrid[0] = ChessBoardView.defaultGridCorners();
             preview.setSkinGridCorners(workingGrid[0]);
-            status.setText("已恢复默认网格位置，可继续调整。");
+            status.setText(I18n.t(R.string.da_khoi_phuc_vi_tri_luoi));
         });
         cancel.setOnClickListener(v -> dialog.dismiss());
         done.setOnClickListener(v -> {

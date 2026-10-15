@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.core;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -328,7 +330,7 @@ public final class XiangqiRules {
         if (fen == null) return newBoard();
         String placement = fen.trim().split("\\s+")[0];
         String[] rows = placement.split("/");
-        if (rows.length != 10) throw new IllegalArgumentException("FEN 行数必须为 10");
+        if (rows.length != 10) throw new IllegalArgumentException(I18n.t(R.string.fen_phai_co_10_dong));
         for (int r = 0; r < 10; r++) {
             int c = 0;
             for (int i = 0; i < rows[r].length(); i++) {
@@ -336,15 +338,15 @@ public final class XiangqiRules {
                 if (Character.isDigit(ch)) {
                     int n = ch - '0';
                     for (int k = 0; k < n; k++) {
-                        if (c >= 9) throw new IllegalArgumentException("FEN 列数越界");
+                        if (c >= 9) throw new IllegalArgumentException(I18n.t(R.string.so_cot_fen_vuot_bien));
                         board[r][c++] = ' ';
                     }
                 } else {
-                    if (c >= 9 || "rnbakcpRNBAKCP".indexOf(ch) < 0) throw new IllegalArgumentException("FEN 棋子非法：" + ch);
+                    if (c >= 9 || "rnbakcpRNBAKCP".indexOf(ch) < 0) throw new IllegalArgumentException(I18n.t(R.string.quan_trong_fen_khong_hop_le) + ch);
                     board[r][c++] = ch;
                 }
             }
-            if (c != 9) throw new IllegalArgumentException("FEN 第 " + (r + 1) + " 行列数不是 9");
+            if (c != 9) throw new IllegalArgumentException(I18n.t(R.string.fen_dong) + (r + 1) + I18n.t(R.string.khong_du_9_cot));
         }
         return board;
     }
@@ -357,17 +359,17 @@ public final class XiangqiRules {
 
     public static String pieceName(char p) {
         switch (p) {
-            case 'r': case 'R': return "车";
-            case 'n': case 'N': return "马";
-            case 'b': return "象";
-            case 'B': return "相";
-            case 'a': return "士";
-            case 'A': return "仕";
-            case 'k': return "将";
-            case 'K': return "帅";
-            case 'c': case 'C': return "炮";
-            case 'p': return "卒";
-            case 'P': return "兵";
+            case 'r': case 'R': return I18n.t(R.string.piece_rook);
+            case 'n': case 'N': return I18n.t(R.string.piece_horse);
+            case 'b': return I18n.t(R.string.piece_elephant_black);
+            case 'B': return I18n.t(R.string.piece_elephant_red);
+            case 'a': return I18n.t(R.string.piece_advisor_black);
+            case 'A': return I18n.t(R.string.piece_advisor_red);
+            case 'k': return I18n.t(R.string.piece_king_black);
+            case 'K': return I18n.t(R.string.piece_king_red);
+            case 'c': case 'C': return I18n.t(R.string.piece_cannon);
+            case 'p': return I18n.t(R.string.piece_pawn_black);
+            case 'P': return I18n.t(R.string.piece_pawn_red);
             default: return "";
         }
     }

@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.storage;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import com.tyl.xiangqi.ndxq.core.PgnManualUtils;
 import com.tyl.xiangqi.ndxq.core.XqfManualUtils;
 import com.tyl.xiangqi.ndxq.core.XiangqiRules;
@@ -98,8 +100,8 @@ public final class RecentGameStore {
         try { sortKey = Long.parseLong(stamp); }
         catch (Exception ignored) { sortKey = file.lastModified(); }
         int turns = readTurnCount(file);
-        String line = parts[1] + " " + parts[2] + " " + parts[3] + "  " + displayStamp
-                + (turns > 0 ? "  " + turns + "回合" : "");
+        String line = parts[1] + " " + I18n.recentResult(parts[2]) + " " + parts[3] + "  " + displayStamp
+                + (turns > 0 ? "  " + turns + I18n.t(R.string.luot_2) : "");
         return new Record(file, line, parts[2], sortKey, turns);
     }
 

@@ -58,7 +58,7 @@ final class ManualMoveListView extends ListView {
         @Override public View getView(int position, View recycled, ViewGroup parent) {
             if (position == 0) {
                 TextView start = recycled instanceof TextView ? (TextView) recycled
-                        : host.manualMoveRow("0. 初始局面", false);
+                        : host.manualMoveRow(I18n.t(R.string.s_0_the_co_ban_dau), false);
                 if (!combined) enableWrapping(start);
                 start.setLayoutParams(new android.widget.AbsListView.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -111,7 +111,7 @@ final class ManualMoveListView extends ListView {
     private void bind(CornerBadgeMoveView cell, int index) {
         boolean exists = index < host.readableMoves.size();
         boolean selected = exists && host.currentPly == index + 1;
-        String text = exists ? host.readableMoves.get(index) : "";
+        String text = exists ? I18n.notation(host.readableMoves.get(index)) : "";
         if (exists && (index & 1) == 0) text = (index / 2 + 1) + ". " + text;
         cell.setText(text);
         style(cell, selected);

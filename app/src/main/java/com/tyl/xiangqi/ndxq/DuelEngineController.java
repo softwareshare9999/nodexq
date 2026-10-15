@@ -54,7 +54,7 @@ final class DuelEngineController {
         final String positionKey = host.currentPositionKey();
         final boolean redToMove = host.boardView.isRedToMove();
         host.updateQingyunDrawRule();
-        host.appendLog("[" + difficultyName + "] " + profile.limit.goCommand() + " 开始。\n");
+        host.appendLog("[" + difficultyName + "] " + profile.limit.goCommand() + I18n.t(R.string.bat_dau));
 
         host.gameEngine.requestBestMoveWithInfo(host.baseFen, host.movesUpToCurrentPly(),
                 profile.limit, new PikafishEngine.AnalysisCallback() {
@@ -82,7 +82,7 @@ final class DuelEngineController {
                             host.updatePlayerLabels();
                             String step = host.normalizeStep(bestMove);
                             if (step.length() < 4) {
-                                host.fallbackLegalMove(difficultyName + "未返回有效着法");
+                                host.fallbackLegalMove(difficultyName + I18n.t(R.string.khong_tra_ve_nuoc_di_hop));
                                 return;
                             }
                             Integer score = host.latestGameInfo == null
@@ -100,8 +100,8 @@ final class DuelEngineController {
                             host.autoMoveInProgress = false;
                             host.engineThinking = false;
                             host.updatePlayerLabels();
-                            host.appendLog("[" + difficultyName + "失败] " + message + "\n");
-                            host.fallbackLegalMove(difficultyName + "引擎占位回退");
+                            host.appendLog("[" + difficultyName + I18n.t(R.string.that_bai) + message + "\n");
+                            host.fallbackLegalMove(difficultyName + I18n.t(R.string.dung_nuoc_du_phong));
                         });
                     }
                 });
@@ -131,14 +131,14 @@ final class DuelEngineController {
             if (choices.isEmpty()) return false;
             ObkBook.Candidate selected = choices.get(openingRandom.nextInt(choices.size()));
             Move move = Move.fromEngineStep(selected.move);
-            host.appendLog("[开局库随机] " + difficultyName + " 从 " + choices.size()
-                    + " 个合法候选中选择 " + selected.move + "。\n");
+            host.appendLog(I18n.t(R.string.khai_cuoc_ngau_nhien) + difficultyName + I18n.t(R.string.chon_trong) + choices.size()
+                    + I18n.t(R.string.ung_vien_hop_le) + selected.move + I18n.t(R.string.punct_period_newline));
             host.pendingMoveScoreRed = host.lastKnownScore();
             host.pendingMoveMatePly = host.lastKnownMatePly();
             if (host.boardView.playMove(move)) return true;
-            host.appendLog("[开局库] 随机着法不合法，转入引擎。\n");
+            host.appendLog(I18n.t(R.string.thu_vien_khai_cuoc_nuoc_ngau));
         } catch (Exception e) {
-            host.appendLog("[开局库] 查询失败：" + e.getMessage() + "。\n");
+            host.appendLog(I18n.t(R.string.thu_vien_khai_cuoc_tra_cuu) + e.getMessage() + I18n.t(R.string.punct_period_newline));
         }
         return false;
     }

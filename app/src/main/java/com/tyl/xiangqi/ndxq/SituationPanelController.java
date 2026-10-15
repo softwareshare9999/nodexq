@@ -84,7 +84,7 @@ final class SituationPanelController {
         actionRow.setOrientation(LinearLayout.HORIZONTAL);
         actionRow.setGravity(Gravity.CENTER_VERTICAL);
         if (data.rescoring) {
-            Button stop = activity.compactButton("停止");
+            Button stop = activity.compactButton(I18n.t(R.string.dung));
             stop.setOnClickListener(v -> actions.stopRescore());
             actionRow.addView(stop, new LinearLayout.LayoutParams(activity.dp(48), activity.dp(28)));
             rescoreProgress = new TextView(activity);
@@ -101,16 +101,16 @@ final class SituationPanelController {
             actionRow.addView(rescoreProgress, progressLp);
         } else {
             rescoreProgress = null;
-            Button rescore = activity.surfaceActionButton("重新打分");
+            Button rescore = activity.surfaceActionButton(I18n.t(R.string.cham_diem_lai));
             rescore.setOnClickListener(v -> actions.showRescoreOptions());
             actionRow.addView(rescore, new LinearLayout.LayoutParams(activity.dp(66), activity.dp(28)));
-            reportButton = activity.surfaceActionButton("报告");
+            reportButton = activity.surfaceActionButton(I18n.t(R.string.bao_cao));
             reportButton.setOnClickListener(v -> actions.showGameReport());
             setReportAvailable(data.reportComplete);
             LinearLayout.LayoutParams reportLp = new LinearLayout.LayoutParams(activity.dp(48), activity.dp(28));
             reportLp.leftMargin = activity.dp(4);
             actionRow.addView(reportButton, reportLp);
-            Button correction = activity.surfaceActionButton("错");
+            Button correction = activity.surfaceActionButton(I18n.t(R.string.sai));
             correction.setEnabled(data.correctionEnabled);
             correction.setOnClickListener(v -> actions.openCorrectionBook());
             LinearLayout.LayoutParams correctionLp = new LinearLayout.LayoutParams(activity.dp(40), activity.dp(28));

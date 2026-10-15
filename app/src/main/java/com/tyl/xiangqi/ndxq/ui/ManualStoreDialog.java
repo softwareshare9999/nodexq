@@ -1,5 +1,7 @@
 package com.tyl.xiangqi.ndxq.ui;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
@@ -33,13 +35,13 @@ public final class ManualStoreDialog {
             box.addView(formatRow(activity, labels[i], selected), new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 42)));
         }
-        new AlertDialog.Builder(activity).setTitle("存储棋谱").setView(box)
-                .setPositiveButton("选择路径", (dialog, which) -> {
+        new AlertDialog.Builder(activity).setTitle(I18n.t(R.string.luu_bien_ban_2)).setView(box)
+                .setPositiveButton(I18n.t(R.string.chon_duong_dan), (dialog, which) -> {
                     int selected = 0;
                     for (int i = 0; i < radios.length; i++) if (radios[i].isChecked()) selected = i;
                     listener.onSelected(selected);
                 })
-                .setNegativeButton("取消", null).show();
+                .setNegativeButton(I18n.t(R.string.huy), null).show();
     }
 
     private static LinearLayout formatRow(Activity activity, String label, RadioButton radio) {

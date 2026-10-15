@@ -147,7 +147,7 @@ final class DifficultyPreferences {
     String displayName(int difficultyIndex) {
         int index = clamp(difficultyIndex, 0, difficulties.length - 1);
         String builtIn = difficulties[index].name;
-        if (builtIn == null || builtIn.trim().isEmpty()) return "难度" + (index + 1);
+        if (builtIn == null || builtIn.trim().isEmpty()) return I18n.t(R.string.do_kho) + (index + 1);
         if (index == difficulties.length - 1) return builtIn;
         String custom = preferences.getString(nameKey(index), "");
         custom = custom == null ? "" : custom.trim();

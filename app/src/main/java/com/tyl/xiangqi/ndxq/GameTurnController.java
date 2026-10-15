@@ -23,18 +23,18 @@ final class GameTurnController {
         if (host.currentPly != host.engineMoves.size()) return;
         if (host.evaluationMode && host.currentPly / 2 < 25) return;
         if (host.selfAnalysisMode) {
-            Toast.makeText(host, "自主分析模式下无需提和", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.che_do_tu_phan_tich_khong), Toast.LENGTH_SHORT).show();
             return;
         }
         if (host.autoMoveInProgress || host.engineThinking || host.drawOfferInProgress) {
-            Toast.makeText(host, "请等待当前引擎操作结束", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.hay_cho_thao_tac_engine_hien), Toast.LENGTH_SHORT).show();
             return;
         }
         new AlertDialog.Builder(host)
-                .setTitle("提和")
-                .setMessage("确定要提和吗？")
-                .setPositiveButton("确认", (d, w) -> startDrawOffer())
-                .setNegativeButton("取消", null)
+                .setTitle(I18n.t(R.string.cau_hoa))
+                .setMessage(I18n.t(R.string.ban_chac_chan_muon_cau_hoa))
+                .setPositiveButton(I18n.t(R.string.xac_nhan), (d, w) -> startDrawOffer())
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show();
     }
 
@@ -58,7 +58,7 @@ final class GameTurnController {
         host.drawEngine.setSessionOption("Threads", "8");
         host.drawEngine.setSessionOption("MultiPV", "1");
         host.drawEngine.setSessionOption("UCI_ShowWDL", "true");
-        host.appendLog("玩家提和：使用 8 线程思考 2 秒。\n");
+        host.appendLog(I18n.t(R.string.nguoi_choi_cau_hoa_dung_8));
         host.showDrawAnalysisDialog();
         host.drawEngine.requestBestMoveWithInfo(host.baseFen, host.movesUpToCurrentPly(),
                 PikafishEngine.SearchLimit.movetime(2000),
@@ -78,14 +78,14 @@ final class GameTurnController {
                                     ? MainActivity.SITUATION_MATE_LIMIT
                                     : host.redScoreFromInfo(latest[0], redToMove);
                             int computerScore = host.enginePlaysRed ? redScore : -redScore;
-                            host.appendLog("提和评估：电脑视角 " + computerScore + " 分。\n");
+                            host.appendLog(I18n.t(R.string.danh_gia_cau_hoa_theo_goc) + computerScore + I18n.t(R.string.diem));
                             if (computerScore <= 200) {
-                                host.finishGame("同意和棋", GameEndType.AGREED_DRAW);
+                                host.finishGame(I18n.t(R.string.dong_y_hoa), GameEndType.AGREED_DRAW);
                             } else {
                                 new AlertDialog.Builder(host)
-                                        .setTitle("提和")
-                                        .setMessage("电脑认为目前有优势！")
-                                        .setPositiveButton("确定", null)
+                                        .setTitle(I18n.t(R.string.cau_hoa))
+                                        .setMessage(I18n.t(R.string.may_cho_rang_minh_dang_co))
+                                        .setPositiveButton(I18n.t(R.string.ok), null)
                                         .show();
                                 if (resumeAnalysis && host.analysisMode) {
                                     host.handler.postDelayed(host::startManualAnalysis, 120L);
@@ -101,11 +101,11 @@ final class GameTurnController {
                             host.drawOfferInProgress = false;
                             host.dismissDrawAnalysisDialog();
                             host.refreshBoardInputState();
-                            host.appendLog("提和评估失败：" + message + "\n");
+                            host.appendLog(I18n.t(R.string.danh_gia_cau_hoa_that_bai) + message + "\n");
                             new AlertDialog.Builder(host)
-                                    .setTitle("提和")
-                                    .setMessage("电脑认为目前有优势！")
-                                    .setPositiveButton("确定", null)
+                                    .setTitle(I18n.t(R.string.cau_hoa))
+                                    .setMessage(I18n.t(R.string.may_cho_rang_minh_dang_co))
+                                    .setPositiveButton(I18n.t(R.string.ok), null)
                                     .show();
                             if (resumeAnalysis && host.analysisMode) {
                                 host.handler.postDelayed(host::startManualAnalysis, 120L);
@@ -119,23 +119,23 @@ final class GameTurnController {
         if (host.boardView == null || host.gameOver || host.completedDuelGame || host.isRescoring) return;
         if (host.evaluationMode && host.currentPly / 2 < 5) return;
         if (host.selfAnalysisMode) {
-            Toast.makeText(host, "自主分析模式下无需认输", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.che_do_tu_phan_tich_khong_2), Toast.LENGTH_SHORT).show();
             return;
         }
         final int generation = host.operationGeneration;
         new AlertDialog.Builder(host)
-                .setTitle("认输")
-                .setMessage("确定要认输吗？")
-                .setPositiveButton("确认", (d, w) -> {
+                .setTitle(I18n.t(R.string.xin_thua))
+                .setMessage(I18n.t(R.string.ban_chac_chan_muon_xin_thua))
+                .setPositiveButton(I18n.t(R.string.xac_nhan), (d, w) -> {
                     if (generation != host.operationGeneration || !host.gameScreenVisible
                             || host.selfAnalysisMode || host.gameOver || host.completedDuelGame
                             || host.boardView == null || host.boardView.isEditMode()
                             || host.isRescoring) return;
                     boolean redWins = host.enginePlaysRed;
-                    host.finishGame(redWins ? "黑方认输，红方胜了" : "红方认输，黑方胜了",
+                    host.finishGame(redWins ? I18n.t(R.string.ben_den_xin_thua_ben_do) : I18n.t(R.string.ben_do_xin_thua_ben_den),
                             redWins ? GameEndType.RED_WIN : GameEndType.BLACK_WIN);
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .show();
     }
 
@@ -155,7 +155,7 @@ final class GameTurnController {
         if (host.boardView == null || host.boardView.isEditMode()
                 || host.completedDuelGame || host.gameOver || host.isRescoring) return;
         if (host.currentPly <= 0 || host.engineMoves.isEmpty()) {
-            Toast.makeText(host, "当前没有可悔的棋", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.hien_khong_co_nuoc_nao_de), Toast.LENGTH_SHORT).show();
             return;
         }
         int target = -1;
@@ -171,15 +171,15 @@ final class GameTurnController {
             target = 0;
         }
         if (target < 0) {
-            Toast.makeText(host, "当前没有更早的玩家回合", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.hien_khong_co_luot_nguoi_choi), Toast.LENGTH_SHORT).show();
             return;
         }
         if (hasBranchesAtOrAfter(target)) {
             final int undoTarget = target;
             new AlertDialog.Builder(host)
-                    .setMessage("悔棋会删除之后所有衍生分支，是否悔棋？")
-                    .setPositiveButton("确定", (d, w) -> executeUndoTo(undoTarget))
-                    .setNegativeButton("取消", null)
+                    .setMessage(I18n.t(R.string.di_lai_se_xoa_moi_nhanh))
+                    .setPositiveButton(I18n.t(R.string.ok), (d, w) -> executeUndoTo(undoTarget))
+                    .setNegativeButton(I18n.t(R.string.huy), null)
                     .show();
             return;
         }
@@ -221,7 +221,7 @@ final class GameTurnController {
         host.sixtyMoveDrawArmedPly = host.computeNoCaptureMoveCountAtPly(host.currentPly) == 119
                 ? host.currentPly + 1 : -1;
         host.persistCurrentSession();
-        host.appendLog("悔棋：已回退到第 " + target + " 手后的玩家回合，后续棋谱已删除。\n");
+        host.appendLog(I18n.t(R.string.di_lai_da_lui_ve_luot) + target + I18n.t(R.string.phan_bien_ban_phia_sau_da));
         if (!host.selfAnalysisMode && !host.evaluationNavigationLocked
                 && host.boardView.isRedToMove() == host.enginePlaysRed) {
             host.handler.postDelayed(host::maybeAutoMove, 220L);
