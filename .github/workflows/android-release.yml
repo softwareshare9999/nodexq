@@ -53,6 +53,8 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: NodeXQ ${{ inputs.tag != '' && inputs.tag || github.ref_name }}
           body: |
+            **Cập nhật:** Bản APK này dùng khóa ký khác bản đang cài, nên hãy gỡ cài đặt NodeXQ cũ rồi cài lại APK bên dưới để lên bản mới (biên bản và cài đặt trong thư mục `nodexq` trên máy vẫn còn). Sau khi cài, mở mục Giới thiệu để kiểm tra đúng số phiên bản.
+
             Android APK (arm64-v8a, Android 6.0+). Download the .apk below on your phone and open it to install
             (allow "Install unknown apps" for your browser/file manager when prompted).
           files: ${{ steps.apk.outputs.name }}
