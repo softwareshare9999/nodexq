@@ -59,8 +59,8 @@ final class CustomOpeningController {
         content.setPadding(host.dp(14), host.dp(8), host.dp(14), host.dp(12));
         ScrollView scroll = new ScrollView(host);
         scroll.addView(content);
-        AlertDialog dialog = new AlertDialog.Builder(host).setTitle("自定义开局")
-                .setView(scroll).setNegativeButton("关闭", null).create();
+        AlertDialog dialog = new AlertDialog.Builder(host).setTitle(I18n.t(R.string.khai_cuoc_tuy_chinh))
+                .setView(scroll).setNegativeButton(I18n.t(R.string.dong), null).create();
         if (resume != null) {
             Button resumeButton = button(resumeLabel);
             resumeButton.setOnClickListener(view -> {
@@ -71,13 +71,13 @@ final class CustomOpeningController {
         }
         if (positions.isEmpty()) {
             TextView empty = new TextView(host);
-            empty.setText("还没有保存的局面");
+            empty.setText(I18n.t(R.string.chua_co_the_co_da_luu));
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(0, host.dp(16), 0, host.dp(12));
             content.addView(empty);
         }
         Runnable reopen = () -> showPicker(start, resume, resumeLabel);
-        Button add = button("新建局面");
+        Button add = button(I18n.t(R.string.tao_the_co_moi));
         add.setTextColor(host.highlightTextColor());
         host.setRoundedBackground(add, host.highlightColor(), 8, android.graphics.Color.TRANSPARENT);
         add.setOnClickListener(view -> {
@@ -96,16 +96,17 @@ final class CustomOpeningController {
                 start.fromFen(position.fen);
             });
             row.addView(item, new LinearLayout.LayoutParams(0, -2, 1f));
-            Button edit = button("编辑");
+            Button edit = button(I18n.t(R.string.sua));
             edit.setOnClickListener(view -> {
                 dialog.dismiss();
                 showEditor(position, reopen);
             });
             row.addView(edit, new LinearLayout.LayoutParams(-2, -2));
-            Button delete = button("删除");
+            Button delete = button(I18n.t(R.string.xoa));
             delete.setOnClickListener(view -> new AlertDialog.Builder(host)
-                    .setMessage("删除局面「" + position.name + "」？")
-                    .setNegativeButton("取消", null).setPositiveButton("删除", (confirm, which) -> {
+                    .setMessage(I18n.t(R.string.xoa_the_co_ten, position.name))
+                    .setNegativeButton(I18n.t(R.string.huy), null)
+                    .setPositiveButton(I18n.t(R.string.xoa), (confirm, which) -> {
                         List<Position> updated = readPositions();
                         int index = indexOf(updated, position.id);
                         if (index >= 0) updated.remove(index);
@@ -121,7 +122,7 @@ final class CustomOpeningController {
 
     private void showEditor(Position existing, Runnable reopen) {
         Dialog dialog = new Dialog(host);
-        dialog.setTitle(existing == null ? "新建局面" : "编辑局面");
+        dialog.setTitle(existing == null ? I18n.t(R.string.tao_the_co_moi) : I18n.t(R.string.sua_the_co));
         ScrollView scroll = new ScrollView(host);
         scroll.setFillViewport(true);
         LinearLayout content = column();
@@ -140,7 +141,8 @@ final class CustomOpeningController {
                     }
                     String error = OpeningPositionValidator.validateForPlay(board.copyBoard(), board.isRedToMove());
                     if (error != null) {
-                        new AlertDialog.Builder(host).setMessage(error).setPositiveButton("确认", null).show();
+                        new AlertDialog.Builder(host).setMessage(error)
+                                .setPositiveButton(I18n.t(R.string.xac_nhan), null).show();
                         return;
                     }
                     showNameDialog(existing, board.getFen(), dialog);
@@ -167,23 +169,24 @@ final class CustomOpeningController {
     private void showNameDialog(Position existing, String fen, Dialog editor) {
         EditText name = new EditText(host);
         name.setSingleLine(true);
-        name.setHint("局面名称");
+        name.setHint(I18n.t(R.string.ten_the_co));
         name.setFilters(new InputFilter[]{new InputFilter.LengthFilter(50)});
         if (existing != null) name.setText(existing.name);
-        AlertDialog naming = new AlertDialog.Builder(host).setTitle("保存局面")
-                .setView(name).setNegativeButton("取消", null).setPositiveButton("保存", null).create();
+        AlertDialog naming = new AlertDialog.Builder(host).setTitle(I18n.t(R.string.luu_the_co))
+                .setView(name).setNegativeButton(I18n.t(R.string.huy), null)
+                .setPositiveButton(I18n.t(R.string.luu), null).create();
         naming.setOnShowListener(ignored -> naming.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(view -> {
                     String title = name.getText().toString().trim();
                     if (title.isEmpty()) {
-                        name.setError("请输入局面名称");
+                        name.setError(I18n.t(R.string.nhap_ten_the_co));
                         return;
                     }
                     List<Position> positions = readPositions();
                     String id = existing == null ? UUID.randomUUID().toString() : existing.id;
                     for (Position other : positions) {
                         if (!other.id.equals(id) && title.equals(other.name)) {
-                            name.setError("已有同名局面");
+                            name.setError(I18n.t(R.string.da_co_the_co_cung_ten));
                             return;
                         }
                     }
@@ -199,8 +202,9 @@ final class CustomOpeningController {
     }
 
     private void showClipboardMenu(ChessBoardView board, ManualEditorController editor) {
-        new AlertDialog.Builder(host).setItems(new String[]{"复制局面", "粘贴局面"}, (dialog, which) -> {
-            if (which == 0) host.copyToClipboard("局面 FEN", board.getFen());
+        new AlertDialog.Builder(host).setItems(new String[]{
+                I18n.t(R.string.sao_chep_the_co), I18n.t(R.string.dan_the_co)}, (dialog, which) -> {
+            if (which == 0) host.copyToClipboard(I18n.t(R.string.the_co_fen), board.getFen());
             else pastePosition(board, editor);
         }).show();
     }
@@ -209,7 +213,7 @@ final class CustomOpeningController {
         ClipboardManager clipboard = (ClipboardManager) host.getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData data = clipboard == null ? null : clipboard.getPrimaryClip();
         if (data == null || data.getItemCount() == 0 || data.getItemAt(0).getText() == null) {
-            toast("剪贴板中没有局面 FEN");
+            toast(I18n.t(R.string.clipboard_khong_co_fen));
             return;
         }
         String text = data.getItemAt(0).getText().toString().trim();
@@ -227,7 +231,7 @@ final class CustomOpeningController {
             board.setBoardFromFen(fullFen);
             editor.onBoardChanged();
         } catch (IllegalArgumentException error) {
-            toast("剪贴板中的局面 FEN 格式不正确");
+            toast(I18n.t(R.string.fen_the_co_khong_hop_le));
         }
     }
 
@@ -246,7 +250,7 @@ final class CustomOpeningController {
                 }
             }
         } catch (JSONException error) {
-            host.appendLog("无法读取自定义局面：" + error.getMessage() + "。\n");
+            host.appendLog(I18n.t(R.string.doc_the_co_tuy_chinh_that_bai) + error.getMessage() + ".\n");
         }
         return positions;
     }

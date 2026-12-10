@@ -1,5 +1,8 @@
 package com.tyl.xiangqi.ndxq.book;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
+
 import android.os.SystemClock;
 
 import java.io.ByteArrayOutputStream;
@@ -15,6 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 final class CloudBook {
+    static final String BOOK_NAME = "云库";
     private static final String ENDPOINT = "http://www.chessdb.cn/chessdb.php";
     private static final Pattern FIELD = Pattern.compile("(?:^|,)([a-z]+):");
 
@@ -28,15 +32,15 @@ final class CloudBook {
         connection.setReadTimeout(850);
         try {
             if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
-                throw new IOException("云库服务暂不可用");
+                throw new IOException(I18n.t(R.string.dam_may_tam_khong_dung));
             }
             try (InputStream in = connection.getInputStream();
                  ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 byte[] buffer = new byte[4096];
                 int count;
                 while ((count = in.read(buffer)) != -1) {
-                    if (SystemClock.elapsedRealtime() > deadline) throw new IOException("云库查询超时");
-                    if (out.size() + count > 128 * 1024) throw new IOException("云库响应过大");
+                    if (SystemClock.elapsedRealtime() > deadline) throw new IOException(I18n.t(R.string.dam_may_tra_cuu_qua_thoi_gian));
+                    if (out.size() + count > 128 * 1024) throw new IOException(I18n.t(R.string.dam_may_phan_hoi_qua_lon));
                     out.write(buffer, 0, count);
                 }
                 return parse(new String(out.toByteArray(), StandardCharsets.UTF_8).trim());
@@ -78,10 +82,10 @@ final class CloudBook {
                 }
             }
             if (step.matches("[a-i][0-9][a-i][0-9]")) {
-                result.add(new BookMove(step, score, winRate, note, "云库"));
+                result.add(new BookMove(step, score, winRate, note, BOOK_NAME));
             }
         }
-        if (result.isEmpty()) throw new IOException("云库未返回有效数据");
+        if (result.isEmpty()) throw new IOException(I18n.t(R.string.dam_may_khong_tra_ve_du_lieu));
         return result;
     }
 }

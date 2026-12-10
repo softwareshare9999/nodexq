@@ -190,7 +190,8 @@ final class ComputerSideController {
             if (bookMove != null) {
                 cancelImmediateRequest();
                 host.computerSideThinking = false;
-                host.engineContent = "开局库：" + bookMove.bookName + "  "
+                host.engineContent = I18n.t(R.string.khai_cuoc_nguon)
+                        + OpeningBookController.displayName(bookMove.bookName) + "  "
                         + ChineseNotation.translate(board.copyBoard(), bookMove.step, false);
                 host.refreshEngineContentText();
                 host.refreshBoardInputState();

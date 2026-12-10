@@ -1,5 +1,8 @@
 package com.tyl.xiangqi.ndxq.book;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
+
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -114,11 +117,11 @@ final class LocalBooks implements AutoCloseable {
         }
         if (name == null) name = uri.getLastPathSegment();
         if (!isImportName(name)) {
-            throw new IOException("请选择 .obk 或 .xqb 文件");
+            throw new IOException(I18n.t(R.string.chi_chon_obk_xqb));
         }
         File target = new File(importDirectory, name);
         try (InputStream in = context.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("无法打开所选文件");
+            if (in == null) throw new IOException(I18n.t(R.string.khong_mo_duoc_tep_da_chon));
             copyAndInstall(in, target, true);
         }
         closeImported(target);
@@ -126,10 +129,10 @@ final class LocalBooks implements AutoCloseable {
     }
 
     void deleteImported(String name) throws IOException {
-        if (!isImportName(name)) throw new IOException("只能删除导入的开局库");
+        if (!isImportName(name)) throw new IOException(I18n.t(R.string.chi_xoa_thu_vien_da_nhap));
         File file = new File(importDirectory, name);
         closeImported(file);
-        if (file.exists() && !file.delete()) throw new IOException("无法删除所选开局库");
+        if (file.exists() && !file.delete()) throw new IOException(I18n.t(R.string.khong_xoa_duoc_thu_vien_da_chon));
     }
 
     private void closeImported(File file) {
@@ -163,7 +166,7 @@ final class LocalBooks implements AutoCloseable {
 
     private static void copyAndInstall(InputStream in, File target, boolean validate) throws Exception {
         File directory = target.getParentFile();
-        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("无法创建开局库目录");
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException(I18n.t(R.string.khong_tao_duoc_thu_muc_khai_cuoc));
         File pending = File.createTempFile("book-", ".tmp", directory);
         try {
             try (FileOutputStream out = new FileOutputStream(pending)) {

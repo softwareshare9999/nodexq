@@ -69,15 +69,15 @@ final class OpeningBookPanel {
         bookTextColor = UiTheme.textForColor(background);
         root.setBackgroundColor(background);
         LinearLayout sources = new LinearLayout(host);
-        localTab = host.tabText("本地开局库");
-        cloudTab = host.tabText("云库");
+        localTab = host.tabText(I18n.t(R.string.thu_vien_khai_cuoc_cuc_bo));
+        cloudTab = host.tabText(I18n.t(R.string.thu_vien_dam_may));
         sources.addView(localTab, new LinearLayout.LayoutParams(0, host.dp(32), 1f));
         sources.addView(cloudTab, new LinearLayout.LayoutParams(0, host.dp(32), 1f));
         localTab.setOnClickListener(view -> select(Source.LOCAL));
         cloudTab.setOnClickListener(view -> select(Source.CLOUD));
         root.addView(sources);
         editButton = new Button(host);
-        editButton.setText("修改本局面不同招法的选取概率");
+        editButton.setText(I18n.t(R.string.sua_xac_suat_chon_tung_nuoc));
         editButton.setTextSize(12);
         editButton.setTextColor(bookTextColor);
         editButton.setBackgroundTintList(null);
@@ -175,18 +175,18 @@ final class OpeningBookPanel {
         editButton.setAlpha(canEdit ? 1f : 0.75f);
         table.removeAllViews();
         if (!controller.enabled(selectedSource)) {
-            TextView disabled = bookLabel("此开局库未启用，点此打开开局库设置");
+            TextView disabled = bookLabel(I18n.t(R.string.thu_vien_chua_bat_mo_cai_dat));
             disabled.setOnClickListener(view -> showSettings());
             table.addView(disabled);
             return;
         }
         Result selected = selectedSource == Source.LOCAL ? local : cloud;
         if (selected == null) {
-            table.addView(bookLabel("正在查询开局库…"));
+            table.addView(bookLabel(I18n.t(R.string.dang_tra_cuu_thu_vien_khai_cuoc)));
             return;
         }
         if (selected.failed) {
-            TextView retry = bookLabel("查询失败，点此重试");
+            TextView retry = bookLabel(I18n.t(R.string.tra_cuu_that_bai_cham_thu_lai));
             retry.setOnClickListener(view -> {
                 controller.retry(selectedSource, fen);
                 requestResults(selectedSource == Source.LOCAL, selectedSource == Source.CLOUD);
@@ -195,19 +195,20 @@ final class OpeningBookPanel {
             return;
         }
         if (selected.moves.isEmpty()) {
-            table.addView(bookLabel("当前局面没有库招"));
+            table.addView(bookLabel(I18n.t(R.string.the_co_khong_co_nuoc_trong_thu_vien)));
             return;
         }
         if (!host.selfAnalysisMode && !controller.isWithinDuelBookLimit()) {
-            table.addView(bookLabel("本局已超出难度的用库回合，以下为用库时的选取概率。"));
+            table.addView(bookLabel(I18n.t(R.string.vuot_so_hiep_dung_thu_vien)));
         }
         if (selectedSource == Source.LOCAL && controller.localSelection().isEmpty()) {
-            table.addView(bookLabel("同招优先取导入库，多个导入库按文件名排序。同招共享概率。"));
+            table.addView(bookLabel(I18n.t(R.string.nuoc_trung_uu_tien_thu_vien_da_nhap)));
         }
         if (loaded && (local.failed || cloud.failed)) {
-            table.addView(bookLabel("另一来源查询失败，概率按当前可用招法计算。"));
+            table.addView(bookLabel(I18n.t(R.string.nguon_kia_tra_cuu_that_bai)));
         }
-        table.addView(row("招法", "分数", "注释", "概率", true));
+        table.addView(row(I18n.t(R.string.nuoc_di), I18n.t(R.string.diem_so),
+                I18n.t(R.string.ghi_chu), I18n.t(R.string.xac_suat), true));
         int[] values = controller.distribution(fen, pool, strategy);
         Map<String, Integer> byStep = new HashMap<>();
         for (int i = 0; i < pool.size(); i++) byStep.put(pool.get(i).step, values[i]);
@@ -216,7 +217,7 @@ final class OpeningBookPanel {
         for (BookMove entry : selected.moves) {
             if (!seen.add(entry.bookName + "/" + entry.step)) continue;
             String note = entry.note.isEmpty() ? "—" : entry.note;
-            if (selectedSource == Source.LOCAL) note = entry.bookName + "\n" + note;
+            if (selectedSource == Source.LOCAL) note = displayName(entry.bookName) + "\n" + note;
             Integer probability = byStep.get(entry.step);
             String notation = ChineseNotation.translate(board, entry.step, false);
             String score = entry.score == null ? (selectedSource == Source.CLOUD ? "??" : "—")
@@ -281,19 +282,19 @@ final class OpeningBookPanel {
     void showSettings() {
         LinearLayout form = column();
         form.setPadding(host.dp(16), host.dp(8), host.dp(16), host.dp(8));
-        form.addView(label("该设置影响评测，自选，分析模式时使用的开局库。"));
+        form.addView(label(I18n.t(R.string.thiet_lap_anh_huong_thu_vien_khai_cuoc)));
         CheckBox local = new CheckBox(host);
-        local.setText("使用本地开局库（含内置）");
+        local.setText(I18n.t(R.string.dung_thu_vien_khai_cuoc_cuc_bo));
         local.setChecked(controller.enabled(Source.LOCAL));
         form.addView(local);
-        form.addView(label("查询的本地库"));
+        form.addView(label(I18n.t(R.string.thu_vien_cuc_bo_tra_cuu)));
         Spinner book = new Spinner(host);
         ArrayAdapter<String> bookAdapter = new ArrayAdapter<>(host, android.R.layout.simple_spinner_item);
         bookAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         book.setAdapter(bookAdapter);
         form.addView(book);
         Button manage = new Button(host);
-        manage.setText("管理导入的开局库");
+        manage.setText(I18n.t(R.string.quan_ly_thu_vien_khai_cuoc_da_nhap));
         form.addView(manage);
         List<String> bookNames = new ArrayList<>();
         Runnable refreshBooks = () -> controller.names(names -> {
@@ -304,8 +305,8 @@ final class OpeningBookPanel {
             bookNames.add("");
             bookNames.addAll(names);
             bookAdapter.clear();
-            bookAdapter.add("全部本地库");
-            bookAdapter.addAll(names);
+            bookAdapter.add(I18n.t(R.string.tat_ca_thu_vien_cuc_bo));
+            for (String name : names) bookAdapter.add(displayName(name));
             book.setSelection(Math.max(0, bookNames.indexOf(selection)));
             manage.setEnabled(names.size() > 1);
         });
@@ -313,18 +314,21 @@ final class OpeningBookPanel {
         manage.setOnClickListener(view -> showImportedBooks(refreshBooks));
         refreshBooks.run();
         CheckBox cloud = new CheckBox(host);
-        cloud.setText("使用云库");
+        cloud.setText(I18n.t(R.string.dung_thu_vien_dam_may));
         cloud.setChecked(controller.enabled(Source.CLOUD));
         form.addView(cloud);
-        form.addView(label("招法来源"));
-        Spinner priority = spinner("本地库优先", "云库优先", "随机");
+        form.addView(label(I18n.t(R.string.nguon_nuoc_di)));
+        Spinner priority = spinner(I18n.t(R.string.uu_tien_thu_vien_cuc_bo),
+                I18n.t(R.string.uu_tien_thu_vien_dam_may), I18n.t(R.string.ngau_nhien));
         priority.setSelection(controller.preference().ordinal());
         form.addView(priority);
-        form.addView(label("选取策略"));
-        Spinner strategy = spinner("最高分随机", "最高胜率随机", "完全随机", "自定义概率");
+        form.addView(label(I18n.t(R.string.chien_luoc_chon)));
+        Spinner strategy = spinner(I18n.t(R.string.ngau_nhien_diem_cao_nhat),
+                I18n.t(R.string.ngau_nhien_ty_le_thang_cao_nhat), I18n.t(R.string.hoan_toan_ngau_nhien),
+                I18n.t(R.string.xac_suat_tuy_chinh));
         strategy.setSelection(controller.strategy().ordinal());
         form.addView(strategy);
-        form.addView(label("随机来源合并两边候选并去重。"));
+        form.addView(label(I18n.t(R.string.nguon_ngau_nhien_gop_ung_vien)));
         ScrollView scroll = new ScrollView(host);
         scroll.addView(form);
         Runnable save = () -> {
@@ -334,13 +338,13 @@ final class OpeningBookPanel {
             controller.saveSettings(local.isChecked(), cloud.isChecked(),
                     priority.getSelectedItemPosition(), strategy.getSelectedItemPosition(), selection);
         };
-        new AlertDialog.Builder(host).setTitle("开局库设置").setView(scroll)
-                .setNeutralButton("导入 obk/xqb", (dialog, which) -> {
+        new AlertDialog.Builder(host).setTitle(I18n.t(R.string.cai_dat_thu_vien_khai_cuoc)).setView(scroll)
+                .setNeutralButton(I18n.t(R.string.nhap_obk_xqb), (dialog, which) -> {
                     save.run();
                     controller.openImportPicker();
                 })
-                .setNegativeButton("取消", null)
-                .setPositiveButton("保存", (dialog, which) -> save.run()).show();
+                .setNegativeButton(I18n.t(R.string.huy), null)
+                .setPositiveButton(I18n.t(R.string.luu), (dialog, which) -> save.run()).show();
     }
 
     private void showImportedBooks(Runnable refreshSettings) {
@@ -349,17 +353,18 @@ final class OpeningBookPanel {
             imported.remove(OpeningBookRepository.BUILT_IN);
             if (imported.isEmpty()) return;
             String[] items = imported.toArray(new String[0]);
-            new AlertDialog.Builder(host).setTitle("选择要删除的开局库")
+            new AlertDialog.Builder(host).setTitle(I18n.t(R.string.chon_thu_vien_khai_cuoc_can_xoa))
                     .setItems(items, (list, index) -> {
                         String name = items[index];
-                        new AlertDialog.Builder(host).setMessage("删除导入的开局库「" + name + "」？")
-                                .setNegativeButton("取消", null)
-                                .setPositiveButton("删除", (dialog, which) ->
+                        new AlertDialog.Builder(host)
+                                .setMessage(I18n.t(R.string.xoa_thu_vien_da_nhap_ten, name))
+                                .setNegativeButton(I18n.t(R.string.huy), null)
+                                .setPositiveButton(I18n.t(R.string.xoa), (dialog, which) ->
                                         controller.deleteImported(name, deleted -> {
                                             if (deleted) refreshSettings.run();
                                         }))
                                 .show();
-                    }).setNegativeButton("关闭", null).show();
+                    }).setNegativeButton(I18n.t(R.string.dong), null).show();
         });
     }
 
@@ -376,9 +381,10 @@ final class OpeningBookPanel {
         if (local == null || cloud == null || pool.size() < 2) return;
         String editingFen = fen;
         ProbabilityEditor editor = new ProbabilityEditor(editingFen, pool, board);
-        String saveLabel = controller.strategy() == Strategy.CUSTOM ? "保存" : "保存并启用自定义";
-        new AlertDialog.Builder(host).setTitle("修改本局面选取概率").setView(editor.view)
-                .setNegativeButton("取消", null)
+        String saveLabel = controller.strategy() == Strategy.CUSTOM
+                ? I18n.t(R.string.luu) : I18n.t(R.string.luu_va_bat_tuy_chinh);
+        new AlertDialog.Builder(host).setTitle(I18n.t(R.string.sua_xac_suat_chon_the_co_nay)).setView(editor.view)
+                .setNegativeButton(I18n.t(R.string.huy), null)
                 .setPositiveButton(saveLabel,
                         (dialog, which) -> controller.saveProbabilities(editingFen, pool, editor.values))
                 .show();
@@ -402,9 +408,9 @@ final class OpeningBookPanel {
             LinearLayout rows = column();
             rows.setPadding(host.dp(10), host.dp(6), host.dp(10), host.dp(6));
             view.addView(rows);
-            rows.addView(label("拖动时保留固定项，点百分比可精确输入。一键等概率会解除固定。"));
+            rows.addView(label(I18n.t(R.string.keo_giu_muc_da_khoa)));
             Button equal = new Button(host);
-            equal.setText("一键等概率");
+            equal.setText(I18n.t(R.string.chia_deu_xac_suat));
             equal.setOnClickListener(view -> {
                 values = BookProbabilities.distribution(moves, Strategy.UNIFORM, null);
                 for (CheckBox lock : locks) lock.setChecked(false);
@@ -425,7 +431,7 @@ final class OpeningBookPanel {
             row.addView(name, new LinearLayout.LayoutParams(host.dp(72), -2));
             SeekBar bar = new SeekBar(host);
             bars[index] = bar;
-            bar.setContentDescription(move + "选取概率");
+            bar.setContentDescription(I18n.t(R.string.nuoc_xac_suat_chon, move));
             bar.setMax(BookProbabilities.TOTAL);
             row.addView(bar, new LinearLayout.LayoutParams(0, -2, 1f));
             TextView value = label("");
@@ -436,7 +442,7 @@ final class OpeningBookPanel {
             row.addView(value, new LinearLayout.LayoutParams(host.dp(66), -2));
             CheckBox lock = new CheckBox(host);
             locks[index] = lock;
-            lock.setContentDescription("固定" + move + "的概率");
+            lock.setContentDescription(I18n.t(R.string.khoa_xac_suat_cua, move));
             lock.setOnCheckedChangeListener((button, checked) -> {
                 locked[index] = checked;
                 baseline = null;
@@ -464,9 +470,10 @@ final class OpeningBookPanel {
             input.setText(percent(values[index]).replace("%", ""));
             input.setSelectAllOnFocus(true);
             int maximum = BookProbabilities.maxFor(values, locked, index);
-            AlertDialog dialog = new AlertDialog.Builder(host).setTitle(move + "的概率")
-                    .setMessage("可输入 0 至 " + percent(maximum))
-                    .setView(input).setNegativeButton("取消", null).setPositiveButton("应用", null).create();
+            AlertDialog dialog = new AlertDialog.Builder(host).setTitle(I18n.t(R.string.xac_suat_cua, move))
+                    .setMessage(I18n.t(R.string.nhap_tu_0_den, percent(maximum)))
+                    .setView(input).setNegativeButton(I18n.t(R.string.huy), null)
+                    .setPositiveButton(I18n.t(R.string.ap_dung), null).create();
             dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setOnClickListener(view -> {
                         try {
@@ -477,7 +484,7 @@ final class OpeningBookPanel {
                             updateBars();
                             dialog.dismiss();
                         } catch (ArithmeticException | NumberFormatException error) {
-                            input.setError("请输入范围内的数值，最多两位小数");
+                            input.setError(I18n.t(R.string.nhap_so_trong_pham_vi));
                         }
                     }));
             dialog.show();
@@ -493,6 +500,10 @@ final class OpeningBookPanel {
                 if (!value.contentEquals(labels[i].getText())) labels[i].setText(value);
             }
         }
+    }
+
+    private static String displayName(String name) {
+        return OpeningBookController.displayName(name);
     }
 
     private static String percent(int weight) {

@@ -40,6 +40,12 @@ final class OpeningBookController {
         panel = new OpeningBookPanel(host, this);
     }
 
+    static String displayName(String name) {
+        if (OpeningBookRepository.BUILT_IN.equals(name)) return I18n.t(R.string.thu_vien_tich_hop);
+        if (OpeningBookRepository.CLOUD_BOOK_NAME.equals(name)) return I18n.t(R.string.thu_vien_dam_may);
+        return name;
+    }
+
     void start() {
         preferences = host.getSharedPreferences("opening_book", MainActivity.MODE_PRIVATE);
         weights = host.getSharedPreferences("opening_book_probabilities", MainActivity.MODE_PRIVATE);
@@ -88,7 +94,8 @@ final class OpeningBookController {
     void deleteImported(String name, Callback<Boolean> callback) {
         repository.deleteImported(name, error -> {
             if (error != null) {
-                Toast.makeText(host, "删除失败：" + error.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(host, I18n.t(R.string.xoa_thu_vien_that_bai) + error.getMessage(),
+                        Toast.LENGTH_LONG).show();
                 callback.complete(false);
                 return;
             }
@@ -109,18 +116,19 @@ final class OpeningBookController {
         try {
             host.startActivityForResult(picker, REQUEST_IMPORT);
         } catch (android.content.ActivityNotFoundException error) {
-            Toast.makeText(host, "当前设备无法打开文件选择器", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, I18n.t(R.string.thiet_bi_khong_mo_duoc_chon_tep), Toast.LENGTH_SHORT).show();
         }
     }
 
     void importFile(Uri file) {
-        Toast.makeText(host, "正在导入开局库…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(host, I18n.t(R.string.dang_nhap_thu_vien_khai_cuoc), Toast.LENGTH_SHORT).show();
         repository.importFile(file, (name, error) -> {
             if (error == null) {
-                Toast.makeText(host, "已导入 " + name, Toast.LENGTH_SHORT).show();
+                Toast.makeText(host, I18n.t(R.string.da_nhap_ten, name), Toast.LENGTH_SHORT).show();
                 panel.settingsChanged(true, false);
             } else {
-                Toast.makeText(host, "导入失败：" + error.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(host, I18n.t(R.string.nhap_that_bai_loi) + error.getMessage(),
+                        Toast.LENGTH_LONG).show();
             }
             panel.showSettings();
         });

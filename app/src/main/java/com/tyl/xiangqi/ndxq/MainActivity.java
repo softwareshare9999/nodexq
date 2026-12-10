@@ -1569,7 +1569,9 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
 
     private void showCustomOpeningPicker(SavedSession saved) {
         Runnable resume = saved == null ? null : () -> resumeSavedSession(saved);
-        String resumeLabel = saved == null ? "" : saved.completedDuelGame ? "查看上次棋谱" : "继续上次对局";
+        String resumeLabel = saved == null ? ""
+                : saved.completedDuelGame ? I18n.t(R.string.xem_bien_ban_truoc)
+                : I18n.t(R.string.tiep_tuc_van_truoc);
         customOpenings.showPicker(fen -> startNewGameWithFen(fen, OpeningPositionController.Mode.CUSTOM),
                 resume, resumeLabel);
     }

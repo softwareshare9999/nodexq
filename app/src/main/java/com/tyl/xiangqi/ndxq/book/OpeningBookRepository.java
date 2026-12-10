@@ -28,6 +28,7 @@ public final class OpeningBookRepository {
     public interface Callback<T> { void complete(T value); }
 
     public static final String BUILT_IN = "内置";
+    public static final String CLOUD_BOOK_NAME = CloudBook.BOOK_NAME;
 
     public enum Source { LOCAL, CLOUD }
 

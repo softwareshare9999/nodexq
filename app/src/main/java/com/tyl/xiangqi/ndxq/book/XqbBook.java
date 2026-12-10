@@ -1,5 +1,8 @@
 package com.tyl.xiangqi.ndxq.book;
 
+import com.tyl.xiangqi.ndxq.I18n;
+import com.tyl.xiangqi.ndxq.R;
+
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
@@ -29,7 +32,7 @@ final class XqbBook implements AutoCloseable {
                     if ("type".equals(cursor.getString(0))) xiangqi = "xiangqi".equals(cursor.getString(1));
                 }
             }
-            if (!version || !xiangqi) throw new IllegalArgumentException("仅支持象棋 XQB v1");
+            if (!version || !xiangqi) throw new IllegalArgumentException(I18n.t(R.string.chi_ho_tro_xqb_v1));
             try (Cursor cursor = database.rawQuery("SELECT id,key," + MOVE_COLUMNS + " FROM book LIMIT 0", null)) {
                 cursor.getCount();
             }

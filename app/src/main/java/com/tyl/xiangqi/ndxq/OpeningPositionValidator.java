@@ -7,11 +7,11 @@ final class OpeningPositionValidator {
 
     static String validatePieces(char[][] board) {
         if (!kingInPalace(board, 'K', 7) || !kingInPalace(board, 'k', 0)) {
-            return "将/帅位置不对！";
+            return I18n.t(R.string.vi_tri_tuong_khong_dung);
         }
         for (char piece : "rnbakcpRNBAKCP".toCharArray()) {
             if (XiangqiRules.countPiece(board, piece) > XiangqiRules.maxPieceCount(piece)) {
-                return XiangqiRules.pieceName(piece) + "数量超过上限！";
+                return XiangqiRules.pieceName(piece) + I18n.t(R.string.vuot_qua_so_luong_cho_phep);
             }
         }
         return null;
@@ -38,20 +38,20 @@ final class OpeningPositionValidator {
                 boolean red = XiangqiRules.isRed(piece);
                 int rank = red ? 9 - row : row;
                 if (!reachable(piece, rank, col)) {
-                    return XiangqiRules.pieceName(piece) + "的位置不合法";
+                    return XiangqiRules.pieceName(piece) + I18n.t(R.string.vi_tri_khong_hop_le);
                 }
                 if ((piece == 'P' || piece == 'p') && rank < 5) {
                     boolean[] files = homePawns[red ? 0 : 1];
-                    if (files[col]) return "同一方未过河的兵/卒不能处于同一列";
+                    if (files[col]) return I18n.t(R.string.binh_chua_qua_ha_khong_cung_cot);
                     files[col] = true;
                 }
             }
         }
         if (XiangqiRules.isInCheck(board, !redToMove)) {
-            return "双方将帅不能照面，且等待走棋的一方不能已被将军";
+            return I18n.t(R.string.tuong_khong_doi_mat_ben_di_khong_bi_chieu);
         }
         if (XiangqiRules.generateLegalMoves(board, redToMove).isEmpty()) {
-            return "先行方无合法招法，请调整局面或先手";
+            return I18n.t(R.string.ben_di_truoc_khong_co_nuoc_hop_le);
         }
         return null;
     }

@@ -175,8 +175,8 @@ final class GameActionMenuController {
     }
 
     private void addOpeningBookSettings(LinearLayout row, AlertDialog dialog) {
-        row.addView(menuActionButton("开局库设置", host.openingBooks.panel::showSettings, dialog),
-                menuActionLp());
+        row.addView(menuActionButton(I18n.t(R.string.cai_dat_thu_vien_khai_cuoc),
+                host.openingBooks.panel::showSettings, dialog), menuActionLp());
         row.addView(new View(host), menuActionLp());
     }
 

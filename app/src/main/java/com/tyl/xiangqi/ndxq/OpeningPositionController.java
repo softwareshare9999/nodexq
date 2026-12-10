@@ -26,11 +26,7 @@ final class OpeningPositionController {
     }
 
     enum Mode {
-        NORMAL("正常开局"), RANDOM_BALANCED("随机平衡开局"), CUSTOM("自定义开局");
-
-        final String label;
-
-        Mode(String label) { this.label = label; }
+        NORMAL, RANDOM_BALANCED, CUSTOM
     }
 
     private static final String PREF_RANDOM_BALANCED = "custom_random_balanced_opening";
