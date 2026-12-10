@@ -926,4 +926,8 @@
     <string name="rescore_red_advantage">红优 +</string>
     <string name="rescore_black_advantage">黑优 +</string>
     <string name="rescore_even">均势 0</string>
+    <string name="khai_cuoc_kho">开局库</string>
+    <string name="khai_cuoc_tuy_chinh">自定义开局</string>
+    <string name="khai_cuoc_thu_vien">"[开局库] "</string>
+    <string name="di_nuoc">" 走 "</string>
 </resources>

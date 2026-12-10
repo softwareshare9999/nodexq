@@ -22,6 +22,7 @@ final class SessionJsonCodec {
         root.put("scoreSchema", 1);
         root.put("analysisMode", session.analysisMode);
         root.put("competitiveEligible", session.competitiveResultEligible);
+        root.put("openingMode", session.openingMode);
         root.put("completedDuel", session.completedDuelGame);
         root.put("ratingEligible", session.ratingEligible);
         root.put("ratingDisqualified", session.ratingDisqualified);
@@ -61,6 +62,7 @@ final class SessionJsonCodec {
         SavedSession saved = new SavedSession();
         saved.analysisMode = analysis || root.optBoolean("analysisMode", false);
         saved.competitiveResultEligible = root.optBoolean("competitiveEligible", !analysis);
+        saved.openingMode = root.optInt("openingMode", -1);
         saved.completedDuelGame = root.optBoolean("completedDuel", false) && !analysis;
         saved.ratingEligible = root.optBoolean("ratingEligible",
                 saved.competitiveResultEligible && !saved.analysisMode && !saved.completedDuelGame);
@@ -131,6 +133,9 @@ final class SessionJsonCodec {
     private static JSONObject manualMetadataToJson(ManualMetadata metadata) throws Exception {
         JSONObject out = new JSONObject();
         if (metadata == null) return out;
+        if (metadata.qySource != null) out.put("qySource", android.util.Base64.encodeToString(
+                metadata.qySource, android.util.Base64.NO_WRAP));
+        if (metadata.qySource != null) out.put("qyPosition", metadata.qyPosition);
         out.put("event", metadata.event == null ? "" : metadata.event);
         out.put("site", metadata.site == null ? "" : metadata.site);
         out.put("date", metadata.date == null ? "" : metadata.date);
@@ -144,6 +149,12 @@ final class SessionJsonCodec {
         if (destination == null) return;
         destination.clear();
         if (source == null) return;
+        String qy = source.optString("qySource", "");
+        if (!qy.isEmpty()) {
+            if (qy.length() > 24 * 1024 * 1024) throw new IllegalArgumentException("QY 留存数据超限");
+            destination.qySource = android.util.Base64.decode(qy, android.util.Base64.DEFAULT);
+            destination.qyPosition = source.optInt("qyPosition", 0);
+        }
         destination.event = source.optString("event", "").trim();
         destination.site = source.optString("site", "").trim();
         destination.date = source.optString("date", "").trim();

@@ -926,4 +926,8 @@
     <string name="rescore_red_advantage">Đỏ ưu +</string>
     <string name="rescore_black_advantage">Đen ưu +</string>
     <string name="rescore_even">Cân bằng 0</string>
+    <string name="khai_cuoc_kho">Thư viện khai cuộc</string>
+    <string name="khai_cuoc_tuy_chinh">Khai cuộc tùy chỉnh</string>
+    <string name="khai_cuoc_thu_vien">"[Thư viện khai cuộc] "</string>
+    <string name="di_nuoc">" đi "</string>
 </resources>

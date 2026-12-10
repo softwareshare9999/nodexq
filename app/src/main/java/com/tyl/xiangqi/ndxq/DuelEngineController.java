@@ -1,17 +1,13 @@
 package com.tyl.xiangqi.ndxq;
 
-import com.tyl.xiangqi.ndxq.book.ObkBook;
 import com.tyl.xiangqi.ndxq.core.Move;
-import com.tyl.xiangqi.ndxq.core.XiangqiRules;
 import com.tyl.xiangqi.ndxq.engine.PikafishEngine;
 
-import java.util.ArrayList;
-import java.util.Random;
+import java.util.Collections;
 
 /** 正式人机对弈的自动出招、开局库选着和引擎回调协调。 */
 final class DuelEngineController {
     private final MainActivity host;
-    private final Random openingRandom = new Random();
 
     DuelEngineController(MainActivity host) {
         this.host = host;
@@ -42,8 +38,6 @@ final class DuelEngineController {
     private void computerMove() {
         if (!canAutoMove() || host.autoMoveInProgress) return;
         if (host.analysisMode) host.pauseManualAnalysisForComputerTurn();
-        if (tryOpeningBookMove()) return;
-
         host.autoMoveInProgress = true;
         host.engineThinking = true;
         host.updatePlayerLabels();
@@ -53,6 +47,42 @@ final class DuelEngineController {
         final int generation = ++host.operationGeneration;
         final String positionKey = host.currentPositionKey();
         final boolean redToMove = host.boardView.isRedToMove();
+        if (host.openingBooks.isWithinDuelBookLimit()) {
+            host.openingBooks.chooseMove(host.boardView.getFen(), Collections.emptyList(), bookMove -> {
+                if (generation != host.operationGeneration || host.boardView == null
+                        || !positionKey.equals(host.currentPositionKey())) return;
+                if (!canAutoMove()) {
+                    clearThinking();
+                    return;
+                }
+                if (bookMove != null) {
+                    clearThinking();
+                    host.pendingMoveScoreRed = host.lastKnownScore();
+                    host.pendingMoveMatePly = host.lastKnownMatePly();
+                    host.appendLog(I18n.t(R.string.khai_cuoc_thu_vien) + bookMove.bookName
+                            + I18n.t(R.string.di_nuoc) + bookMove.step + I18n.t(R.string.punct_period_newline));
+                    if (host.boardView.playMove(Move.fromEngineStep(bookMove.step))) return;
+                    host.pendingMoveScoreRed = null;
+                    host.pendingMoveMatePly = 0;
+                    host.autoMoveInProgress = true;
+                    host.engineThinking = true;
+                    host.updatePlayerLabels();
+                }
+                search(profile, difficultyName, generation, positionKey, redToMove);
+            });
+        } else {
+            search(profile, difficultyName, generation, positionKey, redToMove);
+        }
+    }
+
+    private void clearThinking() {
+        host.autoMoveInProgress = false;
+        host.engineThinking = false;
+        host.updatePlayerLabels();
+    }
+
+    private void search(DifficultyProfile profile, String difficultyName, int generation,
+                        String positionKey, boolean redToMove) {
         host.updateQingyunDrawRule();
         host.appendLog("[" + difficultyName + "] " + profile.limit.goCommand() + I18n.t(R.string.bat_dau));
 
@@ -77,9 +107,7 @@ final class DuelEngineController {
                         host.handler.post(() -> {
                             if (generation != host.operationGeneration
                                     || !positionKey.equals(host.currentPositionKey())) return;
-                            host.autoMoveInProgress = false;
-                            host.engineThinking = false;
-                            host.updatePlayerLabels();
+                            clearThinking();
                             String step = host.normalizeStep(bestMove);
                             if (step.length() < 4) {
                                 host.fallbackLegalMove(difficultyName + I18n.t(R.string.khong_tra_ve_nuoc_di_hop));
@@ -97,49 +125,11 @@ final class DuelEngineController {
                     @Override public void onError(final String message) {
                         host.handler.post(() -> {
                             if (generation != host.operationGeneration) return;
-                            host.autoMoveInProgress = false;
-                            host.engineThinking = false;
-                            host.updatePlayerLabels();
+                            clearThinking();
                             host.appendLog("[" + difficultyName + I18n.t(R.string.that_bai) + message + "\n");
                             host.fallbackLegalMove(difficultyName + I18n.t(R.string.dung_nuoc_du_phong));
                         });
                     }
                 });
-    }
-
-    private boolean tryOpeningBookMove() {
-        DifficultyProfile profile = host.currentDifficulty();
-        String difficultyName = host.currentDifficultyDisplayName();
-        if (!host.openingBookReady || host.openingBook == null
-                || host.currentPly >= profile.outBookRounds * 2) return false;
-        try {
-            ObkBook.QueryResult result = host.openingBook.query(host.boardView.getFen());
-            if (result.candidates.isEmpty()) return false;
-            ArrayList<ObkBook.Candidate> choices = new ArrayList<ObkBook.Candidate>();
-            ArrayList<String> seen = new ArrayList<String>();
-            for (ObkBook.Candidate candidate : result.candidates) {
-                if (candidate == null || candidate.move == null || seen.contains(candidate.move)) continue;
-                try {
-                    Move move = Move.fromEngineStep(candidate.move);
-                    if (XiangqiRules.isLegalMove(host.boardView.copyBoard(), move)) {
-                        choices.add(candidate);
-                        seen.add(candidate.move);
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-            if (choices.isEmpty()) return false;
-            ObkBook.Candidate selected = choices.get(openingRandom.nextInt(choices.size()));
-            Move move = Move.fromEngineStep(selected.move);
-            host.appendLog(I18n.t(R.string.khai_cuoc_ngau_nhien) + difficultyName + I18n.t(R.string.chon_trong) + choices.size()
-                    + I18n.t(R.string.ung_vien_hop_le) + selected.move + I18n.t(R.string.punct_period_newline));
-            host.pendingMoveScoreRed = host.lastKnownScore();
-            host.pendingMoveMatePly = host.lastKnownMatePly();
-            if (host.boardView.playMove(move)) return true;
-            host.appendLog(I18n.t(R.string.thu_vien_khai_cuoc_nuoc_ngau));
-        } catch (Exception e) {
-            host.appendLog(I18n.t(R.string.thu_vien_khai_cuoc_tra_cuu) + e.getMessage() + I18n.t(R.string.punct_period_newline));
-        }
-        return false;
     }
 }
