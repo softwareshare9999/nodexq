@@ -280,23 +280,10 @@ final class LauncherController {
         startLp.topMargin = activity.dp(10);
         root.addView(start, startLp);
         start.setOnClickListener(v -> activity.handleLauncherStartGame());
-        final Runnable[] refreshOpeningState = new Runnable[1];
-        refreshOpeningState[0] = () -> {
-            boolean waiting = activity.isRandomBalancedOpeningEnabled()
-                    && !activity.isRandomBalancedOpeningReady();
-            start.setEnabled(!waiting);
-            start.setAlpha(waiting ? 0.65f : 1f);
-            start.setText(waiting ? I18n.t(R.string.dang_tai_khai_cuoc_ngau_nhien) : I18n.t(R.string.bat_dau_dau));
-            if (waiting && activity.customDifficultyLauncherVisible) {
-                activity.handler.postDelayed(refreshOpeningState[0], 120L);
-            }
-        };
         openingMode.setOnClickListener(v -> {
             activity.toggleCustomOpeningMode();
             openingMode.setText(activity.customOpeningButtonText());
-            refreshOpeningState[0].run();
         });
-        refreshOpeningState[0].run();
 
         Button random = launcherButton(activity, I18n.t(R.string.phan_bo_ngau_nhien));
         LinearLayout.LayoutParams randomLp = new LinearLayout.LayoutParams(

@@ -216,6 +216,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     TextView engineTab;
     TextView situationTab;
     TextView openingBookTab;
+    TextView cloudBookTab;
     TextView topPlayerLabel;
     TextView bottomPlayerLabel;
     ToolbarIconButton analysisButton;
@@ -318,7 +319,6 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     boolean evaluationLauncherVisible;
     boolean evaluationRatingHistoryVisible;
     boolean customDifficultyLauncherVisible;
-    private boolean randomOpeningSelectionPending;
     Button evaluationDrawToolbarButton;
     Button evaluationResignToolbarButton;
     final SecureRandom secureRandom = new SecureRandom();
@@ -420,7 +420,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             new SkinRuntimeController(this);
     private final SituationScoreController situationScoreController =
             new SituationScoreController(this);
-    int selectedGameTab; // 0=棋谱，1=引擎，2=局势图，3=开局库
+    int selectedGameTab; // 0=棋谱，1=引擎，2=局势图，3=开局库，4=云库
     int currentPly;
     volatile int operationGeneration;
     int drawGeneration;
@@ -666,7 +666,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         showPlayerRating = true;
         pendingStoreFormat = clamp(sp.getInt("manual_store_format", STORE_FORMAT_XQF),
                 STORE_FORMAT_XQF, STORE_FORMAT_QY);
-        selectedGameTab = clamp(sp.getInt("selected_game_tab", 0), 0, OpeningBookController.TAB);
+        selectedGameTab = clamp(sp.getInt("selected_game_tab", 0), 0, OpeningBookController.CLOUD_TAB);
         boolean oldArrowEnabled = sp.getBoolean("show_engine_arrows", true);
         arrowStepCount = clamp(sp.getInt("engine_arrow_steps", oldArrowEnabled ? 2 : 0), 0, 4);
         int savedArrowMode = sp.getInt("engine_arrow_display_mode", -1);
@@ -772,6 +772,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     }
 
     void showLauncherScreen() {
+        openingPositionController.cancelSelection();
         evaluationMode = false;
         evaluationLauncherVisible = false;
         evaluationRatingHistoryVisible = false;
@@ -837,6 +838,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     }
 
     private void showCustomDifficultyPage() {
+        openingPositionController.cancelSelection();
         customDifficultyLauncherVisible = true;
         evaluationLauncherVisible = false;
         stopAllEngineWork();
@@ -922,10 +924,6 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
 
     boolean isRandomBalancedOpeningEnabled() {
         return openingPositionController.isRandomBalancedEnabled();
-    }
-
-    boolean isRandomBalancedOpeningReady() {
-        return openingPositionController.isReady();
     }
 
     String customOpeningButtonText() {
@@ -1017,6 +1015,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     }
 
     void handleLauncherStartGame() {
+        if (openingPositionController.isSelectionPending()) return;
         evaluationMode = false;
         evaluationSession = false;
         customDifficultySession = true;
@@ -1584,11 +1583,12 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
             return;
         }
         if (mode == OpeningPositionController.Mode.RANDOM_BALANCED) {
-            if (randomOpeningSelectionPending) return;
-            randomOpeningSelectionPending = true;
+            boolean fromLauncher = customDifficultyLauncherVisible;
             openingPositionController.chooseStartingFenAsync(START_FEN, fen -> {
-                randomOpeningSelectionPending = false;
-                if (!customDifficultySession || evaluationMode || selfAnalysisMode) return;
+                if (!customDifficultySession || evaluationMode) return;
+                boolean stillOnStartPage = fromLauncher ? customDifficultyLauncherVisible
+                        : gameScreenVisible && !selfAnalysisMode;
+                if (!stillOnStartPage) return;
                 startNewGameWithFen(fen, mode);
             });
             return;
@@ -2139,7 +2139,7 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
     void selectGameTab(int index) {
         if (boardView != null && boardView.isEditMode()) return;
         if (combinedManualEngineMode && index == 1) index = 0;
-        selectedGameTab = clamp(index, 0, openingBooks.supportsTab() ? OpeningBookController.TAB : 2);
+        selectedGameTab = clamp(index, 0, openingBooks.supportsTab() ? OpeningBookController.CLOUD_TAB : 2);
         saveLauncherPreferences();
         refreshGameTabs();
         updateGameContent();
@@ -2149,7 +2149,8 @@ public final class MainActivity extends Activity implements ChessBoardView.Liste
         styleTab(manualTab, selectedGameTab == 0);
         if (engineTab != null) styleTab(engineTab, selectedGameTab == 1);
         styleTab(situationTab, selectedGameTab == 2);
-        styleTab(openingBookTab, selectedGameTab == OpeningBookController.TAB);
+        styleTab(openingBookTab, selectedGameTab == OpeningBookController.LOCAL_TAB);
+        styleTab(cloudBookTab, selectedGameTab == OpeningBookController.CLOUD_TAB);
     }
 
     void updateGameContent() {

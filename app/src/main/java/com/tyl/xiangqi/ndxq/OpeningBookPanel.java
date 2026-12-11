@@ -44,10 +44,8 @@ import java.util.Set;
 final class OpeningBookPanel {
     private final MainActivity host;
     private final OpeningBookController controller;
-    private Source selectedSource = Source.LOCAL;
+    private Source selectedSource;
     private LinearLayout table;
-    private TextView localTab;
-    private TextView cloudTab;
     private Button editButton;
     private int bookTextColor;
     private String fen;
@@ -62,26 +60,23 @@ final class OpeningBookPanel {
         this.controller = controller;
     }
 
-    View build() {
+    View build(Source source) {
+        selectedSource = source;
         LinearLayout root = column();
         // 库招文字以已有全局底色为准，皮肤背图不会透到文字下方。
         int background = host.globalRootBackgroundColor();
         bookTextColor = UiTheme.textForColor(background);
         root.setBackgroundColor(background);
-        LinearLayout sources = new LinearLayout(host);
-        localTab = host.tabText(I18n.t(R.string.thu_vien_khai_cuoc_cuc_bo));
-        cloudTab = host.tabText(I18n.t(R.string.thu_vien_dam_may));
-        sources.addView(localTab, new LinearLayout.LayoutParams(0, host.dp(32), 1f));
-        sources.addView(cloudTab, new LinearLayout.LayoutParams(0, host.dp(32), 1f));
-        localTab.setOnClickListener(view -> select(Source.LOCAL));
-        cloudTab.setOnClickListener(view -> select(Source.CLOUD));
-        root.addView(sources);
+        root.addView(host.buildManualNavigationBar(), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, host.dp(32)));
         editButton = new Button(host);
         editButton.setText(I18n.t(R.string.sua_xac_suat_chon_tung_nuoc));
         editButton.setTextSize(12);
         editButton.setTextColor(bookTextColor);
         editButton.setBackgroundTintList(null);
-        styleOutlinedAction(editButton);
+        editButton.setMinHeight(0);
+        styleOutlinedAction(editButton, 36);
+        editButton.setPadding(host.dp(8), host.dp(2), host.dp(8), host.dp(2));
         editButton.setOnClickListener(view -> showProbabilityEditor());
         root.addView(editButton, new LinearLayout.LayoutParams(-1, -2));
         ScrollView scroll = new ScrollView(host);
@@ -95,8 +90,6 @@ final class OpeningBookPanel {
 
     void detach() {
         table = null;
-        localTab = null;
-        cloudTab = null;
         editButton = null;
     }
 
@@ -151,11 +144,6 @@ final class OpeningBookPanel {
         });
     }
 
-    private void select(Source source) {
-        selectedSource = source;
-        render();
-    }
-
     private List<BookMove> pool(Strategy strategy) {
         return OpeningBookController.candidates(local, cloud, controller.preference(),
                 Collections.emptyList(), strategy);
@@ -163,10 +151,6 @@ final class OpeningBookPanel {
 
     private void render() {
         if (table == null) return;
-        host.styleTab(localTab, selectedSource == Source.LOCAL);
-        host.styleTab(cloudTab, selectedSource == Source.CLOUD);
-        localTab.setTextColor(bookTextColor);
-        cloudTab.setTextColor(bookTextColor);
         Strategy strategy = controller.strategy();
         List<BookMove> pool = pool(strategy);
         boolean loaded = local != null && cloud != null;
@@ -198,15 +182,6 @@ final class OpeningBookPanel {
             table.addView(bookLabel(I18n.t(R.string.the_co_khong_co_nuoc_trong_thu_vien)));
             return;
         }
-        if (!host.selfAnalysisMode && !controller.isWithinDuelBookLimit()) {
-            table.addView(bookLabel(I18n.t(R.string.vuot_so_hiep_dung_thu_vien)));
-        }
-        if (selectedSource == Source.LOCAL && controller.localSelection().isEmpty()) {
-            table.addView(bookLabel(I18n.t(R.string.nuoc_trung_uu_tien_thu_vien_da_nhap)));
-        }
-        if (loaded && (local.failed || cloud.failed)) {
-            table.addView(bookLabel(I18n.t(R.string.nguon_kia_tra_cuu_that_bai)));
-        }
         table.addView(row(I18n.t(R.string.nuoc_di), I18n.t(R.string.diem_so),
                 I18n.t(R.string.ghi_chu), I18n.t(R.string.xac_suat), true));
         int[] values = controller.distribution(fen, pool, strategy);
@@ -224,17 +199,17 @@ final class OpeningBookPanel {
                     : entry.score.toString();
             String chance = loaded ? percent(probability == null ? 0 : probability) : "…";
             View moveRow = row(notation, score, note, chance, false);
-            styleOutlinedAction(moveRow);
+            styleOutlinedAction(moveRow, 32);
             moveRow.setFocusable(true);
             moveRow.setOnClickListener(view -> playBookMove(view, displayedFen, entry.step));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.bottomMargin = host.dp(4);
+            params.bottomMargin = host.dp(2);
             table.addView(moveRow, params);
         }
     }
 
-    private void styleOutlinedAction(View view) {
+    private void styleOutlinedAction(View view, int minHeightDp) {
         int ink = bookTextColor;
         int border = Color.argb(95, Color.red(ink), Color.green(ink), Color.blue(ink));
         int ripple = Color.argb(36, Color.red(ink), Color.green(ink), Color.blue(ink));
@@ -247,7 +222,7 @@ final class OpeningBookPanel {
         mask.setColor(Color.WHITE);
         mask.setCornerRadius(host.dp(5));
         view.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), outline, mask));
-        view.setMinimumHeight(host.dp(44));
+        view.setMinimumHeight(host.dp(minHeightDp));
     }
 
     private void playBookMove(View row, String displayedFen, String step) {
@@ -275,6 +250,7 @@ final class OpeningBookPanel {
     private void addCell(LinearLayout row, String text, float weight, boolean header) {
         TextView cell = bookLabel(text);
         cell.setTextSize(12);
+        cell.setPadding(host.dp(4), host.dp(2), host.dp(4), host.dp(2));
         if (header) cell.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         row.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight));
     }

@@ -87,8 +87,10 @@ final class GameScreenController {
         host.manualTab = host.tabText(host.combinedManualEngineMode ? I18n.t(R.string.bien_ban_engine) : I18n.t(R.string.bien_ban));
         host.engineTab = host.combinedManualEngineMode ? null : host.tabText(I18n.t(R.string.engine));
         host.situationTab = host.tabText(I18n.t(R.string.bieu_do_the_co));
-        host.openingBookTab = host.openingBooks.supportsTab() ? host.tabText(I18n.t(R.string.khai_cuoc_kho)) : null;
-        if (host.openingBookTab == null && host.selectedGameTab == OpeningBookController.TAB) {
+        boolean showBookTabs = host.openingBooks.supportsTab();
+        host.openingBookTab = showBookTabs ? host.tabText(I18n.t(R.string.khai_cuoc_kho)) : null;
+        host.cloudBookTab = showBookTabs ? host.tabText(I18n.t(R.string.thu_vien_dam_may)) : null;
+        if (!showBookTabs && OpeningBookController.isBookTab(host.selectedGameTab)) {
             host.selectedGameTab = 0;
         }
         tabs.addView(host.manualTab, new LinearLayout.LayoutParams(0, host.dp(30), 1f));
@@ -96,9 +98,11 @@ final class GameScreenController {
             tabs.addView(host.engineTab, new LinearLayout.LayoutParams(0, host.dp(30), 1f));
         }
         tabs.addView(host.situationTab, new LinearLayout.LayoutParams(0, host.dp(30), 1f));
-        if (host.openingBookTab != null) {
+        if (showBookTabs) {
             tabs.addView(host.openingBookTab, new LinearLayout.LayoutParams(0, host.dp(30), 1f));
-            host.openingBookTab.setOnClickListener(v -> host.selectGameTab(OpeningBookController.TAB));
+            host.openingBookTab.setOnClickListener(v -> host.selectGameTab(OpeningBookController.LOCAL_TAB));
+            tabs.addView(host.cloudBookTab, new LinearLayout.LayoutParams(0, host.dp(30), 1f));
+            host.cloudBookTab.setOnClickListener(v -> host.selectGameTab(OpeningBookController.CLOUD_TAB));
         }
         root.addView(tabs, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, host.dp(36)));
@@ -175,6 +179,7 @@ final class GameScreenController {
         host.engineTab = null;
         host.situationTab = null;
         host.openingBookTab = null;
+        host.cloudBookTab = null;
         host.evaluationDrawToolbarButton = null;
         host.evaluationResignToolbarButton = null;
     }
